@@ -171,12 +171,11 @@ export const forceRenewToken = async (): Promise<string | undefined> => {
 };
 
 const currentPath = () => {
-  const baseUrl = import.meta.env.BASE_URL;
-  const path = window.location.pathname.startsWith(baseUrl)
-    ? window.location.pathname.slice(baseUrl.length)
-    : window.location.pathname;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const { pathname, search, hash } = window.location;
+  const path = pathname === base || pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : pathname;
 
-  return `/${path}${window.location.search}${window.location.hash}`;
+  return `${path || '/'}${search}${hash}`;
 };
 
 // returnUrl is a router path, without BASE_URL.

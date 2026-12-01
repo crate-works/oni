@@ -21,7 +21,7 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = undefined;
     isLoggedIn.value = false;
 
-    logout();
+    await logout();
   };
 
   return { isLoggedIn, loginTermsUrl, user, reset, logout: dologout };

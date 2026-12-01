@@ -99,7 +99,7 @@ const denial = computed(() =>
       </template>
 
       <template v-else>
-        <a class="underline mt-2 cursor-pointer" v-if="isLoginEnabled" @click="login">
+        <a class="underline mt-2 cursor-pointer" v-if="isLoginEnabled" @click="login()">
           {{ t('auth.signUpOrLogin') }}
         </a>
       </template>

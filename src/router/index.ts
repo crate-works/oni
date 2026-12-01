@@ -94,6 +94,18 @@ const routes: RouterOptions['routes'] = [
         name: 'privacy',
         component: Privacy,
       },
+      ...(ui.login.enabled
+        ? [
+            {
+              path: '/login',
+              name: 'login',
+              // Never rendered: the auth guard signs in, then beforeEnter sends the user home.
+              component: NotFound,
+              meta: { requiresAuth: true },
+              beforeEnter: () => ({ name: 'home' }),
+            },
+          ]
+        : []),
       {
         path: '/user',
         name: 'user',
@@ -149,7 +161,7 @@ const onAuthRequired: NavigationGuardWithThis<undefined> = async (to) => {
   }
 
   if (to.meta?.requiresAuth) {
-    login();
+    login(to.fullPath);
 
     return false;
   }

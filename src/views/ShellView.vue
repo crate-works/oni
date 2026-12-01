@@ -5,12 +5,14 @@ import { RouterView } from 'vue-router';
 import AppFooter from '@/components/AppFooter.vue';
 import AppNav from '@/components/AppNav.vue';
 import MaintenacePage from '@/components/MaintenacePage.vue';
+import { useLogout } from '@/composables/useLogout';
 import { ui } from '@/configuration';
 
 import type { Announcement, ApiService, GetTermsResponse } from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
 
 const authStore = useAuthStore();
+const logout = useLogout();
 
 const api = inject<ApiService>('api');
 if (!api) {
@@ -141,7 +143,7 @@ if (manageTermsAndConditions) {
     <template #footer>
       <span class="dialog-footer">
         <el-button type="primary" @click="acceptTerms">Accept Terms</el-button>
-        <el-button type="info" @click="authStore.logout">Logout</el-button>
+        <el-button type="info" @click="logout">Logout</el-button>
       </span>
     </template>
   </el-dialog>

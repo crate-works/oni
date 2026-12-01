@@ -170,7 +170,16 @@ export const forceRenewToken = async (): Promise<string | undefined> => {
   }
 };
 
-export const login = async () => {
+const currentPath = () => {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const { pathname, search, hash } = window.location;
+  const path = pathname === base || pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : pathname;
+
+  return `${path || '/'}${search}${hash}`;
+};
+
+// returnUrl is a router path, without BASE_URL.
+export const login = async (returnUrl = currentPath()) => {
   if (isRedirecting) {
     return;
   }
@@ -178,12 +187,6 @@ export const login = async () => {
 
   try {
     const userManager = await getUserManager();
-
-    const baseUrl = import.meta.env.BASE_URL;
-    const path = window.location.pathname.startsWith(baseUrl)
-      ? window.location.pathname.slice(baseUrl.length)
-      : window.location.pathname;
-    const returnUrl = `/${path}${window.location.search}`;
 
     await userManager.signinRedirect({ state: { returnUrl } });
   } catch {

@@ -4,7 +4,7 @@ import ElementPlus from 'element-plus';
 import { createPinia, setActivePinia } from 'pinia';
 import { vi } from 'vitest';
 import type { Component } from 'vue';
-import { createMemoryHistory, createRouter } from 'vue-router';
+import { createMemoryHistory, createRouter, type RouteRecordRaw } from 'vue-router';
 
 import { setupI18n } from '@/i18n';
 import { ApiService } from '@/services/api';
@@ -62,7 +62,17 @@ export const fakeApi = ({ records = {}, crates = {} }: FakeApi) =>
 export const requestedPaths = (fetchMock: ReturnType<typeof fakeApi>) =>
   fetchMock.mock.calls.map(([input]) => decodeURIComponent(new URL(String(input), 'http://localhost').pathname));
 
-export const mountView = async (view: Component, url: string, { loggedIn = false } = {}) => {
+type MountOptions = {
+  loggedIn?: boolean;
+  routes?: RouteRecordRaw[];
+  attachTo?: HTMLElement;
+};
+
+export const mountView = async (
+  view: Component,
+  url: string,
+  { loggedIn = false, routes, attachTo }: MountOptions = {},
+) => {
   const pinia = createPinia();
   setActivePinia(pinia);
   if (loggedIn) {
@@ -73,7 +83,7 @@ export const mountView = async (view: Component, url: string, { loggedIn = false
 
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [
+    routes: routes ?? [
       { path: '/:view', component: view },
       { path: '/:pathMatch(.*)*', name: 'NotFound', component: { template: '<div />' } },
     ],
@@ -84,6 +94,7 @@ export const mountView = async (view: Component, url: string, { loggedIn = false
   const i18n = await setupI18n('en');
 
   const wrapper = mount(view, {
+    attachTo,
     global: {
       plugins: [pinia, router, head, i18n, ElementPlus],
       provide: { api: new ApiService() },

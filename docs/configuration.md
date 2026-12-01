@@ -569,10 +569,10 @@ When using `type: "date_histogram"`:
 
 ### Login Configuration
 
-| Field                               | Type    | Required | Description                                       |
-| ----------------------------------- | ------- | -------- | ------------------------------------------------- |
-| `ui.login.enabled`                  | boolean | Yes      | Whether login functionality is enabled            |
-| `ui.login.manageTermsAndConditions` | boolean | Yes      | Whether to manage terms and conditions acceptance |
+| Field                               | Type    | Required | Description                                                                                      |
+| ----------------------------------- | ------- | -------- | ------------------------------------------------------------------------------------------------ |
+| `ui.login.enabled`                  | boolean | Yes      | Whether login functionality is enabled; also adds a `/login` page that signs in and returns home |
+| `ui.login.manageTermsAndConditions` | boolean | Yes      | Whether to manage terms and conditions acceptance                                                |
 
 **Example:**
 

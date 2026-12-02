@@ -3,6 +3,11 @@ import { ui } from '@/configuration';
 import { first } from '@/lib/tools';
 import type { EntityType, RoCrate } from '@/services/api';
 
+export const siteHead = {
+  title: ui.title,
+  titleTemplate: (title?: string) => (title && title !== ui.title ? `${title} | ${ui.title}` : ui.title),
+};
+
 export const useHead = (head: VueHeadClient, md: RoCrate) => {
   const {
     head: { title: titleField, meta: configMeta },

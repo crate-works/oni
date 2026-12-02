@@ -1,39 +1,48 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 import { useLogout } from '@/composables/useLogout';
 import { login } from '@/services/auth';
 import { useAuthStore } from '@/stores/auth';
 
 const { t } = useI18n();
+const router = useRouter();
 const logout = useLogout();
 const { isLoggedIn, user } = storeToRefs(useAuthStore());
+
+const onCommand = (command: 'user' | 'logout') => (command === 'logout' ? logout() : router.push('/user'));
 </script>
 
 <template>
-  <!-- Plain items, not el-menu-item: the router-mode menu would navigate to their index. -->
-  <li v-show="!isLoggedIn" class="el-menu-item" role="menuitem" tabindex="-1" @click="login()">
-    <div class="flex flex-col justify-center items-center">
-      <el-tooltip class="box-item" effect="light" :content="t('auth.loginTooltip')" placement="bottom">
-        <span>{{ t('auth.login') }}</span>
-      </el-tooltip>
-    </div>
-  </li>
-
-  <el-sub-menu v-if="isLoggedIn" index="login-sub">
-    <template #title class="flex flex-col justify-center items-center">
-      <font-awesome-icon icon="fa-solid fa-1x fa-user" />&nbsp;
-      <span class="items-center text-base">{{ user?.name || user?.email }}&nbsp;</span>
+  <el-dropdown v-if="isLoggedIn" trigger="click" @command="onCommand">
+    <span class="flex items-center cursor-pointer hover:text-blue-500 px-4">
+      <font-awesome-icon icon="fa-solid fa-user" class="mr-2" />
+      <span>{{ user?.name || user?.email }}</span>
+      <font-awesome-icon icon="chevron-down" class="ml-2 text-xs" />
+    </span>
+    <template #dropdown>
+      <el-dropdown-menu>
+        <el-dropdown-item command="user">{{ t('auth.userInformation') }}</el-dropdown-item>
+        <el-dropdown-item command="logout">{{ t('auth.logout') }}</el-dropdown-item>
+      </el-dropdown-menu>
     </template>
+  </el-dropdown>
 
-    <el-menu-item index="login-sub-user" route="/user">
-      <router-link to="/user">
-        {{ t('auth.userInformation') }}
-      </router-link>
-    </el-menu-item>
-
-    <li class="el-menu-item" role="menuitem" tabindex="-1" @click="logout">
-      {{ t('auth.logout') }}
-    </li>
-  </el-sub-menu>
+  <el-tooltip v-else effect="light" :content="t('auth.loginTooltip')" placement="bottom">
+    <button type="button" class="cursor-pointer hover:text-blue-500 px-4" @click="login()">
+      {{ t('auth.login') }}
+    </button>
+  </el-tooltip>
 </template>
+
+<style scoped>
+.el-dropdown,
+button {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  color: var(--el-menu-text-color);
+  font-size: var(--el-menu-item-font-size);
+}
+</style>

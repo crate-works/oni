@@ -43,51 +43,27 @@ const showLanguageSwitcher = computed(() => {
         <span>{{ t('nav.home') }}</span>
       </el-menu-item>
     </template>
-    <el-menu-item v-else index="home" :route="topNavHome">
-      <router-view :key="topNavHome">
-        <el-row :gutter="10" class="flex items-center gap-8" :style="{ 'height': navHeight }">
-          <img class="h-full object-cover py-2" :src="logoSrc" :alt="shortTitle || 'Oni'" />
-          <span class="hidden md:inline">{{ t('nav.home') }}</span>
-        </el-row>
-      </router-view>
+    <el-menu-item v-else index="home" :route="topNavHome" class="gap-8">
+      <img class="h-full object-cover py-2" :src="logoSrc" :alt="shortTitle || 'Oni'" />
+      <span class="hidden md:inline">{{ t('nav.home') }}</span>
     </el-menu-item>
 
     <div class="flex-auto" />
 
-    <el-menu-item v-for="topNavItem of topNavItems" :index="topNavItem.route" :router="topNavItem.route">
-      <router-view :key="topNavItem.route">
-        <el-row :gutter="10" class="flex items-center justify-center">
-          <el-col :span="24">
-            <div class="flex flex-col justify-center items-center" :style="{ 'height': navHeight }">
-              <span>{{ topNavItem.display }}</span>
-            </div>
-          </el-col>
-        </el-row>
-      </router-view>
+    <el-menu-item v-for="topNavItem of topNavItems" :key="topNavItem.route" :index="topNavItem.route">
+      {{ topNavItem.display }}
     </el-menu-item>
 
     <NavUser v-if="isLoginEnabled" />
 
     <el-sub-menu index="help-sub">
-      <template #title class="flex flex-col justify-center items-center" :style="{ 'height': navHeight }">
-        <div class="flex flex-col justify-center items-center" :style="{ 'height': navHeight }">
-          <span>{{ t('nav.help') }}</span>
-        </div>
-      </template>
+      <template #title>{{ t('nav.help') }}</template>
 
-      <el-menu-item index="help-sub-about" route="/about">
-        <router-link to="/about">
-          {{ t('nav.about') }}
-        </router-link>
-      </el-menu-item>
+      <el-menu-item index="about" route="/about">{{ t('nav.about') }}</el-menu-item>
 
-      <template v-for="helpLink of subHelpLinks">
-        <li class="el-menu-item">
-          <a class="w-full block" :href="helpLink.href" :target="helpLink.target">
-            {{ helpLink.name }}
-          </a>
-        </li>
-      </template>
+      <li v-for="helpLink of subHelpLinks" :key="helpLink.href" class="el-menu-item">
+        <a class="w-full block" :href="helpLink.href" :target="helpLink.target">{{ helpLink.name }}</a>
+      </li>
     </el-sub-menu>
 
     <LanguageSwitcher v-if="showLanguageSwitcher" />

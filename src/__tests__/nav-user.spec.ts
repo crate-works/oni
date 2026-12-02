@@ -26,23 +26,23 @@ const routes = [
 const mountNav = (url: string, { loggedIn = false } = {}) =>
   mountView(AppNav, url, { loggedIn, routes, attachTo: document.body });
 
-// Sub-menu items are teleported to <body>, so search the whole document.
-const findItem = (text: string) => [...document.querySelectorAll('li')].find((li) => li.textContent?.trim() === text);
-
-const clickItem = async (text: string) => {
-  const item = await vi.waitFor(() => {
-    const found = findItem(text);
+// Dropdown items are teleported to <body>, so search the whole document.
+const clickText = async (text: string) => {
+  const target = await vi.waitFor(() => {
+    const found = [...document.querySelectorAll<HTMLElement>('li, button, span')].find(
+      (el) => el.textContent?.trim() === text,
+    );
     if (!found) {
-      throw new Error(`No menu item "${text}"`);
+      throw new Error(`Nothing labelled "${text}"`);
     }
 
     return found;
   });
-  item.click();
+  target.click();
   await flushPromises();
 };
 
-const openUserMenu = () => document.querySelector('.el-sub-menu')?.dispatchEvent(new MouseEvent('mouseenter'));
+const openUserMenu = () => clickText('Test User');
 
 beforeEach(() => {
   document.body.innerHTML = '';
@@ -54,10 +54,22 @@ describe('nav Login', () => {
   it('starts sign-in for the current page without navigating', async () => {
     const { router } = await mountNav('/object?id=abc');
 
-    await clickItem('Login');
+    await clickText('Login');
 
     expect(auth.login).toHaveBeenCalledWith();
     expect(router.currentRoute.value.fullPath).toBe('/object?id=abc');
+  });
+});
+
+describe('nav User Information', () => {
+  it('opens the user page without signing out', async () => {
+    const { router } = await mountNav('/object?id=abc', { loggedIn: true });
+
+    await openUserMenu();
+    await clickText('User Information');
+
+    expect(auth.logout).not.toHaveBeenCalled();
+    expect(router.currentRoute.value.fullPath).toBe('/user');
   });
 });
 
@@ -65,8 +77,8 @@ describe('nav Logout', () => {
   it('stays on a public page', async () => {
     const { router } = await mountNav('/object?id=abc', { loggedIn: true });
 
-    openUserMenu();
-    await clickItem('Logout');
+    await openUserMenu();
+    await clickText('Logout');
 
     expect(auth.logout).toHaveBeenCalled();
     expect(router.currentRoute.value.fullPath).toBe('/object?id=abc');
@@ -75,8 +87,8 @@ describe('nav Logout', () => {
   it('leaves a page that needs sign-in for the home page', async () => {
     const { router } = await mountNav('/user', { loggedIn: true });
 
-    openUserMenu();
-    await clickItem('Logout');
+    await openUserMenu();
+    await clickText('Logout');
 
     expect(auth.logout).toHaveBeenCalled();
     expect(router.currentRoute.value.name).toBe('home');

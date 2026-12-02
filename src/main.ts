@@ -18,6 +18,7 @@ import { createSentryPiniaPlugin } from '@sentry/vue';
 import { createHead } from '@unhead/vue/client';
 import { MankuIcon } from 'manku-icon-lib';
 import App from '@/App.vue';
+import { siteHead } from '@/composables/head';
 import { ui } from '@/configuration';
 import { setupI18n } from '@/i18n';
 import router from '@/router';
@@ -42,14 +43,7 @@ if (ui.sentry?.dsn) {
   });
 }
 
-const head = createHead({
-  init: [
-    {
-      title: ui.title,
-      titleTemplate: `%s | ${ui.title}`,
-    },
-  ],
-});
+const head = createHead({ init: [siteHead] });
 app.use(head);
 
 const pinia = createPinia();

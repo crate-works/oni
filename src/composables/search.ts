@@ -28,6 +28,9 @@ export type FacetType = {
   active: boolean;
   help?: string;
   type?: 'standard' | 'hierarchical';
+  // The response cut the value list short and the full list can be fetched.
+  incomplete: boolean;
+  loadingAll: boolean;
 };
 
 export type AdvancedSearchLine = {
@@ -294,6 +297,8 @@ export const useSearch = (searchType: 'list' | 'map') => {
 
       if (results.facets) {
         rawFacets.value = results.facets;
+        incompleteFacets.value = results.incompleteFacets ?? [];
+        facetsSearch = params;
       }
 
       geohashGrid.value = results.geohashGrid;
@@ -315,29 +320,18 @@ export const useSearch = (searchType: 'list' | 'map') => {
   const aggregateIntoDecades = (yearBuckets: Array<{ name: string; count: number }>): HierarchicalBucket[] => {
     const decadeMap = new Map<string, { count: number; years: Array<{ name: string; count: number }> }>();
 
+    // A date bucket's name is its four-digit UTC year, kept as sent: the year-range filter needs all four digits.
     for (const bucket of yearBuckets) {
-      // Parse the timestamp (in seconds since epoch)
-      const timestamp = Number.parseInt(bucket.name, 10);
-
-      // Skip invalid timestamps
-      if (Number.isNaN(timestamp)) {
+      if (!/^\d{4}$/.test(bucket.name)) {
         continue;
       }
 
-      // Convert timestamp (seconds) to milliseconds and create Date object
-      const date = new Date(timestamp);
-      const year = date.getFullYear();
-
-      // Skip invalid years
-      if (Number.isNaN(year)) {
-        continue;
-      }
-
+      const year = Number.parseInt(bucket.name, 10);
       const decadeStart = Math.floor(year / 10) * 10;
       const decadeName = `${decadeStart}s`;
 
       const decade = decadeMap.get(decadeName);
-      const yearBucket = { name: String(year), count: bucket.count };
+      const yearBucket = { name: bucket.name, count: bucket.count };
 
       if (decade) {
         decade.count += bucket.count;
@@ -367,8 +361,12 @@ export const useSearch = (searchType: 'list' | 'map') => {
   // facets; populateFacets isn't a pure derivation because it preserves each
   // facet's expanded state across searches.
   const rawFacets = ref<GetSearchResponse['facets']>();
+  const incompleteFacets = ref<string[]>([]);
+  const loadingFacets = ref<string[]>([]);
+  // The search the shown facets came from, repeated to fetch a facet's full list.
+  let facetsSearch: SearchParams | undefined;
 
-  watch([rawFacets, () => capabilitiesStore.facetConfig], () => {
+  watch([rawFacets, incompleteFacets, loadingFacets, () => capabilitiesStore.facetConfig], () => {
     if (rawFacets.value) {
       facets.value = populateFacets(rawFacets.value);
     }
@@ -408,10 +406,37 @@ export const useSearch = (searchType: 'list' | 'map') => {
         help,
         active,
         type: type === 'date_histogram' ? 'hierarchical' : 'standard',
+        incomplete: !!capabilitiesStore.facetSize && incompleteFacets.value.includes(facet),
+        loadingAll: loadingFacets.value.includes(facet),
       });
     }
 
     return a.sort((a, b) => a.order - b.order);
+  };
+
+  // Replaces only this facet's values: results and the other facets stay as they are.
+  const loadFullFacet = async (name: string) => {
+    const max = capabilitiesStore.facetSize?.max;
+    const searchedWith = facetsSearch;
+    if (!max || !searchedWith || !incompleteFacets.value.includes(name) || loadingFacets.value.includes(name)) {
+      return;
+    }
+
+    loadingFacets.value = [...loadingFacets.value, name];
+    // The map's geohash grid isn't needed for a facet list; its bounding box still scopes it.
+    const { geohashPrecision: _, ...params } = searchedWith;
+    try {
+      const results = await api.search({ ...params, limit: 0, facetSize: { [name]: max } });
+      const values = 'error' in results ? undefined : results.facets?.[name];
+      if (values && rawFacets.value && searchedWith === facetsSearch) {
+        rawFacets.value = { ...rawFacets.value, [name]: values };
+        incompleteFacets.value = incompleteFacets.value.filter((f) => f !== name);
+      }
+    } catch (e) {
+      console.warn(`Could not load every value of the ${name} facet`, e);
+    } finally {
+      loadingFacets.value = loadingFacets.value.filter((f) => f !== name);
+    }
   };
 
   const onInputChange = (value: string) => {
@@ -537,6 +562,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
     onInputChange,
     updateRoutes: syncStateToUrlAndNavigate,
     updateFilter,
+    loadFullFacet,
     filtersChanged,
     clearFilter,
     clearFilters,

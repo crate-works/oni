@@ -30,6 +30,7 @@ const capabilitiesSchema = z.looseObject({
     // revision and requires clients to tolerate ones they don't recognise.
     filters: z.record(z.string(), z.looseObject({ type: z.string(), label: z.string().optional() })),
     facets: z.record(z.string(), z.looseObject({ label: z.string().optional() })),
+    facetSize: z.looseObject({ default: z.number(), max: z.number() }).optional().catch(undefined),
   }),
 });
 

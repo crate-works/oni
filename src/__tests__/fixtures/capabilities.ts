@@ -17,5 +17,6 @@ export const validPayload = {
       inLanguage: { label: 'Language' },
       mediaType: {},
     },
+    facetSize: { default: 10, max: 10000 },
   },
 };

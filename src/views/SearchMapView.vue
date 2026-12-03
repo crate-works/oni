@@ -38,6 +38,7 @@ const {
   onInputChange,
   updateRoutes,
   updateFilter,
+  loadFullFacet,
   filtersChanged,
   clearFilters,
   clearFilter,
@@ -467,7 +468,7 @@ watch(geohashGrid, updateLayers);
 <template>
   <SearchLayout :searchInput="searchInput" :filters="filters" :facets="facets" :entities="entities" :sorting="sorting"
     :clearFilter="clearFilter" :onInputChange="onInputChange" :filtersChanged="filtersChanged"
-    :updateRoutes="updateRoutes" :clearFilters=clearFilters :updateFilter="updateFilter" :totals="totals"
+    :updateRoutes="updateRoutes" :clearFilters=clearFilters :updateFilter="updateFilter" :loadFullFacet="loadFullFacet" :totals="totals"
     :resetSearch="resetSearch" :isMap="isMap" :isLoading="isLoading" :sortResults="sortResults"
     :selectedOrder="selectedOrder" :selectedSorting="selectedSorting" :orderResults="orderResults" :pageSize="pageSize"
     :errorDialogText="errorDialogText" :currentPage="currentPage" :updatePages="updatePages"

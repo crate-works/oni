@@ -69,6 +69,26 @@ describe('parseCapabilities', () => {
     expect(capabilities?.search).toEqual(validPayload.search);
   });
 
+  it('reads the declared facet sizes', () => {
+    expect(parseCapabilities(validPayload)?.search.facetSize).toEqual({ default: 10, max: 10000 });
+  });
+
+  it('tolerates an archive that declares no facet sizes', () => {
+    const { facetSize: _, ...search } = validPayload.search;
+
+    expect(parseCapabilities({ ...validPayload, search })?.search.facetSize).toBeUndefined();
+  });
+
+  it('ignores malformed facet sizes rather than failing the document', () => {
+    const capabilities = parseCapabilities({
+      ...validPayload,
+      search: { ...validPayload.search, facetSize: { default: 'ten' } },
+    });
+
+    expect(capabilities?.search.facetSize).toBeUndefined();
+    expect(capabilities?.search.facets).toEqual(validPayload.search.facets);
+  });
+
   it('rejects a payload missing apiVersion', () => {
     const { apiVersion: _, ...payload } = validPayload;
 

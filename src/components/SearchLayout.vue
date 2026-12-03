@@ -35,6 +35,7 @@ const {
   updateRoutes,
   onInputChange,
   updateFilter,
+  loadFullFacet,
   filtersChanged,
   clearFilter,
   resetSearch,
@@ -63,6 +64,7 @@ const {
   updateRoutes: () => void;
   onInputChange: (value: string) => void;
   updateFilter: (name: string, selectedValues: string[]) => void;
+  loadFullFacet: (name: string) => void;
   clearFilter: (f: string, filterKey: string) => void;
   clearFilters: () => void;
   sortResults: (by: string) => void;
@@ -173,8 +175,9 @@ const filterValueLabel = (filterKey: string, value: string) => {
               :ref="facet.name" v-show="facet.active" :initialSelectedFacetValues="filters[facet.name]"
               @is-active="facet.active = true" @updated="updateFilter" />
             <SearchFacet v-else :buckets="facet.buckets" :facetName="facet.name" :ref="facet.name" v-show="facet.active"
-              :initialSelectedFacetValues="filters[facet.name]" @is-active="facet.active = true"
-              @updated="updateFilter" />
+              :initialSelectedFacetValues="filters[facet.name]" :incomplete="facet.incomplete"
+              :loadingAll="facet.loadingAll" @is-active="facet.active = true" @updated="updateFilter"
+              @show-all="loadFullFacet" />
           </ul>
         </div>
       </div>

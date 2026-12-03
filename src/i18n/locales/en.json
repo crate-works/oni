@@ -209,7 +209,9 @@
     "title": "Advanced Search:"
   },
   "facets": {
-    "filterPlaceholder": "Filter"
+    "filterPlaceholder": "Filter",
+    "showAll": "Show all values",
+    "loadingAll": "Loading all values…"
   },
   "entity": {
     "collections": "Collections:",

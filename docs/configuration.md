@@ -523,12 +523,16 @@ reorder or drop facets, add help text, expand a facet by default, or use a
 
 **Facet Types:**
 
-- **Standard facets** (default): Simple term aggregations displayed as a flat list
+- **Standard facets** (default): Simple term aggregations displayed as a flat list in the API's order
+  (highest count first), with selected values pinned at the top. When the API reports a facet in
+  `incompleteFacets` and `GET /capabilities` declares `search.facetSize`, the facet offers "Show all
+  values"; that, or typing in its filter box, fetches the facet's full list (up to
+  `search.facetSize.max`) without changing the results or other facets
 - **Date histogram facets** (`type: "date_histogram"`): Hierarchical date facets that:
   - Group dates by decades (e.g., 1990s, 2000s)
   - Allow drill-down to individual years within each decade
   - Auto-select all years when a decade is selected
-  - Convert year selections to ISO timestamp ranges for API queries
+  - Convert year selections to date ranges for API queries
 
 **Example:**
 
@@ -561,11 +565,10 @@ reorder or drop facets, add help text, expand a facet by default, or use a
 
 When using `type: "date_histogram"`:
 
-- The API must return date buckets with Unix timestamps (in seconds) as bucket names
+- The API must return date buckets named by their four-digit UTC year (`"1965"`, `"0850"`), as RO-Crate API 0.5.0 does
 - The field should contain date values in the backend
-- Negative timestamps (dates before 1970) are supported
 - Year buckets are automatically aggregated into decades on the client side
-- Filter values are sent to the API as ISO timestamp ranges (e.g., `2020-01-01T00:00:00.000Z TO 2020-12-31T23:59:59.999Z`)
+- Each selected year is sent to the API as an inclusive date range (e.g., `{ "gte": "2020-01-01", "lte": "2020-12-31" }`)
 
 ### Login Configuration
 

@@ -113,6 +113,26 @@ describe('capabilities store getters', () => {
     });
   });
 
+  describe('facetSize', () => {
+    it('is undefined while pending', () => {
+      expect(useCapabilitiesStore().facetSize).toBeUndefined();
+    });
+
+    it('is undefined when failed', async () => {
+      const store = useCapabilitiesStore();
+      await fail(store);
+
+      expect(store.facetSize).toBeUndefined();
+    });
+
+    it('is the declared default and maximum when loaded', async () => {
+      const store = useCapabilitiesStore();
+      await load(store);
+
+      expect(store.facetSize).toEqual({ default: 10, max: 10000 });
+    });
+  });
+
   describe('supportedFilters', () => {
     it('is null while pending', () => {
       expect(useCapabilitiesStore().supportedFilters).toBe(null);

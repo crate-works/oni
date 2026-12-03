@@ -35,6 +35,7 @@ export type SearchParams = CommonParams & {
     bottomLeft: { lat: number; lng: number };
   };
   geohashPrecision?: number;
+  facetSize?: Record<string, number>;
 };
 
 // TODO: Can we get the types from the API?
@@ -103,6 +104,7 @@ export type GetSearchResponse = {
   searchTime: number;
   entities: Array<EntityType>;
   facets: Record<string, { name: string; label?: string; count: number }[]>;
+  incompleteFacets?: string[];
   geohashGrid: Record<string, number>;
 };
 

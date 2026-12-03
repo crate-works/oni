@@ -92,6 +92,8 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
       ]),
   );
 
+  const facetSize = computed(() => capabilities.value?.search.facetSize);
+
   const init = async (api: ApiService) => {
     let response: unknown;
     try {
@@ -165,6 +167,7 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
     hiddenFacets,
     facetConfig,
     dateFilters,
+    facetSize,
     init,
     hasExtension,
     supportedFilters,

@@ -7,15 +7,17 @@ import type { Bucket } from '@/composables/search';
 const { t } = useI18n();
 const filter = ref<string | undefined>(undefined);
 
-const { facetName, buckets, initialSelectedFacetValues } = defineProps<{
+const { facetName, buckets, initialSelectedFacetValues, incomplete, loadingAll } = defineProps<{
   facetName: string;
   buckets: Bucket[];
   initialSelectedFacetValues: string[] | undefined;
+  incomplete: boolean;
+  loadingAll: boolean;
 }>();
 
 const selectedFacetValues = ref<string[]>(initialSelectedFacetValues || []);
 
-const emit = defineEmits(['isActive', 'updated']);
+const emit = defineEmits(['isActive', 'updated', 'showAll']);
 
 watch(
   () => initialSelectedFacetValues,
@@ -23,6 +25,12 @@ watch(
     selectedFacetValues.value = newValue || [];
   },
 );
+
+watch(filter, (value) => {
+  if (value?.trim() && incomplete) {
+    emit('showAll', facetName);
+  }
+});
 
 const fuse = computed(
   () =>
@@ -41,13 +49,8 @@ const filteredValues = computed(() => {
     results = fuse.value.search(filter.value).map((result) => result.item);
   }
 
-  // Sort: selected items first, then unselected
   const selected = results.filter((v) => selectedFacetValues.value.includes(v.name));
   const unselected = results.filter((v) => !selectedFacetValues.value.includes(v.name));
-
-  if (!filter.value || filter.value?.trim() === '') {
-    unselected.sort((a, b) => a.name.localeCompare(b.name));
-  }
 
   return [...selected, ...unselected];
 });
@@ -79,5 +82,13 @@ const updateFacet = () => {
         </div>
       </li>
     </div>
+
+    <p v-if="loadingAll" class="m-2 text-sm text-gray-500" :data-loading-all="facetName">
+      {{ t('facets.loadingAll') }}
+    </p>
+    <el-button v-else-if="incomplete" link type="primary" class="m-2" :data-show-all="facetName"
+      @click="emit('showAll', facetName)">
+      {{ t('facets.showAll') }}
+    </el-button>
   </div>
 </template>

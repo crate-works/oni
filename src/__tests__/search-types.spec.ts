@@ -1,6 +1,7 @@
 import { flushPromises } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
-import { RouterView } from 'vue-router';
+import { type RouteLocationNormalized, RouterView } from 'vue-router';
 
 vi.mock('@/configuration', async () => {
   const { loadSampleConfiguration } = await import('./sample-configuration');
@@ -101,10 +102,13 @@ describe('map search', () => {
     expect(findButton(wrapper, 'Map View')).toBeUndefined();
   });
 
-  it('sends a visit to the map page to the search page when the API does not support geo', async () => {
+  it.each([
+    ['does not support geo', basicOnlyPayload],
+    ['capabilities failed', {}],
+  ])('sends a visit to the map page to the search page when the API %s', async (_, capabilities) => {
     const { wrapper, router } = await mountView(RouterView, '/map?q=alor', {
       capabilities: true,
-      api: { capabilities: basicOnlyPayload },
+      api: { capabilities },
       routes: [
         { path: '/map', component: SearchMapView, beforeEnter: requireGeo },
         { path: '/search', component: { render: () => null } },
@@ -113,5 +117,37 @@ describe('map search', () => {
 
     expect(router.currentRoute.value.fullPath).toBe('/search?q=alor');
     expect(wrapper.findComponent(SearchMapView).exists()).toBe(false);
+  });
+
+  it('sends date filters as year ranges when searching a clicked map cell', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const { fetchMock } = await mountView(
+      SearchMapView,
+      searchUrl({ f: { createdAt: ['1990'] } }).replace('search', 'map'),
+      {
+        capabilities: true,
+        attachTo: document.body,
+        api: { search: { total: 3, searchTime: 0, entities: [], facets: {}, geohashGrid: { s0: 3 } } },
+      },
+    );
+
+    document.querySelector('.leaflet-marker-icon')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await flushPromises();
+
+    const cellSearch = lastRequestBody(fetchMock, '/search');
+    expect(cellSearch).toMatchObject({ limit: 3 });
+    expect(cellSearch?.filters).toEqual({ createdAt: [{ gte: '1990-01-01', lte: '1990-12-31' }] });
+  });
+
+  it('lets a visit to the map page through when capabilities takes too long to settle', async () => {
+    vi.useFakeTimers();
+    setActivePinia(createPinia());
+    const to = { query: {} } as unknown as RouteLocationNormalized;
+    const guard = requireGeo.call(undefined, to, to, () => {});
+
+    await vi.advanceTimersByTimeAsync(5000);
+    vi.useRealTimers();
+
+    expect(await guard).toBe(true);
   });
 });

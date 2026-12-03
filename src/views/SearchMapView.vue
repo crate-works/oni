@@ -10,12 +10,14 @@ import 'leaflet-gesture-handling/dist/leaflet-gesture-handling.css';
 
 import Geohash from 'latlon-geohash';
 import { useRouter } from 'vue-router';
+import { toRequestFilters, windowedLimit } from '@/capabilities';
 import SearchLayout from '@/components/SearchLayout.vue';
 import { LocationDivIcon, NumberedDivIcon } from '@/components/widgets/geo_types';
 import { useSearch } from '@/composables/search';
 import { ui } from '@/configuration';
 import { getBasePathUrl, getEntityUrl } from '@/lib/tools';
 import type { ApiService, EntityType, SearchParams } from '@/services/api';
+import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const {
   advancedSearchEnabled,
@@ -57,6 +59,7 @@ if (!api) {
 }
 
 const router = useRouter();
+const capabilitiesStore = useCapabilitiesStore();
 
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: new URL('@/assets/marker-circle-icon-2x.png', import.meta.url).href,
@@ -275,13 +278,14 @@ const searchGeoHash = async ({ geohash, pageSize }: { geohash: string; pageSize:
 
   setSearchParams({ boundingBox });
 
+  const offset = (currentPage.value - 1) * pageSize;
   const params: SearchParams = {
     // FIXME: advanced search
     query: advancedSearchEnabled.value ? '' : searchInput.value.toString(),
     searchType: advancedSearchEnabled.value ? 'advanced' : 'basic',
-    filters: filters.value,
-    limit: pageSize,
-    offset: (currentPage.value - 1) * pageSize,
+    filters: toRequestFilters(filters.value, capabilitiesStore.dateFilters),
+    limit: windowedLimit(offset, pageSize, capabilitiesStore.maxResultWindow),
+    offset,
     sort: selectedSort.value,
     order: selectedOrder.value,
     boundingBox,

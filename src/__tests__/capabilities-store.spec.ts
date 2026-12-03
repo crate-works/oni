@@ -547,6 +547,22 @@ describe('capabilities store search types and geo', () => {
     expect(store.geoSupported).toBe(false);
   });
 
+  it.each([
+    ['missing', undefined],
+    ['malformed', 'yes'],
+  ])('offers no advanced search, geo or result window when those blocks are %s', async (_, value) => {
+    const store = useCapabilitiesStore();
+    const search = { ...validPayload.search, searchTypes: value, geo: value, maxResultWindow: value };
+    await store.init(stubApi(async () => ({ ...validPayload, search })));
+
+    expect(store.status).toBe('loaded');
+    expect(store.advancedFields).toEqual([]);
+    expect(store.hasAdvancedSearch).toBe(false);
+    expect(store.geoSupported).toBe(false);
+    expect(store.mapAvailable).toBe(false);
+    expect(store.maxResultWindow).toBeUndefined();
+  });
+
   it('offers no advanced search or geo while pending', () => {
     const store = useCapabilitiesStore();
 

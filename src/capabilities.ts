@@ -27,19 +27,23 @@ const capabilitiesSchema = z.looseObject({
   tombstonePolicy: z.enum(['410', '404']).optional().catch(undefined),
   sorts: z.record(z.string(), z.looseObject({ label: z.string().optional() })).optional(),
   search: z.looseObject({
-    maxResultWindow: z.number().optional(),
+    // Each degrades on its own so one missing or malformed block doesn't sink the document.
+    maxResultWindow: z.number().optional().catch(undefined),
     // type is an open string, not an enum: the spec adds filter types by
     // revision and requires clients to tolerate ones they don't recognise.
     filters: z.record(z.string(), z.looseObject({ type: z.string(), label: z.string().optional() })),
     facets: z.record(z.string(), z.looseObject({ label: z.string().optional() })),
     facetSize: z.looseObject({ default: z.number(), max: z.number() }).optional().catch(undefined),
-    searchTypes: z.looseObject({
-      basic: z.looseObject({}),
-      advanced: z
-        .looseObject({ fields: z.record(z.string(), z.looseObject({ label: z.string().optional() })) })
-        .optional(),
-    }),
-    geo: z.looseObject({ supported: z.boolean() }),
+    searchTypes: z
+      .looseObject({
+        basic: z.looseObject({}),
+        advanced: z
+          .looseObject({ fields: z.record(z.string(), z.looseObject({ label: z.string().optional() })) })
+          .optional(),
+      })
+      .optional()
+      .catch(undefined),
+    geo: z.looseObject({ supported: z.boolean() }).optional().catch(undefined),
   }),
 });
 
@@ -131,9 +135,16 @@ export const resolveSort = (
 };
 
 // The total to page over: the API refuses offset + limit past maxResultWindow,
-// so the last page must end at or before it.
+// so the last page must end at or before it. A window smaller than a page still
+// leaves the first page, whose limit windowedLimit trims.
 export const pageableTotal = (total: number, pageSize: number, maxResultWindow: number | undefined) =>
-  maxResultWindow === undefined ? total : Math.min(total, Math.floor(maxResultWindow / pageSize) * pageSize);
+  maxResultWindow === undefined
+    ? total
+    : Math.min(total, Math.max(pageSize, Math.floor(maxResultWindow / pageSize) * pageSize));
+
+// A request limit trimmed so offset + limit stays within maxResultWindow.
+export const windowedLimit = (offset: number, limit: number, maxResultWindow: number | undefined) =>
+  maxResultWindow === undefined ? limit : Math.max(0, Math.min(limit, maxResultWindow - offset));
 
 // Configured aggregations the API doesn't declare can break search with 500s,
 // so they're a deployment error. Comparison is by facet name only: capability

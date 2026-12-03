@@ -4,6 +4,7 @@ import {
   dateFilterNames,
   facetTypeFor,
   findUnsupportedFacets,
+  pageableTotal,
   parseCapabilities,
   stripUnsupportedFilters,
   toRequestFilters,
@@ -133,7 +134,7 @@ describe('parseCapabilities', () => {
     const searchTypes = { ...validPayload.search.searchTypes, semantic: { model: 'x' } };
     const payload = { ...validPayload, search: { ...validPayload.search, searchTypes } };
 
-    expect(parseCapabilities(payload)?.search.searchTypes.advanced).toEqual(validPayload.search.searchTypes.advanced);
+    expect(parseCapabilities(payload)?.search.searchTypes?.advanced).toEqual(validPayload.search.searchTypes.advanced);
   });
 
   it('parses a payload declaring only basic search', () => {
@@ -142,21 +143,36 @@ describe('parseCapabilities', () => {
     expect(parseCapabilities(payload)?.search.searchTypes).toEqual({ basic: {} });
   });
 
-  it('rejects a payload missing searchTypes or geo', () => {
-    const { searchTypes: _types, ...withoutTypes } = validPayload.search;
-    const { geo: _geo, ...withoutGeo } = validPayload.search;
+  it('tolerates a payload missing searchTypes, geo or maxResultWindow', () => {
+    const { searchTypes: _types, geo: _geo, maxResultWindow: _window, ...search } = validPayload.search;
+    const parsed = parseCapabilities({ ...validPayload, search });
 
-    expect(parseCapabilities({ ...validPayload, search: withoutTypes })).toBe(null);
-    expect(parseCapabilities({ ...validPayload, search: withoutGeo })).toBe(null);
+    expect(parsed).not.toBe(null);
+    expect(parsed?.search.searchTypes).toBeUndefined();
+    expect(parsed?.search.geo).toBeUndefined();
+    expect(parsed?.search.maxResultWindow).toBeUndefined();
   });
 
-  it('rejects an advanced search type without fields', () => {
+  it('ignores malformed searchTypes, geo or maxResultWindow rather than failing the document', () => {
+    const search = { ...validPayload.search, searchTypes: 'basic', geo: { supported: 'yes' }, maxResultWindow: '10' };
+    const parsed = parseCapabilities({ ...validPayload, search });
+
+    expect(parsed?.search.searchTypes).toBeUndefined();
+    expect(parsed?.search.geo).toBeUndefined();
+    expect(parsed?.search.maxResultWindow).toBeUndefined();
+    expect(parsed?.search.facets).toEqual(validPayload.search.facets);
+  });
+
+  it('ignores an advanced search type without fields', () => {
     const payload = {
       ...validPayload,
       search: { ...validPayload.search, searchTypes: { basic: {}, advanced: {} } },
     };
 
-    expect(parseCapabilities(payload)).toBe(null);
+    const parsed = parseCapabilities(payload);
+
+    expect(parsed).not.toBe(null);
+    expect(parsed?.search.searchTypes?.advanced).toBeUndefined();
   });
 
   it('rejects structural garbage', () => {
@@ -313,5 +329,12 @@ describe('yearFromFilterValue', () => {
     expect(yearFromFilterValue('English')).toBe(undefined);
     expect(yearFromFilterValue('19650')).toBe(undefined);
     expect(yearFromFilterValue('')).toBe(undefined);
+  });
+});
+
+describe('pageableTotal', () => {
+  it('keeps the first page when the result window is smaller than a page', () => {
+    expect(pageableTotal(50, 10, 5)).toBe(10);
+    expect(pageableTotal(3, 10, 5)).toBe(3);
   });
 });

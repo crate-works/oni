@@ -107,11 +107,11 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
   const searchSortOptions = computed(() => [{ value: RELEVANCE, label: 'Relevance' }, ...listSortOptions.value]);
 
   const maxResultWindow = computed(() => capabilities.value?.search.maxResultWindow);
-  const advancedFields = computed(() => toOptions(capabilities.value?.search.searchTypes.advanced?.fields));
+  const advancedFields = computed(() => toOptions(capabilities.value?.search.searchTypes?.advanced?.fields));
 
-  const hasAdvancedSearch = computed(() => !!capabilities.value?.search.searchTypes.advanced);
+  const hasAdvancedSearch = computed(() => !!capabilities.value?.search.searchTypes?.advanced);
 
-  const geoSupported = computed(() => !!capabilities.value?.search.geo.supported);
+  const geoSupported = computed(() => !!capabilities.value?.search.geo?.supported);
 
   const mapAvailable = computed(() => !ui.features?.disableMaps && geoSupported.value);
 

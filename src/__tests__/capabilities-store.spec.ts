@@ -193,6 +193,72 @@ describe('capabilities store getters', () => {
   });
 });
 
+describe('capabilities store sort options', () => {
+  const loadSorts = async (sorts: object) => {
+    const store = useCapabilitiesStore();
+    await store.init(stubApi(async () => ({ ...validPayload, sorts })));
+
+    return store;
+  };
+
+  it('offers Relevance then the declared sorts on the search page, labelled by the API', async () => {
+    const store = await loadSorts({ id: { label: 'Identifier' }, name: { label: 'Title' } });
+
+    expect(store.searchSortOptions).toEqual([
+      { value: 'relevance', label: 'Relevance' },
+      { value: 'id', label: 'Identifier' },
+      { value: 'name', label: 'Title' },
+    ]);
+  });
+
+  it('offers only the declared sorts on /list', async () => {
+    const store = await loadSorts({ id: { label: 'Identifier' }, name: { label: 'Title' } });
+
+    expect(store.listSortOptions).toEqual([
+      { value: 'id', label: 'Identifier' },
+      { value: 'name', label: 'Title' },
+    ]);
+  });
+
+  it('labels a sort without a label by its start-cased key', async () => {
+    const store = await loadSorts({ originatedOn: {} });
+
+    expect(store.listSortOptions).toEqual([{ value: 'originatedOn', label: 'Originated On' }]);
+  });
+
+  it('declares no sorts while pending or when failed, leaving the search page Relevance alone', async () => {
+    const pending = useCapabilitiesStore();
+    expect(pending.listSortOptions).toEqual([]);
+    expect(pending.searchSortOptions).toEqual([{ value: 'relevance', label: 'Relevance' }]);
+
+    setActivePinia(createPinia());
+    const failed = useCapabilitiesStore();
+    await fail(failed);
+    expect(failed.listSortOptions).toEqual([]);
+    expect(failed.searchSortOptions).toEqual([{ value: 'relevance', label: 'Relevance' }]);
+  });
+});
+
+describe('capabilities store maxResultWindow', () => {
+  it('is the declared search.maxResultWindow once loaded', async () => {
+    const store = useCapabilitiesStore();
+    await load(store);
+
+    expect(store.maxResultWindow).toBe(10000);
+  });
+
+  it('is undefined while pending or when undeclared', async () => {
+    expect(useCapabilitiesStore().maxResultWindow).toBeUndefined();
+
+    setActivePinia(createPinia());
+    const store = useCapabilitiesStore();
+    const { maxResultWindow: _, ...search } = validPayload.search;
+    await store.init(stubApi(async () => ({ ...validPayload, search })));
+
+    expect(store.maxResultWindow).toBeUndefined();
+  });
+});
+
 describe('capabilities store facet mismatch check', () => {
   it('records configured facets the API does not declare', async () => {
     ui.aggregations = [aggregation('inLanguage'), aggregation('bogusFacet')];

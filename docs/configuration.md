@@ -276,17 +276,15 @@ The following routes are available for use in navigation items:
 
 ### Search Configuration
 
-| Field                             | Type            | Required | Description                                                  |
-| --------------------------------- | --------------- | -------- | ------------------------------------------------------------ |
-| `ui.search.sorting`               | array           | Yes      | Available sorting options                                    |
-| `ui.search.sorting[].value`       | string          | Yes      | Internal value for the sorting option                        |
-| `ui.search.sorting[].label`       | string          | Yes      | Display label for the sorting option                         |
-| `ui.search.default.sorting`       | string          | Yes      | Default sorting value (must match one of the sorting values) |
-| `ui.search.default.ordering`      | "asc" \| "desc" | Yes      | Default sort order                                           |
-| `ui.search.searchDetails`         | array           | Yes      | Fields to display in advanced search dropdown                |
-| `ui.search.searchDetails[].field` | string          | Yes      | Field name from the data                                     |
-| `ui.search.searchDetails[].label` | string          | Yes      | Display label for the field                                  |
-| `ui.searchFields`                 | object          | Yes      | Mapping of searchable fields to display names                |
+Sort options aren't configured: they come from the `sorts` the API declares in `GET /capabilities`.
+The search page adds Relevance and defaults to it, descending; `/list` defaults to `id`, ascending.
+
+| Field                             | Type   | Required | Description                                   |
+| --------------------------------- | ------ | -------- | --------------------------------------------- |
+| `ui.search.searchDetails`         | array  | Yes      | Fields to display in advanced search dropdown |
+| `ui.search.searchDetails[].field` | string | Yes      | Field name from the data                      |
+| `ui.search.searchDetails[].label` | string | Yes      | Display label for the field                   |
+| `ui.searchFields`                 | object | Yes      | Mapping of searchable fields to display names |
 
 **Example:**
 
@@ -294,15 +292,6 @@ The following routes are available for use in navigation items:
 {
   "ui": {
     "search": {
-      "sorting": [
-        { "value": "relevance", "label": "Relevance" },
-        { "value": "name", "label": "Title" },
-        { "value": "created_at", "label": "Created" }
-      ],
-      "default": {
-        "sorting": "relevance",
-        "ordering": "desc"
-      },
       "searchDetails": [{ "field": "Language", "label": "Language" }]
     },
     "searchFields": {
@@ -908,7 +897,6 @@ The configuration is validated using Zod schemas defined in `src/configuration.t
 - **URL validation**: URLs must be valid and properly formatted
 - **Required fields**: All required fields must be present
 - **Custom validations**:
-  - `search.default.sorting` must match one of the values in `search.sorting` array
   - Discriminated unions for `meta.mode` ensure correct field combinations
 
 **Common validation errors:**
@@ -916,7 +904,6 @@ The configuration is validated using Zod schemas defined in `src/configuration.t
 1. **Missing required field**: Ensure all required fields are present in your configuration
 2. **Invalid URL**: Check that all URL fields contain valid, fully-qualified URLs
 3. **Type mismatch**: Verify that boolean fields contain `true`/`false`, numbers contain numeric values, etc.
-4. **Default sorting mismatch**: The `search.default.sorting` value must exist in the `search.sorting` array
 
 ## Example Complete Configuration
 

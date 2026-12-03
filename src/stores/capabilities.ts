@@ -94,6 +94,19 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
 
   const facetSize = computed(() => capabilities.value?.search.facetSize);
 
+  const listSortOptions = computed(() =>
+    Object.entries(capabilities.value?.sorts ?? {}).map(([value, { label }]) => ({
+      value,
+      label: label ?? startCase(value),
+    })),
+  );
+
+  // Relevance needs no declaration, so the search page offers it even when
+  // capabilities is pending or failed.
+  const searchSortOptions = computed(() => [{ value: 'relevance', label: 'Relevance' }, ...listSortOptions.value]);
+
+  const maxResultWindow = computed(() => capabilities.value?.search.maxResultWindow);
+
   const init = async (api: ApiService) => {
     let response: unknown;
     try {
@@ -168,6 +181,9 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
     facetConfig,
     dateFilters,
     facetSize,
+    searchSortOptions,
+    listSortOptions,
+    maxResultWindow,
     init,
     hasExtension,
     supportedFilters,

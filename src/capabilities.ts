@@ -25,7 +25,9 @@ const capabilitiesSchema = z.looseObject({
   // and degrade every feature that does depend on it.
   deposit: z.looseObject({ supported: z.boolean() }).optional().catch(undefined),
   tombstonePolicy: z.enum(['410', '404']).optional().catch(undefined),
+  sorts: z.record(z.string(), z.looseObject({ label: z.string().optional() })).optional(),
   search: z.looseObject({
+    maxResultWindow: z.number().optional(),
     // type is an open string, not an enum: the spec adds filter types by
     // revision and requires clients to tolerate ones they don't recognise.
     filters: z.record(z.string(), z.looseObject({ type: z.string(), label: z.string().optional() })),
@@ -95,6 +97,32 @@ export const facetTypeFor = (name: string, search: Capabilities['search']): 'sta
 // rather than exact terms.
 export const dateFilterNames = (search: Capabilities['search']): string[] =>
   Object.entries(search.filters).flatMap(([name, { type }]) => (type === 'date' ? [name] : []));
+
+export type SortOrder = 'asc' | 'desc';
+
+// Relevance is best first; every other sort reads naturally from the start.
+export const startingOrder = (sort: string): SortOrder => (sort === 'relevance' ? 'desc' : 'asc');
+
+// The sort and order a page should use for what a URL asked for. A null
+// offered list means capabilities is pending or failed, so the request is
+// trusted rather than falsely rejected.
+export const resolveSort = (
+  requested: { sort?: string; order?: string },
+  offered: string[] | null,
+  fallback: string,
+): { sort: string; order: SortOrder } => {
+  const sortIsOffered = !!requested.sort && (!offered || offered.includes(requested.sort));
+  const sort = sortIsOffered && requested.sort ? requested.sort : fallback;
+  const order =
+    sortIsOffered && (requested.order === 'asc' || requested.order === 'desc') ? requested.order : startingOrder(sort);
+
+  return { sort, order };
+};
+
+// The total to page over: the API refuses offset + limit past maxResultWindow,
+// so the last page must end at or before it.
+export const pageableTotal = (total: number, pageSize: number, maxResultWindow: number | undefined) =>
+  maxResultWindow === undefined ? total : Math.min(total, Math.floor(maxResultWindow / pageSize) * pageSize);
 
 // Configured aggregations the API doesn't declare can break search with 500s,
 // so they're a deployment error. Comparison is by facet name only: capability

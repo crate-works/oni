@@ -30,11 +30,6 @@ const topNavItemSchema = z.strictObject({
   display: z.string(),
 });
 
-const valueLabelSchema = z.strictObject({
-  value: z.string(),
-  label: z.string(),
-});
-
 const fieldLabelSchema = z.strictObject({
   field: z.string(),
   label: z.string(),
@@ -42,16 +37,7 @@ const fieldLabelSchema = z.strictObject({
 
 const searchSchema = z
   .strictObject({
-    sorting: z.array(valueLabelSchema),
-    default: z.object({
-      sorting: z.string(),
-      ordering: z.enum(['asc', 'desc']),
-    }),
     searchDetails: z.array(fieldLabelSchema),
-  })
-  .refine((data) => data.sorting.map((s) => s.value).includes(data.default.sorting), {
-    message: 'default sorting must be one of the values in sorting array',
-    path: ['defailt.sorting'], // This will attach the error to the role field
   })
   .optional();
 

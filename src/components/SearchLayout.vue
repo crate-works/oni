@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { CloseBold } from '@element-plus/icons-vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
+import { pageableTotal, type SortOrder } from '@/capabilities';
 import DateFacet from '@/components/DateFacet.vue';
 import SearchAdvanced from '@/components/SearchAdvanced.vue';
 import SearchBar from '@/components/SearchBar.vue';
@@ -10,21 +12,23 @@ import type { AdvancedSearchLine, FacetType, SetSearchParamsOptions } from '@/co
 import { ordering } from '@/composables/search';
 import { ui } from '@/configuration';
 import type { EntityType } from '@/services/api';
+import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
+const capabilitiesStore = useCapabilitiesStore();
 
 const {
   searchInput,
   advancedSearchLines,
   filters,
   advancedSearchEnabled,
-  sorting,
+  sortOptions,
   entities,
   totals,
   isMap,
-  selectedSorting,
+  selectedSort,
   selectedOrder,
   pageSize,
   currentPage,
@@ -56,9 +60,9 @@ const {
   filters: Record<string, string[]>;
   filtersChanged: boolean;
   advancedSearchEnabled: boolean;
-  sorting: { value: string; label: string }[];
-  selectedSorting: { value: string; label: string };
-  selectedOrder: { value: string; label: string };
+  sortOptions: { value: string; label: string }[];
+  selectedSort: string;
+  selectedOrder: SortOrder;
   pageSize: number;
   currentPage: number;
   updateRoutes: () => void;
@@ -68,12 +72,14 @@ const {
   clearFilter: (f: string, filterKey: string) => void;
   clearFilters: () => void;
   sortResults: (by: string) => void;
-  orderResults: (by: string) => void;
+  orderResults: (by: SortOrder) => void;
   updatePages: (page: number) => void;
   updatePageSize: (size: number) => void;
   resetSearch: () => void;
   setSearchParams: (options: SetSearchParamsOptions) => void;
 }>();
+
+const pagedTotal = computed(() => pageableTotal(totals, pageSize, capabilitiesStore.maxResultWindow));
 
 const clean = (value: string) => {
   if (value === 'true') {
@@ -234,9 +240,9 @@ const filterValueLabel = (filterKey: string, value: string) => {
             <el-button type="default" v-on:click="resetSearch">{{ t('search.resetSearch') }}</el-button>
           </el-button-group>
           <template v-if="!isMap">
-            <el-select :model-value="selectedSorting" @change="sortResults" class="my-1 w-sm!">
+            <el-select :model-value="selectedSort" @change="sortResults" class="my-1 w-sm!">
               <template #prefix>{{ t('search.sortBy') }}:</template>
-              <el-option v-for="item in sorting" :key="item.value" :label="item.label" :value="item.value" />
+              <el-option v-for="item in sortOptions" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
             <el-select :model-value="selectedOrder" @change="orderResults" class="my-1 w-sm!">
               <template #prefix>{{ t('search.orderBy') }}</template>
@@ -246,7 +252,7 @@ const filterValueLabel = (filterKey: string, value: string) => {
         </el-row>
 
         <div class="py-0 w-full pb-2" v-if="!isMap">
-          <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="totals"
+          <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="pagedTotal"
             :page-sizes="ui.pagination.pageSizes" :page-size="pageSize" :currentPage="currentPage"
             @current-change="updatePages($event)" @size-change="updatePageSize($event)" />
         </div>
@@ -267,7 +273,7 @@ const filterValueLabel = (filterKey: string, value: string) => {
         </div>
 
         <div class="py-2 w-full" v-if="!isMap">
-          <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="totals"
+          <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="pagedTotal"
             :page-sizes="ui.pagination.pageSizes" :page-size="pageSize" :currentPage="currentPage"
             @current-change="updatePages($event)" @size-change="updatePageSize($event)" />
         </div>

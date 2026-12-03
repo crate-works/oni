@@ -1,0 +1,177 @@
+import { flushPromises } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/configuration', async () => {
+  const { loadSampleConfiguration } = await import('./sample-configuration');
+
+  return loadSampleConfiguration(() => vi.importActual('@/configuration'));
+});
+
+import ListView from '@/views/ListView.vue';
+import SearchView from '@/views/SearchView.vue';
+import { validPayload } from './fixtures/capabilities';
+import { fakeApi, mountView, requestBodies } from './view-harness';
+
+const realFetch = globalThis.fetch;
+
+afterEach(() => {
+  globalThis.fetch = realFetch;
+  document.body.innerHTML = '';
+});
+
+const searchResponse = (total: number) => ({ total, searchTime: 0, entities: [], facets: {}, geohashGrid: {} });
+
+const mountSearch = async (url = '/search', { total = 0, capabilities = validPayload as object } = {}) => {
+  const fetchMock = fakeApi({ capabilities, search: searchResponse(total) });
+  globalThis.fetch = fetchMock;
+  const mounted = await mountView(SearchView, url, { capabilities: true, attachTo: document.body });
+
+  return { ...mounted, fetchMock };
+};
+
+const entityQueries: URLSearchParams[] = [];
+
+const mountList = async (url = '/list', { total = 0, capabilities = validPayload as object } = {}) => {
+  entityQueries.length = 0;
+  const fetchMock = fakeApi({
+    capabilities,
+    entities: (query) => {
+      entityQueries.push(query);
+
+      return { total, entities: [] };
+    },
+  });
+  globalThis.fetch = fetchMock;
+  const mounted = await mountView(ListView, url, { capabilities: true, attachTo: document.body });
+
+  return { ...mounted, fetchMock };
+};
+
+const lastSearch = (fetchMock: ReturnType<typeof fakeApi>) => {
+  const bodies = requestBodies(fetchMock, '/search');
+  const { sort, order } = bodies[bodies.length - 1] ?? {};
+
+  return { sort, order };
+};
+
+const lastList = () => {
+  const query = entityQueries[entityQueries.length - 1];
+
+  return { sort: query?.get('sort'), order: query?.get('order') };
+};
+
+// A select is found by its prefix text; its options live in the teleported
+// listbox its input controls.
+const menuItems = (prefix: string) => {
+  const select = [...document.querySelectorAll('.el-select')].find((el) =>
+    el.querySelector('.el-select__prefix')?.textContent?.includes(prefix),
+  );
+  const listbox = document.getElementById(select?.querySelector('input')?.getAttribute('aria-controls') ?? '');
+
+  return [...(listbox?.querySelectorAll<HTMLElement>('.el-select-dropdown__item') ?? [])];
+};
+
+const menuLabels = (prefix: string) => menuItems(prefix).map((item) => item.textContent?.trim());
+
+const pick = async (prefix: string, label: string) => {
+  menuItems(prefix)
+    .find((item) => item.textContent?.trim() === label)
+    ?.click();
+  await flushPromises();
+};
+
+const SORT = 'Sort by';
+const ORDER = 'Order by';
+
+const lastPage = () => {
+  const pages = [...document.querySelectorAll('.el-pager li.number')].map((li) => Number(li.textContent));
+
+  return Math.max(...pages);
+};
+
+describe('search page sorting', () => {
+  it('offers Relevance then the declared sorts, labelled by the API', async () => {
+    await mountSearch();
+
+    expect(menuLabels(SORT)).toEqual(['Relevance', 'Identifier', 'Title', 'Date originated']);
+  });
+
+  it('defaults to relevance, descending', async () => {
+    const { fetchMock } = await mountSearch();
+
+    expect(lastSearch(fetchMock)).toEqual({ sort: 'relevance', order: 'desc' });
+  });
+
+  it('starts another sort ascending, and lets the order be flipped', async () => {
+    const { fetchMock } = await mountSearch();
+
+    await pick(SORT, 'Title');
+    expect(lastSearch(fetchMock)).toEqual({ sort: 'name', order: 'asc' });
+
+    await pick(ORDER, 'Descending');
+    expect(lastSearch(fetchMock)).toEqual({ sort: 'name', order: 'desc' });
+  });
+
+  it('loads a declared sort and order from the URL', async () => {
+    const { fetchMock } = await mountSearch('/search?sort=originatedOn&order=desc');
+
+    expect(lastSearch(fetchMock)).toEqual({ sort: 'originatedOn', order: 'desc' });
+  });
+
+  it('falls back to the default for an undeclared sort in the URL', async () => {
+    const { fetchMock } = await mountSearch('/search?sort=createdAt&order=asc');
+
+    expect(lastSearch(fetchMock)).toEqual({ sort: 'relevance', order: 'desc' });
+  });
+
+  it('stops pagination at maxResultWindow', async () => {
+    await mountSearch('/search', { total: 50000 });
+
+    expect(lastPage()).toBe(1000);
+  });
+
+  it('pages over the whole total when maxResultWindow is undeclared', async () => {
+    const { maxResultWindow: _, ...search } = validPayload.search;
+    await mountSearch('/search', { total: 50000, capabilities: { ...validPayload, search } });
+
+    expect(lastPage()).toBe(5000);
+  });
+});
+
+describe('/list sorting', () => {
+  it('offers only the declared sorts, labelled by the API', async () => {
+    await mountList();
+
+    expect(menuLabels(SORT)).toEqual(['Identifier', 'Title', 'Date originated']);
+  });
+
+  it('defaults to id, ascending', async () => {
+    await mountList();
+
+    expect(lastList()).toEqual({ sort: 'id', order: 'asc' });
+  });
+
+  it('starts another sort ascending, and lets the order be flipped', async () => {
+    await mountList();
+
+    await pick(ORDER, 'Descending');
+    expect(lastList()).toEqual({ sort: 'id', order: 'desc' });
+
+    await pick(SORT, 'Title');
+    expect(lastList()).toEqual({ sort: 'name', order: 'asc' });
+  });
+
+  it('falls back to the default for relevance or an undeclared sort in the URL', async () => {
+    await mountList('/list?sort=relevance&order=desc');
+    expect(lastList()).toEqual({ sort: 'id', order: 'asc' });
+
+    await mountList('/list?sort=createdAt');
+    expect(lastList()).toEqual({ sort: 'id', order: 'asc' });
+  });
+
+  it('stops pagination at maxResultWindow', async () => {
+    await mountList('/list', { total: 50000 });
+
+    expect(lastPage()).toBe(1000);
+  });
+});

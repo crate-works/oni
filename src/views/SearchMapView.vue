@@ -21,7 +21,7 @@ const {
   advancedSearchEnabled,
   searchInput,
   advancedSearchLines,
-  sorting,
+  sortOptions,
   facets,
   geohashGrid,
   filters,
@@ -29,7 +29,7 @@ const {
   isLoading,
   totals,
   isMap,
-  selectedSorting,
+  selectedSort,
   selectedOrder,
   pageSize,
   currentPage,
@@ -281,8 +281,8 @@ const searchGeoHash = async ({ geohash, pageSize }: { geohash: string; pageSize:
     filters: filters.value,
     limit: pageSize,
     offset: (currentPage.value - 1) * pageSize,
-    sort: selectedSorting.value?.value,
-    order: selectedOrder.value?.value,
+    sort: selectedSort.value,
+    order: selectedOrder.value,
     boundingBox,
   };
 
@@ -466,11 +466,11 @@ watch(geohashGrid, updateLayers);
 </script>
 
 <template>
-  <SearchLayout :searchInput="searchInput" :filters="filters" :facets="facets" :entities="entities" :sorting="sorting"
+  <SearchLayout :searchInput="searchInput" :filters="filters" :facets="facets" :entities="entities" :sortOptions="sortOptions"
     :clearFilter="clearFilter" :onInputChange="onInputChange" :filtersChanged="filtersChanged"
     :updateRoutes="updateRoutes" :clearFilters=clearFilters :updateFilter="updateFilter" :loadFullFacet="loadFullFacet" :totals="totals"
     :resetSearch="resetSearch" :isMap="isMap" :isLoading="isLoading" :sortResults="sortResults"
-    :selectedOrder="selectedOrder" :selectedSorting="selectedSorting" :orderResults="orderResults" :pageSize="pageSize"
+    :selectedOrder="selectedOrder" :selectedSort="selectedSort" :orderResults="orderResults" :pageSize="pageSize"
     :errorDialogText="errorDialogText" :currentPage="currentPage" :updatePages="updatePages"
     :updatePageSize="updatePageSize" :setSearchParams="setSearchParams" :advancedSearchEnabled="advancedSearchEnabled"
     :advancedSearchLines="advancedSearchLines">

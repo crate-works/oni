@@ -7,7 +7,13 @@ export const validPayload = {
   },
   deposit: { supported: false },
   tombstonePolicy: '410',
+  sorts: {
+    id: { label: 'Identifier' },
+    name: { label: 'Title' },
+    originatedOn: { label: 'Date originated' },
+  },
   search: {
+    maxResultWindow: 10000,
     filters: {
       inLanguage: { type: 'string', label: 'Language' },
       mediaType: { type: 'string' },

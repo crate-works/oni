@@ -89,6 +89,19 @@ describe('parseCapabilities', () => {
     expect(capabilities?.search.facets).toEqual(validPayload.search.facets);
   });
 
+  it('reads the declared sorts and their labels', () => {
+    const capabilities = parseCapabilities({ ...validPayload, sorts: { id: {}, name: { label: 'Title' } } });
+
+    expect(capabilities?.sorts).toEqual({ id: {}, name: { label: 'Title' } });
+  });
+
+  it('reads search.maxResultWindow, which is optional', () => {
+    const { maxResultWindow: _, ...search } = validPayload.search;
+
+    expect(parseCapabilities(validPayload)?.search.maxResultWindow).toBe(10000);
+    expect(parseCapabilities({ ...validPayload, search })?.search.maxResultWindow).toBeUndefined();
+  });
+
   it('rejects a payload missing apiVersion', () => {
     const { apiVersion: _, ...payload } = validPayload;
 

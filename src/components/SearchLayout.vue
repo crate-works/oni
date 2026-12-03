@@ -83,6 +83,12 @@ const clean = (value: string) => {
 
   return value.replace(/@|_|(\..*)/g, '');
 };
+
+const filterValueLabel = (filterKey: string, value: string) => {
+  const buckets: { name: string; label?: string }[] = facets?.find(({ name }) => name === filterKey)?.buckets ?? [];
+
+  return buckets.find(({ name }) => name === value)?.label ?? clean(value);
+};
 </script>
 
 <template>
@@ -121,7 +127,7 @@ const clean = (value: string) => {
             <el-button plain>{{ clean(filterKey) }}</el-button>
             <el-button v-if="filter && filter.length > 0" v-for="f of filter" :key="f" color="#626aef" plain
               @click="clearFilter(f, filterKey)" class="text-2xl">
-              {{ clean(f) }}
+              {{ filterValueLabel(filterKey, f) }}
               <el-icon class="el-icon--right">
                 <CloseBold />
               </el-icon>

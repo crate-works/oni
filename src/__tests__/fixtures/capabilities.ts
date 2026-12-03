@@ -1,7 +1,7 @@
-// A conformant GET /capabilities payload, shared by the schema and store specs.
+// A conformant GET /capabilities payload, shared by the schema and store specs and the view harness.
 // createdAt is a filter-only field: filterable but not declared as a facet.
 export const validPayload = {
-  apiVersion: '0.3.0',
+  apiVersion: '0.5.0',
   extensions: {
     segments: {},
   },

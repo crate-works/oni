@@ -102,7 +102,7 @@ export type GetSearchResponse = {
   total: number;
   searchTime: number;
   entities: Array<EntityType>;
-  facets: Record<string, { name: string; count: number }[]>;
+  facets: Record<string, { name: string; label?: string; count: number }[]>;
   geohashGrid: Record<string, number>;
 };
 

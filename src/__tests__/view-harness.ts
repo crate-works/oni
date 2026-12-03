@@ -9,18 +9,34 @@ import { createMemoryHistory, createRouter, type RouteRecordRaw } from 'vue-rout
 import { setupI18n } from '@/i18n';
 import { ApiService } from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
+import { useCapabilitiesStore } from '@/stores/capabilities';
+import { validPayload } from './fixtures/capabilities';
 import { API_ENDPOINT } from './sample-configuration';
+
+type Responder<T> = object | ((request: T) => object);
 
 type FakeApi = {
   records?: Record<string, object>;
   crates?: Record<string, object | 403>;
+  capabilities?: object;
+  search?: Responder<Record<string, unknown>>;
+  entities?: Responder<URLSearchParams>;
 };
+
+const respond = <T>(responder: Responder<T>, request: T) =>
+  typeof responder === 'function' ? responder(request) : responder;
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
 // Serves the arocapi routes the entity views touch; anything unknown is a 404.
-export const fakeApi = ({ records = {}, crates = {} }: FakeApi) =>
-  vi.fn(async (input: RequestInfo | URL) => {
+export const fakeApi = ({
+  records = {},
+  crates = {},
+  capabilities = validPayload,
+  search = { total: 0, searchTime: 0, entities: [], facets: {}, geohashGrid: {} },
+  entities = { total: 0, entities: [] },
+}: FakeApi = {}) =>
+  vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), 'http://localhost');
     if (!url.href.startsWith(API_ENDPOINT)) {
       return json({}, 404);
@@ -44,8 +60,12 @@ export const fakeApi = ({ records = {}, crates = {} }: FakeApi) =>
       return record ? json(record) : json({}, 404);
     }
 
+    if (path === '/capabilities') {
+      return json(capabilities);
+    }
+
     if (path === '/entities') {
-      return json({ total: 0, entities: [] });
+      return json(respond(entities, url.searchParams));
     }
 
     if (path === '/files') {
@@ -53,7 +73,7 @@ export const fakeApi = ({ records = {}, crates = {} }: FakeApi) =>
     }
 
     if (path === '/search') {
-      return json({ total: 0, searchTime: 0, entities: [], facets: {}, geohashGrid: {} });
+      return json(respond(search, JSON.parse(String(init?.body ?? '{}'))));
     }
 
     return json({}, 404);
@@ -62,8 +82,16 @@ export const fakeApi = ({ records = {}, crates = {} }: FakeApi) =>
 export const requestedPaths = (fetchMock: ReturnType<typeof fakeApi>) =>
   fetchMock.mock.calls.map(([input]) => decodeURIComponent(new URL(String(input), 'http://localhost').pathname));
 
+// The parsed JSON bodies Oni POSTed to an API path, in order.
+export const requestBodies = (fetchMock: ReturnType<typeof fakeApi>, path: string) =>
+  fetchMock.mock.calls
+    .filter(([input]) => new URL(String(input), 'http://localhost').pathname === path)
+    .map(([, init]) => JSON.parse(String(init?.body ?? 'null')));
+
 type MountOptions = {
   loggedIn?: boolean;
+  // Loads GET /capabilities before mounting, as main.ts does at startup.
+  capabilities?: boolean;
   routes?: RouteRecordRaw[];
   attachTo?: HTMLElement;
 };
@@ -71,7 +99,7 @@ type MountOptions = {
 export const mountView = async (
   view: Component,
   url: string,
-  { loggedIn = false, routes, attachTo }: MountOptions = {},
+  { loggedIn = false, capabilities = false, routes, attachTo }: MountOptions = {},
 ) => {
   const pinia = createPinia();
   setActivePinia(pinia);
@@ -90,6 +118,11 @@ export const mountView = async (
   });
   await router.push(url);
 
+  const api = new ApiService();
+  if (capabilities) {
+    await useCapabilitiesStore().init(api);
+  }
+
   const head = createHead();
   const i18n = await setupI18n('en');
 
@@ -97,7 +130,7 @@ export const mountView = async (
     attachTo,
     global: {
       plugins: [pinia, router, head, i18n, ElementPlus],
-      provide: { api: new ApiService() },
+      provide: { api },
       stubs: { 'font-awesome-icon': true },
     },
   });

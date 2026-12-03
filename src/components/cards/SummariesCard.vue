@@ -9,9 +9,9 @@ const { entity } = defineProps<{
 }>();
 
 const getSearchUrl = (filterName: string, filterValue: string) => {
+  const rootCollectionId = entity?.rootCollection?.id;
   const f = {
-    rootCollection: [entity?.rootCollection?.name],
-
+    ...(rootCollectionId && { rootCollection: [rootCollectionId] }),
     [filterName]: [filterValue],
   };
   const stringify = JSON.stringify(f);

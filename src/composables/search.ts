@@ -10,6 +10,7 @@ const { mapConfig, searchFields } = ui;
 
 export type Bucket = {
   name: string;
+  label?: string;
   count: number;
 };
 

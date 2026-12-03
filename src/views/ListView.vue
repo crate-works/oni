@@ -127,7 +127,7 @@ fetchEntities();
             <span id="total_results" class="my-1 mr-2" v-show="total">Total:
               <span>{{ total }} entries</span></span>
           </el-col>
-          <el-col>
+          <el-col v-if="capabilitiesStore.mapAvailable">
             <el-button size="large" @click="showMap()">
               <span>
                 <font-awesome-icon icon="fa-solid fa-map-location" />&nbsp;Map View

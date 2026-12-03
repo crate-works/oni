@@ -106,6 +106,25 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
   const searchSortOptions = computed(() => [{ value: 'relevance', label: 'Relevance' }, ...listSortOptions.value]);
 
   const maxResultWindow = computed(() => capabilities.value?.search.maxResultWindow);
+  const advancedFields = computed(() =>
+    Object.entries(capabilities.value?.search.searchTypes.advanced?.fields ?? {}).map(([value, { label }]) => ({
+      value,
+      label: label ?? startCase(value),
+    })),
+  );
+
+  const hasAdvancedSearch = computed(() => !!capabilities.value?.search.searchTypes.advanced);
+
+  const geoSupported = computed(() => !!capabilities.value?.search.geo.supported);
+
+  const mapAvailable = computed(() => !ui.features?.disableMaps && geoSupported.value);
+
+  let markSettled = () => {};
+  const settled = new Promise<void>((resolve) => {
+    markSettled = resolve;
+  });
+  // Resolves once init has loaded or failed.
+  const whenSettled = () => settled;
 
   const init = async (api: ApiService) => {
     let response: unknown;
@@ -118,6 +137,7 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
     const parsed = parseCapabilities(response);
     if (!parsed) {
       failed.value = true;
+      markSettled();
       const message =
         "This archive's API does not conform to the RO-Crate API spec: GET /capabilities is missing or invalid";
       console.warn(message);
@@ -127,6 +147,7 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
     }
 
     capabilities.value = parsed;
+    markSettled();
 
     if (unsupportedFacets.value.length > 0) {
       const offenders = unsupportedFacets.value.join(', ');
@@ -184,7 +205,12 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
     searchSortOptions,
     listSortOptions,
     maxResultWindow,
+    advancedFields,
+    hasAdvancedSearch,
+    geoSupported,
+    mapAvailable,
     init,
+    whenSettled,
     hasExtension,
     supportedFilters,
     sanitiseFilters,

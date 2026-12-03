@@ -129,6 +129,36 @@ describe('parseCapabilities', () => {
     expect(parseCapabilities({ ...validPayload, apiVersion: 1 })).toBe(null);
   });
 
+  it('ignores search types it does not recognise', () => {
+    const searchTypes = { ...validPayload.search.searchTypes, semantic: { model: 'x' } };
+    const payload = { ...validPayload, search: { ...validPayload.search, searchTypes } };
+
+    expect(parseCapabilities(payload)?.search.searchTypes.advanced).toEqual(validPayload.search.searchTypes.advanced);
+  });
+
+  it('parses a payload declaring only basic search', () => {
+    const payload = { ...validPayload, search: { ...validPayload.search, searchTypes: { basic: {} } } };
+
+    expect(parseCapabilities(payload)?.search.searchTypes).toEqual({ basic: {} });
+  });
+
+  it('rejects a payload missing searchTypes or geo', () => {
+    const { searchTypes: _types, ...withoutTypes } = validPayload.search;
+    const { geo: _geo, ...withoutGeo } = validPayload.search;
+
+    expect(parseCapabilities({ ...validPayload, search: withoutTypes })).toBe(null);
+    expect(parseCapabilities({ ...validPayload, search: withoutGeo })).toBe(null);
+  });
+
+  it('rejects an advanced search type without fields', () => {
+    const payload = {
+      ...validPayload,
+      search: { ...validPayload.search, searchTypes: { basic: {}, advanced: {} } },
+    };
+
+    expect(parseCapabilities(payload)).toBe(null);
+  });
+
   it('rejects structural garbage', () => {
     expect(parseCapabilities(null)).toBe(null);
     expect(parseCapabilities('capabilities')).toBe(null);
@@ -266,7 +296,7 @@ describe('dateFilterNames', () => {
   });
 
   it('returns nothing when the archive declares no date filters', () => {
-    expect(dateFilterNames({ filters: { inLanguage: { type: 'string' } }, facets: {} })).toEqual([]);
+    expect(dateFilterNames({ filters: { inLanguage: { type: 'string' } } })).toEqual([]);
   });
 });
 

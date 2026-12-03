@@ -19,6 +19,7 @@ const aggregation = (name: string) => ({ display: name, name, type: 'standard' a
 const unrenderablePayload = {
   ...validPayload,
   search: {
+    ...validPayload.search,
     filters: { ...validPayload.search.filters, shape: { type: 'geo' } },
     facets: { ...validPayload.search.facets, shape: { label: 'Shape' }, orphan: { label: 'Orphan' } },
   },
@@ -418,6 +419,7 @@ describe('capabilities store facetConfig', () => {
       stubApi(async () => ({
         ...validPayload,
         search: {
+          ...validPayload.search,
           filters: { ...validPayload.search.filters, shape: { type: 'geo' } },
           facets: { inLanguage: { label: 'Language' }, shape: { label: 'Shape' } },
         },
@@ -519,5 +521,51 @@ describe('capabilities store hiddenFacets', () => {
     ui.aggregations = [aggregation('shape')];
 
     expect(useCapabilitiesStore().hiddenFacets).toEqual([]);
+  });
+});
+
+describe('capabilities store search types and geo', () => {
+  const withoutAdvanced = {
+    ...validPayload,
+    search: { ...validPayload.search, searchTypes: { basic: {} }, geo: { supported: false } },
+  };
+
+  it('lists the declared advanced fields with their labels, start-casing a field without one', async () => {
+    const store = useCapabilitiesStore();
+    await load(store);
+
+    expect(store.advancedFields).toEqual([
+      { value: 'name', label: 'Title' },
+      { value: 'description', label: 'Description' },
+      { value: 'text', label: 'Text' },
+    ]);
+    expect(store.hasAdvancedSearch).toBe(true);
+    expect(store.geoSupported).toBe(true);
+  });
+
+  it('offers no advanced search or geo when the archive declares neither', async () => {
+    const store = useCapabilitiesStore();
+    await store.init(stubApi(async () => withoutAdvanced));
+
+    expect(store.advancedFields).toEqual([]);
+    expect(store.hasAdvancedSearch).toBe(false);
+    expect(store.geoSupported).toBe(false);
+  });
+
+  it('offers no advanced search or geo while pending', () => {
+    const store = useCapabilitiesStore();
+
+    expect(store.advancedFields).toEqual([]);
+    expect(store.hasAdvancedSearch).toBe(false);
+    expect(store.geoSupported).toBe(false);
+  });
+
+  it('offers no advanced search or geo when capabilities failed', async () => {
+    const store = useCapabilitiesStore();
+    await fail(store);
+
+    expect(store.advancedFields).toEqual([]);
+    expect(store.hasAdvancedSearch).toBe(false);
+    expect(store.geoSupported).toBe(false);
   });
 });

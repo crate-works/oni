@@ -6,7 +6,7 @@ import { defaultPageSize, ui } from '@/configuration';
 import type { ApiService, EntityType, GetSearchResponse, SearchParams } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
 
-const { mapConfig, searchFields } = ui;
+const { mapConfig } = ui;
 
 export type Bucket = {
   name: string;
@@ -61,33 +61,20 @@ export const ordering: { value: SortOrder; label: string }[] = [
   { value: 'desc', label: 'Descending' },
 ];
 
+// Blank lines are left out, so an all-blank search is "", which matches everything. The grammar
+// has no binary NOT, so a NOT joining two lines is sent as AND NOT.
 export const generateQueryString = (lines: AdvancedSearchLine[]) => {
-  let qS = '';
+  const filled = lines.filter(({ searchInput }) => searchInput.trim());
 
-  lines.forEach((sg, i) => {
-    let lastOneSG = false;
-    if (i + 1 === lines.length) {
-      lastOneSG = true;
+  return filled.reduce((query, { field, searchInput }, index) => {
+    const term = field === 'all_fields' ? `(${searchInput})` : `${field}: (${searchInput})`;
+    const operation = filled[index - 1]?.operation;
+    if (!operation) {
+      return term;
     }
 
-    if (sg.field === 'all_fields') {
-      let qqq = '( ';
-      Object.keys(searchFields).forEach((f, index, keys) => {
-        let lastOne = false;
-        if (index + 1 === keys.length) {
-          lastOne = true;
-        }
-        let qq = '';
-        qq = `${f} : ${sg.searchInput} ${!lastOne ? 'OR' : ''} `;
-        qqq += qq;
-      });
-      qS += `${qqq} ) ${!lastOneSG ? sg.operation : ''} `;
-    } else {
-      qS += ` ( ${sg.field}: (${sg.searchInput}) ) ${!lastOneSG ? sg.operation : ''}`;
-    }
-  });
-
-  return qS;
+    return `${query} ${operation === 'NOT' ? 'AND NOT' : operation} ${term}`;
+  }, '');
 };
 
 export const useSearch = (searchType: 'list' | 'map') => {
@@ -107,7 +94,13 @@ export const useSearch = (searchType: 'list' | 'map') => {
   // Search state
   const searchInput = ref('');
   const advancedSearchLines = ref<AdvancedSearchLine[]>([{ ...blankAdvancedSearchLine }]);
-  const advancedSearchEnabled = ref(false);
+  const advancedSearchRequested = ref(false);
+  // An old ?a= link mustn't send an advanced query to an API that doesn't declare it. Pending
+  // trusts the URL, as sorts do.
+  const advancedSearchOffered = computed(
+    () => capabilitiesStore.status === 'pending' || capabilitiesStore.hasAdvancedSearch,
+  );
+  const advancedSearchEnabled = computed(() => advancedSearchOffered.value && advancedSearchRequested.value);
   const filters = ref<Record<string, string[]>>({});
 
   // Pagination
@@ -173,10 +166,10 @@ export const useSearch = (searchType: 'list' | 'map') => {
       }
     }
 
-    if (route.query.a) {
+    if (route.query.a && advancedSearchOffered.value) {
       // TODO: We should really use zod to validate
       advancedSearchLines.value = JSON.parse(decodeURIComponent(route.query.a.toString())) as AdvancedSearchLine[];
-      advancedSearchEnabled.value = true;
+      advancedSearchRequested.value = true;
     }
 
     zoomLevel.value = route.query.z ? Number.parseInt(route.query.z.toString(), 10) : mapConfig.zoom;
@@ -237,8 +230,8 @@ export const useSearch = (searchType: 'list' | 'map') => {
     }
 
     if ('advancedSearchEnabled' in options) {
-      advancedSearchEnabled.value = !!options.advancedSearchEnabled;
-      if (advancedSearchEnabled.value) {
+      advancedSearchRequested.value = !!options.advancedSearchEnabled;
+      if (advancedSearchRequested.value) {
         searchInput.value = '';
       } else {
         advancedSearchLines.value = [blankAdvancedSearchLine];
@@ -265,14 +258,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
     isLoading.value = true;
 
     const query = advancedSearchEnabled.value
-      ? generateQueryString(
-          advancedSearchLines.value.map((l) => {
-            if (l.searchInput === '') {
-              l.searchInput = '*';
-            }
-            return l;
-          }),
-        )
+      ? generateQueryString(advancedSearchLines.value)
       : searchInput.value.toString();
 
     try {
@@ -540,9 +526,15 @@ export const useSearch = (searchType: 'list' | 'map') => {
     search();
   };
 
+  const routeName = route.name;
   watch(
     () => route.query,
     async () => {
+      // Leaving the view also changes the query; don't search for a view that's going away.
+      if (route.name !== routeName) {
+        return;
+      }
+
       currentPage.value = 1;
 
       doWork();
@@ -566,7 +558,6 @@ export const useSearch = (searchType: 'list' | 'map') => {
     sortOptions,
     facets,
     geohashGrid,
-    searchFields,
     entities,
     filters,
     isLoading,

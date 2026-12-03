@@ -63,3 +63,17 @@ describe('ui.search', () => {
     await expect(loadWithSearch({ default: { sorting: 'relevance', ordering: 'desc' } })).rejects.toThrow();
   });
 });
+
+describe('ui.searchFields', () => {
+  it('is rejected, as advanced search fields come from the API', async () => {
+    vi.resetModules();
+    const load = loadSampleConfiguration(
+      () => import('@/configuration'),
+      (sample) => {
+        Object.assign(sample.ui, { searchFields: { name: 'Name' } });
+      },
+    );
+
+    await expect(load).rejects.toThrow();
+  });
+});

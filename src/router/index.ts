@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type NavigationGuardWithThis, type RouterOptions } from 'vue-router';
 
 import { ui } from '@/configuration';
+import { requireGeo } from '@/router/map-guard';
 import { authReady, getUser, login } from '@/services/auth';
 import { useAuthStore } from '@/stores/auth';
 import About from '@/views/AboutView.vue';
@@ -46,6 +47,7 @@ const routes: RouterOptions['routes'] = [
               path: '/map',
               name: 'map',
               component: SearchMap,
+              beforeEnter: requireGeo,
             },
           ]),
       {

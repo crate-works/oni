@@ -24,5 +24,16 @@ export const validPayload = {
       mediaType: {},
     },
     facetSize: { default: 10, max: 10000 },
+    searchTypes: {
+      basic: {},
+      advanced: {
+        fields: {
+          name: { label: 'Title' },
+          description: { label: 'Description' },
+          text: {},
+        },
+      },
+    },
+    geo: { supported: true },
   },
 };

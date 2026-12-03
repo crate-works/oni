@@ -33,6 +33,13 @@ const capabilitiesSchema = z.looseObject({
     filters: z.record(z.string(), z.looseObject({ type: z.string(), label: z.string().optional() })),
     facets: z.record(z.string(), z.looseObject({ label: z.string().optional() })),
     facetSize: z.looseObject({ default: z.number(), max: z.number() }).optional().catch(undefined),
+    searchTypes: z.looseObject({
+      basic: z.looseObject({}),
+      advanced: z
+        .looseObject({ fields: z.record(z.string(), z.looseObject({ label: z.string().optional() })) })
+        .optional(),
+    }),
+    geo: z.looseObject({ supported: z.boolean() }),
   }),
 });
 
@@ -90,12 +97,14 @@ const facetTypeByFilterType: Record<string, 'standard' | 'date_histogram'> = {
 // revision, which clients must hide rather than guess at, and a facet the
 // archive never declared as a filter — unusable, since clicking it would send
 // a key the API rejects with a 400.
-export const facetTypeFor = (name: string, search: Capabilities['search']): 'standard' | 'date_histogram' | null =>
-  facetTypeByFilterType[search.filters[name]?.type ?? ''] ?? null;
+export const facetTypeFor = (
+  name: string,
+  search: Pick<Capabilities['search'], 'filters'>,
+): 'standard' | 'date_histogram' | null => facetTypeByFilterType[search.filters[name]?.type ?? ''] ?? null;
 
 // The fields the archive declares as dates, whose values go out as ranges
 // rather than exact terms.
-export const dateFilterNames = (search: Capabilities['search']): string[] =>
+export const dateFilterNames = (search: Pick<Capabilities['search'], 'filters'>): string[] =>
   Object.entries(search.filters).flatMap(([name, { type }]) => (type === 'date' ? [name] : []));
 
 export type SortOrder = 'asc' | 'desc';

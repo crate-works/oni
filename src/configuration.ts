@@ -201,7 +201,6 @@ const uiSchema = z.strictObject({
   // /capabilities"; an empty array means "show no facets". Configure only to
   // curate, rename, reorder, or use date_histogram facets.
   aggregations: z.array(aggregationSchema).optional(),
-  searchFields: z.record(z.string(), z.string()),
   analytics: z
     .strictObject({
       gaMeasurementId: z.string(),

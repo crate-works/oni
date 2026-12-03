@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import SearchAdvancedHelp from '@/components/SearchAdvancedHelp.vue';
@@ -9,23 +9,22 @@ import {
   generateQueryString,
   type SetSearchParamsOptions,
 } from '@/composables/search';
-import { ui } from '@/configuration';
+import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const { t } = useI18n();
-const { searchFields } = ui;
+const capabilitiesStore = useCapabilitiesStore();
 
 const { setSearchParams, advancedSearchLines } = defineProps<{
   advancedSearchLines: AdvancedSearchLine[];
   setSearchParams: (params: SetSearchParamsOptions) => void;
 }>();
 
-const advancedSearchFields = [{ label: t('searchAdvanced.allFields'), value: 'all_fields' }];
-Object.entries(searchFields).forEach(([value, label]) => {
-  advancedSearchFields.push({ label, value });
-});
+const advancedSearchFields = computed(() => [
+  { label: t('searchAdvanced.allFields'), value: 'all_fields' },
+  ...capabilitiesStore.advancedFields,
+]);
 
 const localAdvancedSearchLines = ref<AdvancedSearchLine[]>(advancedSearchLines);
-console.log('🪚 localAdvancedSearchLines:', JSON.stringify(localAdvancedSearchLines.value, null, 2));
 const advancedSearchQuery = ref('');
 const showQueryString = ref(false);
 const showHelp = ref(false);

@@ -279,12 +279,14 @@ The following routes are available for use in navigation items:
 Sort options aren't configured: they come from the `sorts` the API declares in `GET /capabilities`.
 The search page adds Relevance and defaults to it, descending; `/list` defaults to `id`, ascending.
 
-| Field                             | Type   | Required | Description                                   |
-| --------------------------------- | ------ | -------- | --------------------------------------------- |
-| `ui.search.searchDetails`         | array  | Yes      | Fields to display in advanced search dropdown |
-| `ui.search.searchDetails[].field` | string | Yes      | Field name from the data                      |
-| `ui.search.searchDetails[].label` | string | Yes      | Display label for the field                   |
-| `ui.searchFields`                 | object | Yes      | Mapping of searchable fields to display names |
+Advanced search, and the fields its field picker offers, come from `search.searchTypes` in the
+archive's `GET /capabilities`. Advanced search is offered only when the archive declares it.
+
+| Field                             | Type   | Required | Description                                          |
+| --------------------------------- | ------ | -------- | ---------------------------------------------------- |
+| `ui.search.searchDetails`         | array  | Yes      | Extra fields to show on each search result's summary |
+| `ui.search.searchDetails[].field` | string | Yes      | Field name from the data                             |
+| `ui.search.searchDetails[].label` | string | Yes      | Display label for the field                          |
 
 **Example:**
 
@@ -293,12 +295,6 @@ The search page adds Relevance and defaults to it, descending; `/list` defaults 
   "ui": {
     "search": {
       "searchDetails": [{ "field": "Language", "label": "Language" }]
-    },
-    "searchFields": {
-      "name": "Name",
-      "description": "Description",
-      "inLanguage": "Language",
-      "text": "Text"
     }
   }
 }
@@ -637,7 +633,7 @@ The `{url}` placeholder is automatically replaced with the URL-encoded current p
 
 Configure the geographical map display for spatial data.
 
-`ui.mapConfig` and each of its fields are optional — when omitted, sensible defaults (covering Australia and the near Pacific) are applied. `boundingBox` sets both the initial map view and the default search area. Maps load tiles from OpenStreetMap and therefore require internet access; for offline deployments disable them with [`ui.features.disableMaps`](#features-optional).
+`ui.mapConfig` and each of its fields are optional — when omitted, sensible defaults (covering Australia and the near Pacific) are applied. `boundingBox` sets both the initial map view and the default search area. Maps load tiles from OpenStreetMap and therefore require internet access; for offline deployments disable them with [`ui.features.disableMaps`](#features-optional). The map search is offered only when the archive declares `search.geo.supported` in `GET /capabilities`.
 
 | Field                                     | Type   | Required | Description                                                |
 | ----------------------------------------- | ------ | -------- | ---------------------------------------------------------- |

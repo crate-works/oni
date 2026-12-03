@@ -116,12 +116,12 @@ export const mountView = async (
       { path: '/:pathMatch(.*)*', name: 'NotFound', component: { template: '<div />' } },
     ],
   });
-  await router.push(url);
-
   const api = new ApiService();
   if (capabilities) {
     await useCapabilitiesStore().init(api);
   }
+
+  await router.push(url);
 
   const head = createHead();
   const i18n = await setupI18n('en');

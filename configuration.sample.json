@@ -330,12 +330,6 @@
         "name": "annotationType"
       }
     ],
-    "searchFields": {
-      "name": "Name",
-      "description": "Description",
-      "inLanguage": "Language",
-      "text": "Text"
-    },
     "mapConfig": {
       "boundingBox": {
         "topRight": {

@@ -16,6 +16,11 @@ import { type AggregationInput, ui } from '@/configuration';
 import { startCase } from '@/lib/metadata';
 import type { ApiService } from '@/services/api';
 
+const labelOr = (key: string, label: string | undefined) => label ?? startCase(key);
+
+const toOptions = (record: Record<string, { label?: string }> = {}) =>
+  Object.entries(record).map(([value, { label }]) => ({ value, label: labelOr(value, label) }));
+
 // Session-scoped feature detection against the archive's GET /capabilities
 // endpoint. Fetched once at startup, never persisted — stale capabilities must
 // not survive an API redeploy. A missing, unreachable, or malformed endpoint
@@ -76,7 +81,7 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
     return Object.entries(search.facets).flatMap(([name, { label }]) => {
       const type = facetTypeFor(name, search);
 
-      return type ? [{ name, display: label ?? startCase(name), type }] : [];
+      return type ? [{ name, display: labelOr(name, label), type }] : [];
     });
   });
 
@@ -95,24 +100,14 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
 
   const facetSize = computed(() => capabilities.value?.search.facetSize);
 
-  const listSortOptions = computed(() =>
-    Object.entries(capabilities.value?.sorts ?? {}).map(([value, { label }]) => ({
-      value,
-      label: label ?? startCase(value),
-    })),
-  );
+  const listSortOptions = computed(() => toOptions(capabilities.value?.sorts));
 
   // Relevance needs no declaration, so the search page offers it even when
   // capabilities is pending or failed.
   const searchSortOptions = computed(() => [{ value: RELEVANCE, label: 'Relevance' }, ...listSortOptions.value]);
 
   const maxResultWindow = computed(() => capabilities.value?.search.maxResultWindow);
-  const advancedFields = computed(() =>
-    Object.entries(capabilities.value?.search.searchTypes.advanced?.fields ?? {}).map(([value, { label }]) => ({
-      value,
-      label: label ?? startCase(value),
-    })),
-  );
+  const advancedFields = computed(() => toOptions(capabilities.value?.search.searchTypes.advanced?.fields));
 
   const hasAdvancedSearch = computed(() => !!capabilities.value?.search.searchTypes.advanced);
 

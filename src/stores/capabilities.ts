@@ -9,6 +9,7 @@ import {
   facetTypeFor,
   findUnsupportedFacets,
   parseCapabilities,
+  RELEVANCE,
   stripUnsupportedFilters,
 } from '@/capabilities';
 import { type AggregationInput, ui } from '@/configuration';
@@ -99,7 +100,9 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
 
   const facetSize = computed(() => capabilities.value?.search.facetSize);
 
-  const listSortOptions = computed(() => toOptions(capabilities.value?.sorts));
+  const listSortOptions = computed(() =>
+    toOptions(capabilities.value?.sorts).filter(({ value }) => value !== RELEVANCE),
+  );
 
   const maxResultWindow = computed(() => capabilities.value?.search.maxResultWindow);
   const advancedFields = computed(() => toOptions(capabilities.value?.search.searchTypes?.advanced?.fields));

@@ -211,6 +211,12 @@ describe('capabilities store sort options', () => {
     ]);
   });
 
+  it('drops a declared relevance sort, which /entities never accepts', async () => {
+    const store = await loadSorts({ relevance: { label: 'Relevance' }, id: { label: 'Identifier' } });
+
+    expect(store.listSortOptions).toEqual([{ value: 'id', label: 'Identifier' }]);
+  });
+
   it('labels a sort without a label by its start-cased key', async () => {
     const store = await loadSorts({ originatedOn: {} });
 

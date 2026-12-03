@@ -80,15 +80,16 @@ const updateFacet = () => {
   }
 };
 
-// Sort decades in descending order (most recent first)
 const sortedBuckets = computed(() => {
-  return [...props.buckets].sort((a, b) => b.name.localeCompare(a.name)).filter((decade) => 'children' in decade);
+  return [...props.buckets]
+    .filter((decade) => 'children' in decade)
+    .sort((a, b) => Number.parseInt(b.name, 10) - Number.parseInt(a.name, 10));
 });
 </script>
 
 <template>
   <div class="max-h-[400px] overflow-y-auto">
-    <div v-for="decade in sortedBuckets" :key="decade.name" class="mb-3">
+    <div v-for="decade in sortedBuckets" :key="decade.name" class="mb-3" :data-decade="decade.name">
       <div class="flex items-center justify-between px-2 py-1 hover:bg-gray-50 rounded">
         <div class="flex items-center flex-1">
           <el-checkbox :model-value="isDecadeFullySelected(decade)" :indeterminate="isDecadePartiallySelected(decade)"
@@ -99,16 +100,16 @@ const sortedBuckets = computed(() => {
             <span class="text-gray-700 font-medium">{{ decade.name }}</span>
           </button>
         </div>
-        <span class="text-sm text-gray-500 ml-2">{{ decade.count }}</span>
+        <span class="text-sm text-gray-500 ml-2" data-count>{{ decade.count }}</span>
       </div>
 
       <div v-if="expandedDecades.has(decade.name)" class="ml-6 mt-1">
-        <div v-for="year in decade.children" :key="year.name"
+        <div v-for="year in decade.children" :key="year.name" :data-year="year.name"
           class="flex items-center justify-between px-2 py-1 hover:bg-gray-50 rounded">
           <div class="flex items-center flex-1">
             <el-checkbox :model-value="selectedYears.has(year.name)" @change="toggleYear(year)" :label="year.name" />
           </div>
-          <span class="text-sm text-gray-500 ml-2">{{ year.count }}</span>
+          <span class="text-sm text-gray-500 ml-2" data-count>{{ year.count }}</span>
         </div>
       </div>
     </div>

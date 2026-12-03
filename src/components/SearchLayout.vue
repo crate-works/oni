@@ -1,40 +1,46 @@
 <script setup lang="ts">
 import { CloseBold } from '@element-plus/icons-vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
+import { pageableTotal, type SortOrder } from '@/capabilities';
 import DateFacet from '@/components/DateFacet.vue';
 import SearchAdvanced from '@/components/SearchAdvanced.vue';
 import SearchBar from '@/components/SearchBar.vue';
 import SearchFacet from '@/components/SearchFacet.vue';
 import type { AdvancedSearchLine, FacetType, SetSearchParamsOptions } from '@/composables/search';
-import { ordering } from '@/composables/search';
+import { booleanText, facetValueText, ordering } from '@/composables/search';
 import { ui } from '@/configuration';
 import type { EntityType } from '@/services/api';
+import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
+const capabilitiesStore = useCapabilitiesStore();
 
 const {
   searchInput,
   advancedSearchLines,
   filters,
   advancedSearchEnabled,
-  sorting,
+  sortOptions,
   entities,
   totals,
   isMap,
-  selectedSorting,
+  selectedSort,
   selectedOrder,
   pageSize,
   currentPage,
   isLoading,
   errorDialogText,
   facets,
+  loadingFacets,
 
   updateRoutes,
   onInputChange,
   updateFilter,
+  loadFullFacet,
   filtersChanged,
   clearFilter,
   resetSearch,
@@ -51,38 +57,45 @@ const {
   totals: number;
   isMap: boolean;
   facets: FacetType[] | undefined;
+  loadingFacets: string[];
   entities: EntityType[];
   filters: Record<string, string[]>;
   filtersChanged: boolean;
   advancedSearchEnabled: boolean;
-  sorting: { value: string; label: string }[];
-  selectedSorting: { value: string; label: string };
-  selectedOrder: { value: string; label: string };
+  sortOptions: { value: string; label: string }[];
+  selectedSort: string;
+  selectedOrder: SortOrder;
   pageSize: number;
   currentPage: number;
   updateRoutes: () => void;
   onInputChange: (value: string) => void;
   updateFilter: (name: string, selectedValues: string[]) => void;
+  loadFullFacet: (name: string, automatic?: boolean) => void;
   clearFilter: (f: string, filterKey: string) => void;
   clearFilters: () => void;
   sortResults: (by: string) => void;
-  orderResults: (by: string) => void;
+  orderResults: (by: SortOrder) => void;
   updatePages: (page: number) => void;
   updatePageSize: (size: number) => void;
   resetSearch: () => void;
   setSearchParams: (options: SetSearchParamsOptions) => void;
 }>();
 
-const clean = (value: string) => {
-  if (value === 'true') {
-    return 'Yes';
-  }
-  if (value === 'false') {
-    return 'No';
-  }
+const pagedTotal = computed(() => pageableTotal(totals, pageSize, capabilitiesStore.maxResultWindow));
 
-  return value.replace(/@|_|(\..*)/g, '');
-};
+const clean = (value: string) => booleanText(value, t) ?? value.replace(/@|_|(\..*)/g, '');
+
+const valueLabels = computed(
+  () =>
+    new Map(
+      (facets ?? []).flatMap((facet) =>
+        facet.type === 'standard' ? [[facet.name, new Map(facet.buckets.map(({ name, label }) => [name, label]))]] : [],
+      ),
+    ),
+);
+
+const filterValueLabel = (filterKey: string, value: string) =>
+  valueLabels.value.get(filterKey)?.get(value) ?? facetValueText(t, value);
 </script>
 
 <template>
@@ -121,7 +134,7 @@ const clean = (value: string) => {
             <el-button plain>{{ clean(filterKey) }}</el-button>
             <el-button v-if="filter && filter.length > 0" v-for="f of filter" :key="f" color="#626aef" plain
               @click="clearFilter(f, filterKey)" class="text-2xl">
-              {{ clean(f) }}
+              {{ filterValueLabel(filterKey, f) }}
               <el-icon class="el-icon--right">
                 <CloseBold />
               </el-icon>
@@ -167,8 +180,9 @@ const clean = (value: string) => {
               :ref="facet.name" v-show="facet.active" :initialSelectedFacetValues="filters[facet.name]"
               @is-active="facet.active = true" @updated="updateFilter" />
             <SearchFacet v-else :buckets="facet.buckets" :facetName="facet.name" :ref="facet.name" v-show="facet.active"
-              :initialSelectedFacetValues="filters[facet.name]" @is-active="facet.active = true"
-              @updated="updateFilter" />
+              :initialSelectedFacetValues="filters[facet.name]" :incomplete="facet.incomplete" :cappedAt="facet.cappedAt"
+              :loadingAll="loadingFacets.includes(facet.name)" @is-active="facet.active = true" @updated="updateFilter"
+              @show-all="loadFullFacet" />
           </ul>
         </div>
       </div>
@@ -197,7 +211,7 @@ const clean = (value: string) => {
               </span>
             </el-col>
 
-            <el-col v-if="!ui.features?.disableMaps" :xs="24" :sm="24" :md="6" :lg="6" :xl="6">
+            <el-col v-if="capabilitiesStore.mapAvailable" :xs="24" :sm="24" :md="6" :lg="6" :xl="6">
               <el-button size="large" @click="router.push({ path: isMap ? '/search' : '/map', query: route.query })">
                 <span>
                   <font-awesome-icon :icon="`fa-solid fa-${isMap ? 'map-location' : 'list'}`" />
@@ -225,9 +239,9 @@ const clean = (value: string) => {
             <el-button type="default" v-on:click="resetSearch">{{ t('search.resetSearch') }}</el-button>
           </el-button-group>
           <template v-if="!isMap">
-            <el-select :model-value="selectedSorting" @change="sortResults" class="my-1 w-sm!">
+            <el-select :model-value="selectedSort" @change="sortResults" class="my-1 w-sm!">
               <template #prefix>{{ t('search.sortBy') }}:</template>
-              <el-option v-for="item in sorting" :key="item.value" :label="item.label" :value="item.value" />
+              <el-option v-for="item in sortOptions" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
             <el-select :model-value="selectedOrder" @change="orderResults" class="my-1 w-sm!">
               <template #prefix>{{ t('search.orderBy') }}</template>
@@ -237,7 +251,7 @@ const clean = (value: string) => {
         </el-row>
 
         <div class="py-0 w-full pb-2" v-if="!isMap">
-          <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="totals"
+          <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="pagedTotal"
             :page-sizes="ui.pagination.pageSizes" :page-size="pageSize" :currentPage="currentPage"
             @current-change="updatePages($event)" @size-change="updatePageSize($event)" />
         </div>
@@ -258,7 +272,7 @@ const clean = (value: string) => {
         </div>
 
         <div class="py-2 w-full" v-if="!isMap">
-          <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="totals"
+          <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="pagedTotal"
             :page-sizes="ui.pagination.pageSizes" :page-size="pageSize" :currentPage="currentPage"
             @current-change="updatePages($event)" @size-change="updatePageSize($event)" />
         </div>

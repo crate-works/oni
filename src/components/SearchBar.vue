@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const { t } = useI18n();
+const capabilitiesStore = useCapabilitiesStore();
 const emit = defineEmits(['updateSearchInput', 'doSearch', 'setSearchParams']);
 
 const { searchInput } = defineProps<{
@@ -50,7 +52,7 @@ watch(
         </label>
       </el-row>
 
-      <el-row justify="center" :gutter="20" align="middle" class="pt-2">
+      <el-row v-if="capabilitiesStore.hasAdvancedSearch" justify="center" :gutter="20" align="middle" class="pt-2">
         <el-button @click="emit('setSearchParams', { advancedSearchEnabled: true })" class="cursor-pointer">
           {{ t('search.advanced') }}&nbsp;
           <span class="text-xs text-gray-400 shadow-sm rounded-2xl px-2">beta</span>

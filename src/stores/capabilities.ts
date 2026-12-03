@@ -9,11 +9,17 @@ import {
   facetTypeFor,
   findUnsupportedFacets,
   parseCapabilities,
+  RELEVANCE,
   stripUnsupportedFilters,
 } from '@/capabilities';
 import { type AggregationInput, ui } from '@/configuration';
 import { startCase } from '@/lib/metadata';
 import type { ApiService } from '@/services/api';
+
+const labelOr = (key: string, label: string | undefined) => label ?? startCase(key);
+
+const toOptions = (record: Record<string, { label?: string }> = {}) =>
+  Object.entries(record).map(([value, { label }]) => ({ value, label: labelOr(value, label) }));
 
 // Session-scoped feature detection against the archive's GET /capabilities
 // endpoint. Fetched once at startup, never persisted — stale capabilities must
@@ -75,7 +81,7 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
     return Object.entries(search.facets).flatMap(([name, { label }]) => {
       const type = facetTypeFor(name, search);
 
-      return type ? [{ name, display: label ?? startCase(name), type }] : [];
+      return type ? [{ name, display: labelOr(name, label), type }] : [];
     });
   });
 
@@ -92,6 +98,28 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
       ]),
   );
 
+  const facetSize = computed(() => capabilities.value?.search.facetSize);
+
+  const listSortOptions = computed(() =>
+    toOptions(capabilities.value?.sorts).filter(({ value }) => value !== RELEVANCE),
+  );
+
+  const maxResultWindow = computed(() => capabilities.value?.search.maxResultWindow);
+  const advancedFields = computed(() => toOptions(capabilities.value?.search.searchTypes?.advanced?.fields));
+
+  const hasAdvancedSearch = computed(() => !!capabilities.value?.search.searchTypes?.advanced);
+
+  const geoSupported = computed(() => !!capabilities.value?.search.geo?.supported);
+
+  const mapAvailable = computed(() => !ui.features?.disableMaps && geoSupported.value);
+
+  let markSettled = () => {};
+  const settled = new Promise<void>((resolve) => {
+    markSettled = resolve;
+  });
+  // Resolves once init has loaded or failed.
+  const whenSettled = () => settled;
+
   const init = async (api: ApiService) => {
     let response: unknown;
     try {
@@ -103,6 +131,7 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
     const parsed = parseCapabilities(response);
     if (!parsed) {
       failed.value = true;
+      markSettled();
       const message =
         "This archive's API does not conform to the RO-Crate API spec: GET /capabilities is missing or invalid";
       console.warn(message);
@@ -112,6 +141,7 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
     }
 
     capabilities.value = parsed;
+    markSettled();
 
     if (unsupportedFacets.value.length > 0) {
       const offenders = unsupportedFacets.value.join(', ');
@@ -165,7 +195,15 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
     hiddenFacets,
     facetConfig,
     dateFilters,
+    facetSize,
+    listSortOptions,
+    maxResultWindow,
+    advancedFields,
+    hasAdvancedSearch,
+    geoSupported,
+    mapAvailable,
     init,
+    whenSettled,
     hasExtension,
     supportedFilters,
     sanitiseFilters,

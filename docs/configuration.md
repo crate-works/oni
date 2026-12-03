@@ -276,17 +276,17 @@ The following routes are available for use in navigation items:
 
 ### Search Configuration
 
-| Field                             | Type            | Required | Description                                                  |
-| --------------------------------- | --------------- | -------- | ------------------------------------------------------------ |
-| `ui.search.sorting`               | array           | Yes      | Available sorting options                                    |
-| `ui.search.sorting[].value`       | string          | Yes      | Internal value for the sorting option                        |
-| `ui.search.sorting[].label`       | string          | Yes      | Display label for the sorting option                         |
-| `ui.search.default.sorting`       | string          | Yes      | Default sorting value (must match one of the sorting values) |
-| `ui.search.default.ordering`      | "asc" \| "desc" | Yes      | Default sort order                                           |
-| `ui.search.searchDetails`         | array           | Yes      | Fields to display in advanced search dropdown                |
-| `ui.search.searchDetails[].field` | string          | Yes      | Field name from the data                                     |
-| `ui.search.searchDetails[].label` | string          | Yes      | Display label for the field                                  |
-| `ui.searchFields`                 | object          | Yes      | Mapping of searchable fields to display names                |
+Sort options aren't configured: they come from the `sorts` the API declares in `GET /capabilities`.
+The search page adds Relevance and defaults to it, descending; `/list` defaults to `id`, ascending.
+
+Advanced search, and the fields its field picker offers, come from `search.searchTypes` in the
+archive's `GET /capabilities`. Advanced search is offered only when the archive declares it.
+
+| Field                             | Type   | Required | Description                                          |
+| --------------------------------- | ------ | -------- | ---------------------------------------------------- |
+| `ui.search.searchDetails`         | array  | Yes      | Extra fields to show on each search result's summary |
+| `ui.search.searchDetails[].field` | string | Yes      | Field name from the data                             |
+| `ui.search.searchDetails[].label` | string | Yes      | Display label for the field                          |
 
 **Example:**
 
@@ -294,22 +294,7 @@ The following routes are available for use in navigation items:
 {
   "ui": {
     "search": {
-      "sorting": [
-        { "value": "relevance", "label": "Relevance" },
-        { "value": "name", "label": "Title" },
-        { "value": "created_at", "label": "Created" }
-      ],
-      "default": {
-        "sorting": "relevance",
-        "ordering": "desc"
-      },
       "searchDetails": [{ "field": "Language", "label": "Language" }]
-    },
-    "searchFields": {
-      "name": "Name",
-      "description": "Description",
-      "inLanguage": "Language",
-      "text": "Text"
     }
   }
 }
@@ -523,12 +508,16 @@ reorder or drop facets, add help text, expand a facet by default, or use a
 
 **Facet Types:**
 
-- **Standard facets** (default): Simple term aggregations displayed as a flat list
+- **Standard facets** (default): Simple term aggregations displayed as a flat list in the API's order
+  (highest count first), with selected values pinned at the top. When the API reports a facet in
+  `incompleteFacets` and `GET /capabilities` declares `search.facetSize`, the facet offers "Show all
+  values"; that, or typing in its filter box, fetches the facet's full list (up to
+  `search.facetSize.max`) without changing the results or other facets
 - **Date histogram facets** (`type: "date_histogram"`): Hierarchical date facets that:
   - Group dates by decades (e.g., 1990s, 2000s)
   - Allow drill-down to individual years within each decade
   - Auto-select all years when a decade is selected
-  - Convert year selections to ISO timestamp ranges for API queries
+  - Convert year selections to date ranges for API queries
 
 **Example:**
 
@@ -561,11 +550,10 @@ reorder or drop facets, add help text, expand a facet by default, or use a
 
 When using `type: "date_histogram"`:
 
-- The API must return date buckets with Unix timestamps (in seconds) as bucket names
+- The API must return date buckets named by their four-digit UTC year (`"1965"`, `"0850"`), as RO-Crate API 0.5.0 does
 - The field should contain date values in the backend
-- Negative timestamps (dates before 1970) are supported
 - Year buckets are automatically aggregated into decades on the client side
-- Filter values are sent to the API as ISO timestamp ranges (e.g., `2020-01-01T00:00:00.000Z TO 2020-12-31T23:59:59.999Z`)
+- Each selected year is sent to the API as an inclusive date range (e.g., `{ "gte": "2020-01-01", "lte": "2020-12-31" }`)
 
 ### Login Configuration
 
@@ -645,7 +633,7 @@ The `{url}` placeholder is automatically replaced with the URL-encoded current p
 
 Configure the geographical map display for spatial data.
 
-`ui.mapConfig` and each of its fields are optional — when omitted, sensible defaults (covering Australia and the near Pacific) are applied. `boundingBox` sets both the initial map view and the default search area. Maps load tiles from OpenStreetMap and therefore require internet access; for offline deployments disable them with [`ui.features.disableMaps`](#features-optional).
+`ui.mapConfig` and each of its fields are optional — when omitted, sensible defaults (covering Australia and the near Pacific) are applied. `boundingBox` sets both the initial map view and the default search area. Maps load tiles from OpenStreetMap and therefore require internet access; for offline deployments disable them with [`ui.features.disableMaps`](#features-optional). The map search is offered only when the archive declares `search.geo.supported` in `GET /capabilities`.
 
 | Field                                     | Type   | Required | Description                                                |
 | ----------------------------------------- | ------ | -------- | ---------------------------------------------------------- |
@@ -905,7 +893,6 @@ The configuration is validated using Zod schemas defined in `src/configuration.t
 - **URL validation**: URLs must be valid and properly formatted
 - **Required fields**: All required fields must be present
 - **Custom validations**:
-  - `search.default.sorting` must match one of the values in `search.sorting` array
   - Discriminated unions for `meta.mode` ensure correct field combinations
 
 **Common validation errors:**
@@ -913,7 +900,6 @@ The configuration is validated using Zod schemas defined in `src/configuration.t
 1. **Missing required field**: Ensure all required fields are present in your configuration
 2. **Invalid URL**: Check that all URL fields contain valid, fully-qualified URLs
 3. **Type mismatch**: Verify that boolean fields contain `true`/`false`, numbers contain numeric values, etc.
-4. **Default sorting mismatch**: The `search.default.sorting` value must exist in the `search.sorting` array
 
 ## Example Complete Configuration
 

@@ -4,6 +4,7 @@ import {
   dateFilterNames,
   facetTypeFor,
   findUnsupportedFacets,
+  pageableTotal,
   parseCapabilities,
   stripUnsupportedFilters,
   toRequestFilters,
@@ -69,6 +70,39 @@ describe('parseCapabilities', () => {
     expect(capabilities?.search).toEqual(validPayload.search);
   });
 
+  it('reads the declared facet sizes', () => {
+    expect(parseCapabilities(validPayload)?.search.facetSize).toEqual({ default: 10, max: 10000 });
+  });
+
+  it('tolerates an archive that declares no facet sizes', () => {
+    const { facetSize: _, ...search } = validPayload.search;
+
+    expect(parseCapabilities({ ...validPayload, search })?.search.facetSize).toBeUndefined();
+  });
+
+  it('ignores malformed facet sizes rather than failing the document', () => {
+    const capabilities = parseCapabilities({
+      ...validPayload,
+      search: { ...validPayload.search, facetSize: { default: 'ten' } },
+    });
+
+    expect(capabilities?.search.facetSize).toBeUndefined();
+    expect(capabilities?.search.facets).toEqual(validPayload.search.facets);
+  });
+
+  it('reads the declared sorts and their labels', () => {
+    const capabilities = parseCapabilities({ ...validPayload, sorts: { id: {}, name: { label: 'Title' } } });
+
+    expect(capabilities?.sorts).toEqual({ id: {}, name: { label: 'Title' } });
+  });
+
+  it('reads search.maxResultWindow, which is optional', () => {
+    const { maxResultWindow: _, ...search } = validPayload.search;
+
+    expect(parseCapabilities(validPayload)?.search.maxResultWindow).toBe(10000);
+    expect(parseCapabilities({ ...validPayload, search })?.search.maxResultWindow).toBeUndefined();
+  });
+
   it('rejects a payload missing apiVersion', () => {
     const { apiVersion: _, ...payload } = validPayload;
 
@@ -94,6 +128,51 @@ describe('parseCapabilities', () => {
     );
     expect(parseCapabilities({ ...validPayload, extensions: ['segments'] })).toBe(null);
     expect(parseCapabilities({ ...validPayload, apiVersion: 1 })).toBe(null);
+  });
+
+  it('ignores search types it does not recognise', () => {
+    const searchTypes = { ...validPayload.search.searchTypes, semantic: { model: 'x' } };
+    const payload = { ...validPayload, search: { ...validPayload.search, searchTypes } };
+
+    expect(parseCapabilities(payload)?.search.searchTypes?.advanced).toEqual(validPayload.search.searchTypes.advanced);
+  });
+
+  it('parses a payload declaring only basic search', () => {
+    const payload = { ...validPayload, search: { ...validPayload.search, searchTypes: { basic: {} } } };
+
+    expect(parseCapabilities(payload)?.search.searchTypes).toEqual({ basic: {} });
+  });
+
+  it('tolerates a payload missing searchTypes, geo or maxResultWindow', () => {
+    const { searchTypes: _types, geo: _geo, maxResultWindow: _window, ...search } = validPayload.search;
+    const parsed = parseCapabilities({ ...validPayload, search });
+
+    expect(parsed).not.toBe(null);
+    expect(parsed?.search.searchTypes).toBeUndefined();
+    expect(parsed?.search.geo).toBeUndefined();
+    expect(parsed?.search.maxResultWindow).toBeUndefined();
+  });
+
+  it('ignores malformed searchTypes, geo or maxResultWindow rather than failing the document', () => {
+    const search = { ...validPayload.search, searchTypes: 'basic', geo: { supported: 'yes' }, maxResultWindow: '10' };
+    const parsed = parseCapabilities({ ...validPayload, search });
+
+    expect(parsed?.search.searchTypes).toBeUndefined();
+    expect(parsed?.search.geo).toBeUndefined();
+    expect(parsed?.search.maxResultWindow).toBeUndefined();
+    expect(parsed?.search.facets).toEqual(validPayload.search.facets);
+  });
+
+  it('ignores an advanced search type without fields', () => {
+    const payload = {
+      ...validPayload,
+      search: { ...validPayload.search, searchTypes: { basic: {}, advanced: {} } },
+    };
+
+    const parsed = parseCapabilities(payload);
+
+    expect(parsed).not.toBe(null);
+    expect(parsed?.search.searchTypes?.advanced).toBeUndefined();
   });
 
   it('rejects structural garbage', () => {
@@ -233,7 +312,7 @@ describe('dateFilterNames', () => {
   });
 
   it('returns nothing when the archive declares no date filters', () => {
-    expect(dateFilterNames({ filters: { inLanguage: { type: 'string' } }, facets: {} })).toEqual([]);
+    expect(dateFilterNames({ filters: { inLanguage: { type: 'string' } } })).toEqual([]);
   });
 });
 
@@ -250,5 +329,12 @@ describe('yearFromFilterValue', () => {
     expect(yearFromFilterValue('English')).toBe(undefined);
     expect(yearFromFilterValue('19650')).toBe(undefined);
     expect(yearFromFilterValue('')).toBe(undefined);
+  });
+});
+
+describe('pageableTotal', () => {
+  it('keeps the first page when the result window is smaller than a page', () => {
+    expect(pageableTotal(50, 10, 5)).toBe(10);
+    expect(pageableTotal(3, 10, 5)).toBe(3);
   });
 });

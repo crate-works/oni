@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import * as Sentry from '@sentry/vue';
-import { inject, ref, watch } from 'vue';
+import { computed, inject, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import { pageableTotal, windowedLimit } from '@/capabilities';
 import EntitySummary from '@/components/EntitySummary.vue';
+import { useIsCurrentView } from '@/composables/current-view';
+import { useRouteSort } from '@/composables/route-sort';
 import { ordering } from '@/composables/search';
 import { defaultPageSize, ui } from '@/configuration';
 import type { ApiService, GetEntitiesParams, GetEntitiesResponse } from '@/services/api';
+import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const router = useRouter();
 
@@ -16,8 +20,10 @@ if (!api) {
   throw new Error('API instance not provided');
 }
 
-const sorting =
-  ui.search?.sorting?.filter(({ value }) => value !== 'relevance') || ([{ value: 'id', label: 'Id' }] as const);
+const capabilitiesStore = useCapabilitiesStore();
+
+const sortOptions = computed(() => capabilitiesStore.listSortOptions);
+const { selectedSort, selectedOrder, sortResults, orderResults } = useRouteSort('id', sortOptions);
 
 const currentPage = ref(1);
 const pageSize = ref(defaultPageSize);
@@ -25,23 +31,23 @@ const total = ref(0);
 const loading = ref(false);
 const errorDialogText = ref<string | undefined>(undefined);
 const entities = ref<GetEntitiesResponse['entities']>([]);
-const selectedSorting = ref(sorting[0]);
-const selectedOrder = ref<(typeof ordering)[number]>(ordering[0]);
+const pagedTotal = computed(() => pageableTotal(total.value, pageSize.value, capabilitiesStore.maxResultWindow));
 
 const fetchEntities = async () => {
   loading.value = true;
 
+  const offset = (currentPage.value - 1) * pageSize.value;
   const params: GetEntitiesParams = {
-    limit: pageSize.value,
-    sort: selectedSorting.value.value,
-    order: selectedOrder.value.value,
+    limit: windowedLimit(offset, pageSize.value, capabilitiesStore.maxResultWindow),
+    sort: selectedSort.value,
+    order: selectedOrder.value,
   };
 
   if (route.query.entityType) {
     params.entityType = route.query.entityType.toString();
   }
-  if (currentPage.value !== 1) {
-    params.offset = (currentPage.value - 1) * pageSize.value;
+  if (offset) {
+    params.offset = offset;
   }
 
   try {
@@ -66,20 +72,6 @@ const fetchEntities = async () => {
   loading.value = false;
 };
 
-const sortResults = (sort: string) => {
-  currentPage.value = 1;
-  selectedSorting.value = sorting.find((s) => s.value === sort) || sorting[0];
-
-  fetchEntities();
-};
-
-const orderResults = (order: string) => {
-  currentPage.value = 1;
-  selectedOrder.value = ordering.find((s) => s.value === order) || ordering[0];
-
-  fetchEntities();
-};
-
 const updatePages = async (page: number, scrollTo: string) => {
   currentPage.value = page;
   await fetchEntities();
@@ -96,13 +88,15 @@ const showMap = () => {
   router.push('/map');
 };
 
-watch(
-  () => route.query.entityType,
-  () => {
-    currentPage.value = 1;
-    fetchEntities();
-  },
-);
+const isCurrentView = useIsCurrentView();
+watch([() => route.query.entityType, selectedSort, selectedOrder], () => {
+  if (!isCurrentView()) {
+    return;
+  }
+
+  currentPage.value = 1;
+  fetchEntities();
+});
 
 fetchEntities();
 </script>
@@ -116,7 +110,7 @@ fetchEntities();
             <span id="total_results" class="my-1 mr-2" v-show="total">Total:
               <span>{{ total }} entries</span></span>
           </el-col>
-          <el-col>
+          <el-col v-if="capabilitiesStore.mapAvailable">
             <el-button size="large" @click="showMap()">
               <span>
                 <font-awesome-icon icon="fa-solid fa-map-location" />&nbsp;Map View
@@ -132,18 +126,18 @@ fetchEntities();
       </div>
       <el-row class="pt-2">
         <el-col class="flex space-x-4 pb-2">
-          <el-select v-model="selectedSorting" @change="sortResults" class="my-1">
+          <el-select :model-value="selectedSort" @change="sortResults" class="my-1">
             <template #prefix>Sort by:</template>
-            <el-option v-for="item in sorting" :key="item.value" :label="item.label" :value="item.value" />
+            <el-option v-for="item in sortOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
-          <el-select v-model="selectedOrder" @change="orderResults" class="my-1">
+          <el-select :model-value="selectedOrder" @change="orderResults" class="my-1">
             <template #prefix>Order by:</template>
             <el-option v-for="item in ordering" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-col>
       </el-row>
       <div class="py-0 w-full pb-2">
-        <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="total"
+        <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="pagedTotal"
           :page-sizes="ui.pagination.pageSizes" v-model:page-size="pageSize" v-model:currentPage="currentPage"
           @current-change="updatePages($event, 'top_menu')" @size-change="updatePageSize($event)" />
       </div>
@@ -159,7 +153,7 @@ fetchEntities();
         </el-row>
       </div>
       <div class="py-2 w-full">
-        <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="total"
+        <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="pagedTotal"
           :page-sizes="ui.pagination.pageSizes" v-model:page-size="pageSize" v-model:currentPage="currentPage"
           @current-change="updatePages($event, 'total_results')" @size-change="updatePageSize($event)" />
       </div>

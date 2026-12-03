@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import Fuse from 'fuse.js';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import type { FacetValue } from '@/composables/search';
 
 const { t } = useI18n();
 const filter = ref<string | undefined>(undefined);
 
-const { facetName, buckets, initialSelectedFacetValues } = defineProps<{
+const { facetName, buckets, initialSelectedFacetValues, incomplete, cappedAt, loadingAll } = defineProps<{
   facetName: string;
-  buckets: Array<{ name: string; count: number }>;
+  buckets: FacetValue[];
   initialSelectedFacetValues: string[] | undefined;
+  incomplete: boolean;
+  cappedAt?: number;
+  loadingAll: boolean;
 }>();
 
 const selectedFacetValues = ref<string[]>(initialSelectedFacetValues || []);
 
-const emit = defineEmits(['isActive', 'updated']);
+const emit = defineEmits(['isActive', 'updated', 'showAll']);
 
 watch(
   () => initialSelectedFacetValues,
@@ -23,10 +27,22 @@ watch(
   },
 );
 
+const FILTER_DEBOUNCE_MS = 300;
+let filterTimer: ReturnType<typeof setTimeout> | undefined;
+
+watch(filter, (value) => {
+  clearTimeout(filterTimer);
+  if (value?.trim() && incomplete) {
+    filterTimer = setTimeout(() => emit('showAll', facetName, true), FILTER_DEBOUNCE_MS);
+  }
+});
+
+onBeforeUnmount(() => clearTimeout(filterTimer));
+
 const fuse = computed(
   () =>
     new Fuse(buckets, {
-      keys: ['name'],
+      keys: ['label'],
       threshold: 0.4,
       includeScore: true,
     }),
@@ -40,13 +56,8 @@ const filteredValues = computed(() => {
     results = fuse.value.search(filter.value).map((result) => result.item);
   }
 
-  // Sort: selected items first, then unselected
   const selected = results.filter((v) => selectedFacetValues.value.includes(v.name));
   const unselected = results.filter((v) => !selectedFacetValues.value.includes(v.name));
-
-  if (!filter.value || filter.value?.trim() === '') {
-    unselected.sort((a, b) => a.name.localeCompare(b.name));
-  }
 
   return [...selected, ...unselected];
 });
@@ -72,11 +83,22 @@ const updateFacet = () => {
             :id="facetName + '_' + facetValue.name" :name="facetName + '_' + facetValue.name" type="checkbox"
             :value="facetValue.name" v-model="selectedFacetValues" v-on:change="updateFacet">
           <label class="cursor-pointer form-check-label text-gray-800" :for="facetName + '_' + facetValue.name">
-            {{ facetValue.name }}
+            {{ facetValue.label }}
             <span class="text-xs rounded-full w-32 h-32 text-white bg-purple-500 p-1">{{ facetValue.count }}</span>
           </label>
         </div>
       </li>
     </div>
+
+    <p v-if="loadingAll" class="m-2 text-sm text-gray-500" :data-loading-all="facetName">
+      {{ t('facets.loadingAll') }}
+    </p>
+    <el-button v-else-if="incomplete" link type="primary" class="m-2" :data-show-all="facetName"
+      @click="emit('showAll', facetName)">
+      {{ t('facets.showAll') }}
+    </el-button>
+    <p v-else-if="cappedAt" class="m-2 text-sm text-gray-500" :data-capped="facetName">
+      {{ t('facets.cappedAt', { max: cappedAt }) }}
+    </p>
   </div>
 </template>

@@ -1,17 +1,22 @@
 import { useGtm } from '@gtm-support/vue-gtm';
-import { inject, onMounted, ref, watch } from 'vue';
+import { computed, inject, onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import { toRequestFilters, yearFromFilterValue } from '@/capabilities';
+import { RELEVANCE, type SortOrder, toRequestFilters, windowedLimit, yearFromFilterValue } from '@/capabilities';
+import { useIsCurrentView } from '@/composables/current-view';
+import { useRouteSort } from '@/composables/route-sort';
 import { defaultPageSize, ui } from '@/configuration';
 import type { ApiService, EntityType, GetSearchResponse, SearchParams } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
 
-const { mapConfig, searchFields } = ui;
+const { mapConfig } = ui;
 
 export type Bucket = {
   name: string;
   count: number;
 };
+
+export type FacetValue = Bucket & { label: string };
 
 export type HierarchicalBucket = {
   name: string;
@@ -20,14 +25,23 @@ export type HierarchicalBucket = {
 };
 
 export type FacetType = {
-  buckets: Bucket[] | HierarchicalBucket[];
   display: string;
   order: number;
   name: string;
   active: boolean;
   help?: string;
-  type?: 'standard' | 'hierarchical';
-};
+  // The response cut the value list short and the full list can be fetched.
+  incomplete: boolean;
+  // The full list was fetched but is still cut short at this many values.
+  cappedAt?: number;
+} & ({ type: 'standard'; buckets: FacetValue[] } | { type: 'hierarchical'; buckets: HierarchicalBucket[] });
+
+type Translate = (key: string) => string;
+
+export const booleanText = (value: string, t: Translate) =>
+  value === 'true' ? t('common.yes') : value === 'false' ? t('common.no') : undefined;
+
+export const facetValueText = (t: Translate, name: string, label?: string) => label ?? booleanText(name, t) ?? name;
 
 export type AdvancedSearchLine = {
   field: string;
@@ -44,52 +58,43 @@ export type SetSearchParamsOptions = {
   advancedSearchEnabled?: boolean;
 };
 
+export const ALL_FIELDS = 'all_fields';
+
 export const blankAdvancedSearchLine: AdvancedSearchLine = {
-  field: 'all_fields',
+  field: ALL_FIELDS,
   operation: 'AND',
   operator: 'AND',
   type: 'phrase',
   searchInput: '',
 };
 
-export const ordering = [
+export const ordering: { value: SortOrder; label: string }[] = [
   { value: 'asc', label: 'Ascending' },
   { value: 'desc', label: 'Descending' },
-] as const;
+];
 
+// Blank lines are left out, so an all-blank search is "", which matches everything. The grammar
+// has no binary NOT, so a NOT joining two lines is sent as AND NOT.
 export const generateQueryString = (lines: AdvancedSearchLine[]) => {
-  let qS = '';
+  const filled = lines.filter(({ searchInput }) => searchInput.trim());
 
-  lines.forEach((sg, i) => {
-    let lastOneSG = false;
-    if (i + 1 === lines.length) {
-      lastOneSG = true;
+  return filled.reduce((query, { field, searchInput }, index) => {
+    const term = field === ALL_FIELDS ? `(${searchInput})` : `${field}: (${searchInput})`;
+    if (index === 0) {
+      return term;
     }
 
-    if (sg.field === 'all_fields') {
-      let qqq = '( ';
-      Object.keys(searchFields).forEach((f, index, keys) => {
-        let lastOne = false;
-        if (index + 1 === keys.length) {
-          lastOne = true;
-        }
-        let qq = '';
-        qq = `${f} : ${sg.searchInput} ${!lastOne ? 'OR' : ''} `;
-        qqq += qq;
-      });
-      qS += `${qqq} ) ${!lastOneSG ? sg.operation : ''} `;
-    } else {
-      qS += ` ( ${sg.field}: (${sg.searchInput}) ) ${!lastOneSG ? sg.operation : ''}`;
-    }
-  });
+    const operation = filled[index - 1]?.operation || 'AND';
 
-  return qS;
+    return `${query} ${operation === 'NOT' ? 'AND NOT' : operation} ${term}`;
+  }, '');
 };
 
 export const useSearch = (searchType: 'list' | 'map') => {
   const router = useRouter();
   const route = useRoute();
   const gtm = useGtm();
+  const { t } = useI18n();
 
   const api = inject<ApiService>('api');
   if (!api) {
@@ -103,7 +108,13 @@ export const useSearch = (searchType: 'list' | 'map') => {
   // Search state
   const searchInput = ref('');
   const advancedSearchLines = ref<AdvancedSearchLine[]>([{ ...blankAdvancedSearchLine }]);
-  const advancedSearchEnabled = ref(false);
+  const advancedSearchRequested = ref(false);
+  // An old ?a= link mustn't send an advanced query to an API that doesn't declare it. Until
+  // capabilities loads the URL is trusted, as sorts do.
+  const advancedSearchOffered = computed(
+    () => capabilitiesStore.status !== 'loaded' || capabilitiesStore.hasAdvancedSearch,
+  );
+  const advancedSearchEnabled = computed(() => advancedSearchOffered.value && advancedSearchRequested.value);
   const filters = ref<Record<string, string[]>>({});
 
   // Pagination
@@ -122,15 +133,12 @@ export const useSearch = (searchType: 'list' | 'map') => {
   const filterButton = ref([]);
   const isBrowse = ref(false);
 
-  const defaultOrder = ordering.find((o) => o.value === ui.search?.default.ordering) || ordering[0];
-  const selectedOrder = ref(defaultOrder);
-
-  const sorting = ui.search?.sorting || [{ value: 'relevance', label: 'Relevance' }];
-  const defaultSorting = sorting.find((s) => s.value === ui.search?.default.sorting) || sorting[0];
-  if (!defaultSorting) {
-    throw new Error('No default sorting option found');
-  }
-  const selectedSorting = ref(defaultSorting);
+  // Relevance needs no declaration, so it's offered even when capabilities is pending or failed.
+  const sortOptions = computed(() => [
+    { value: RELEVANCE, label: t('search.relevance') },
+    ...capabilitiesStore.listSortOptions,
+  ]);
+  const { selectedSort, selectedOrder, sortQuery, sortResults, orderResults } = useRouteSort(RELEVANCE, sortOptions);
 
   // Map Stuff
   const zoomLevel = ref(mapConfig.zoom);
@@ -165,10 +173,10 @@ export const useSearch = (searchType: 'list' | 'map') => {
       }
     }
 
-    if (route.query.a) {
+    if (route.query.a && advancedSearchOffered.value) {
       // TODO: We should really use zod to validate
       advancedSearchLines.value = JSON.parse(decodeURIComponent(route.query.a.toString())) as AdvancedSearchLine[];
-      advancedSearchEnabled.value = true;
+      advancedSearchRequested.value = true;
     }
 
     zoomLevel.value = route.query.z ? Number.parseInt(route.query.z.toString(), 10) : mapConfig.zoom;
@@ -179,7 +187,16 @@ export const useSearch = (searchType: 'list' | 'map') => {
   };
 
   const syncStateToUrlAndNavigate = async () => {
-    const query: { q?: string; f?: string; a?: string; z?: string; p?: string; bb?: string } = {};
+    const query: {
+      q?: string;
+      f?: string;
+      a?: string;
+      z?: string;
+      p?: string;
+      bb?: string;
+      sort?: string;
+      order?: string;
+    } = { ...sortQuery() };
 
     if (Object.keys(filters.value).length > 0) {
       query.f = encodeURIComponent(JSON.stringify(filters.value));
@@ -215,8 +232,8 @@ export const useSearch = (searchType: 'list' | 'map') => {
     }
 
     if ('advancedSearchEnabled' in options) {
-      advancedSearchEnabled.value = !!options.advancedSearchEnabled;
-      if (advancedSearchEnabled.value) {
+      advancedSearchRequested.value = !!options.advancedSearchEnabled;
+      if (advancedSearchRequested.value) {
         searchInput.value = '';
       } else {
         advancedSearchLines.value = [blankAdvancedSearchLine];
@@ -237,31 +254,29 @@ export const useSearch = (searchType: 'list' | 'map') => {
     return precision;
   };
 
+  // The capability-dependent choices the last search was sent with.
+  let lastSearchChoices: { sort: string; order: SortOrder; advanced: boolean } | undefined;
+
   const search = async () => {
     filtersChanged.value = false;
 
     isLoading.value = true;
 
     const query = advancedSearchEnabled.value
-      ? generateQueryString(
-          advancedSearchLines.value.map((l) => {
-            if (l.searchInput === '') {
-              l.searchInput = '*';
-            }
-            return l;
-          }),
-        )
+      ? generateQueryString(advancedSearchLines.value)
       : searchInput.value.toString();
+    const offset = (currentPage.value - 1) * pageSize.value;
+    lastSearchChoices = { sort: selectedSort.value, order: selectedOrder.value, advanced: advancedSearchEnabled.value };
 
     try {
       const params: SearchParams = {
         query,
         searchType: advancedSearchEnabled.value ? 'advanced' : 'basic',
         filters: toRequestFilters(filters.value, capabilitiesStore.dateFilters),
-        limit: pageSize.value,
-        offset: (currentPage.value - 1) * pageSize.value,
-        sort: selectedSorting.value?.value,
-        order: selectedOrder.value?.value,
+        limit: windowedLimit(offset, pageSize.value, capabilitiesStore.maxResultWindow),
+        offset,
+        sort: selectedSort.value,
+        order: selectedOrder.value,
       };
 
       if (isMap) {
@@ -293,6 +308,10 @@ export const useSearch = (searchType: 'list' | 'map') => {
 
       if (results.facets) {
         rawFacets.value = results.facets;
+        incompleteFacets.value = results.incompleteFacets ?? [];
+        cappedFacets.value = {};
+        failedFullFacets.clear();
+        lastFacetSearchParams = params;
       }
 
       geohashGrid.value = results.geohashGrid;
@@ -314,29 +333,18 @@ export const useSearch = (searchType: 'list' | 'map') => {
   const aggregateIntoDecades = (yearBuckets: Array<{ name: string; count: number }>): HierarchicalBucket[] => {
     const decadeMap = new Map<string, { count: number; years: Array<{ name: string; count: number }> }>();
 
+    // A date bucket's name is its four-digit UTC year, kept as sent: the year-range filter needs all four digits.
     for (const bucket of yearBuckets) {
-      // Parse the timestamp (in seconds since epoch)
-      const timestamp = Number.parseInt(bucket.name, 10);
-
-      // Skip invalid timestamps
-      if (Number.isNaN(timestamp)) {
+      if (!/^\d{4}$/.test(bucket.name)) {
         continue;
       }
 
-      // Convert timestamp (seconds) to milliseconds and create Date object
-      const date = new Date(timestamp);
-      const year = date.getFullYear();
-
-      // Skip invalid years
-      if (Number.isNaN(year)) {
-        continue;
-      }
-
+      const year = Number.parseInt(bucket.name, 10);
       const decadeStart = Math.floor(year / 10) * 10;
       const decadeName = `${decadeStart}s`;
 
       const decade = decadeMap.get(decadeName);
-      const yearBucket = { name: String(year), count: bucket.count };
+      const yearBucket = { name: bucket.name, count: bucket.count };
 
       if (decade) {
         decade.count += bucket.count;
@@ -366,6 +374,13 @@ export const useSearch = (searchType: 'list' | 'map') => {
   // facets; populateFacets isn't a pure derivation because it preserves each
   // facet's expanded state across searches.
   const rawFacets = ref<GetSearchResponse['facets']>();
+  const incompleteFacets = ref<string[]>([]);
+  const loadingFacets = ref<string[]>([]);
+  // Facets whose full list came back still cut short, by the size it was cut at.
+  const cappedFacets = ref<Record<string, number>>({});
+  // Facets whose full list failed to load, not fetched again until the next search.
+  const failedFullFacets = new Set<string>();
+  let lastFacetSearchParams: SearchParams | undefined;
 
   watch([rawFacets, () => capabilitiesStore.facetConfig], () => {
     if (rawFacets.value) {
@@ -396,21 +411,79 @@ export const useSearch = (searchType: 'list' | 'map') => {
       // biome-ignore lint/style/noNonNullAssertion: impossible for it to not exist
       const rawBuckets = newFacets[facet]!;
 
-      // Process date histogram facets into hierarchical decade structure
-      const buckets = type === 'date_histogram' ? aggregateIntoDecades(rawBuckets) : rawBuckets;
-
-      a.push({
-        buckets,
+      const sharedFields = {
         display: display || facet,
         order,
         name,
         help,
         active,
-        type: type === 'date_histogram' ? 'hierarchical' : 'standard',
-      });
+        incomplete: !!capabilitiesStore.facetSize && incompleteFacets.value.includes(facet),
+        cappedAt: cappedFacets.value[facet],
+      };
+
+      a.push(
+        type === 'date_histogram'
+          ? { ...sharedFields, type: 'hierarchical', buckets: aggregateIntoDecades(rawBuckets) }
+          : {
+              ...sharedFields,
+              type: 'standard',
+              buckets: rawBuckets.map(({ name, label, count }) => ({
+                name,
+                label: facetValueText(t, name, label),
+                count,
+              })),
+            },
+      );
     }
 
     return a.sort((a, b) => a.order - b.order);
+  };
+
+  // Replaces only this facet's values: results and the other facets stay as they are. An
+  // automatic request (from the filter box) isn't retried after a failure; a click is.
+  const loadFullFacet = async (name: string, automatic = false) => {
+    const max = capabilitiesStore.facetSize?.max;
+    const searchedWith = lastFacetSearchParams;
+    if (
+      !max ||
+      !searchedWith ||
+      !incompleteFacets.value.includes(name) ||
+      loadingFacets.value.includes(name) ||
+      (automatic && failedFullFacets.has(name))
+    ) {
+      return;
+    }
+
+    loadingFacets.value = [...loadingFacets.value, name];
+    // The map's geohash grid isn't needed for a facet list; its bounding box still scopes it.
+    const { geohashPrecision: _, ...params } = searchedWith;
+    const isCurrent = () => searchedWith === lastFacetSearchParams;
+    try {
+      const results = await api.search({ ...params, limit: 0, facetSize: { [name]: max } });
+      if ('error' in results) {
+        throw new Error(results.error);
+      }
+
+      const values = results.facets?.[name];
+      if (!values) {
+        throw new Error('the response has no values for it');
+      }
+
+      if (rawFacets.value && isCurrent()) {
+        rawFacets.value = { ...rawFacets.value, [name]: values };
+        incompleteFacets.value = incompleteFacets.value.filter((f) => f !== name);
+        if (results.incompleteFacets?.includes(name)) {
+          cappedFacets.value = { ...cappedFacets.value, [name]: max };
+        }
+      }
+    } catch (e) {
+      if (isCurrent()) {
+        failedFullFacets.add(name);
+      }
+      console.warn(`Could not load every value of the ${name} facet`, e);
+    } finally {
+      loadingFacets.value = loadingFacets.value.filter((f) => f !== name);
+    }
   };
 
   const onInputChange = (value: string) => {
@@ -425,7 +498,6 @@ export const useSearch = (searchType: 'list' | 'map') => {
 
     advancedSearchLines.value = [blankAdvancedSearchLine];
 
-    selectedOrder.value = defaultOrder;
     filterButton.value = [];
     isBrowse.value = false;
     currentPage.value = 1;
@@ -448,18 +520,6 @@ export const useSearch = (searchType: 'list' | 'map') => {
         }
       }
     }, 100);
-  };
-
-  const sortResults = (sort: string) => {
-    currentPage.value = 1;
-    selectedSorting.value = sorting.find(({ value }) => value === sort) || defaultSorting;
-    search();
-  };
-
-  const orderResults = (order: string) => {
-    currentPage.value = 1;
-    selectedOrder.value = ordering.find(({ value }) => value === order) || defaultOrder;
-    search();
   };
 
   const updatePages = async (page: number) => {
@@ -496,12 +556,33 @@ export const useSearch = (searchType: 'list' | 'map') => {
     search();
   };
 
+  const isCurrentView = useIsCurrentView();
   watch(
     () => route.query,
     async () => {
+      if (!isCurrentView()) {
+        return;
+      }
+
       currentPage.value = 1;
 
       doWork();
+    },
+  );
+
+  // A search sent while capabilities was pending trusted the URL's sort and ?a=; search again
+  // if what capabilities allows differs from what was sent.
+  watch(
+    () => capabilitiesStore.status,
+    (status) => {
+      if (status === 'pending' || !lastSearchChoices || !isCurrentView()) {
+        return;
+      }
+
+      const { sort, order, advanced } = lastSearchChoices;
+      if (sort !== selectedSort.value || order !== selectedOrder.value || advanced !== advancedSearchEnabled.value) {
+        search();
+      }
     },
   );
 
@@ -519,23 +600,24 @@ export const useSearch = (searchType: 'list' | 'map') => {
     searchInput,
     advancedSearchLines,
     errorDialogText,
-    sorting,
+    sortOptions,
     facets,
+    loadingFacets,
     geohashGrid,
-    searchFields,
     entities,
     filters,
     isLoading,
     totals,
     isMap,
     selectedOrder,
-    selectedSorting,
+    selectedSort,
     pageSize,
     currentPage,
 
     onInputChange,
     updateRoutes: syncStateToUrlAndNavigate,
     updateFilter,
+    loadFullFacet,
     filtersChanged,
     clearFilter,
     clearFilters,

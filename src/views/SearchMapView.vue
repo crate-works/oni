@@ -10,26 +10,29 @@ import 'leaflet-gesture-handling/dist/leaflet-gesture-handling.css';
 
 import Geohash from 'latlon-geohash';
 import { useRouter } from 'vue-router';
+import { toRequestFilters, windowedLimit } from '@/capabilities';
 import SearchLayout from '@/components/SearchLayout.vue';
 import { LocationDivIcon, NumberedDivIcon } from '@/components/widgets/geo_types';
 import { useSearch } from '@/composables/search';
 import { ui } from '@/configuration';
 import { getBasePathUrl, getEntityUrl } from '@/lib/tools';
 import type { ApiService, EntityType, SearchParams } from '@/services/api';
+import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const {
   advancedSearchEnabled,
   searchInput,
   advancedSearchLines,
-  sorting,
+  sortOptions,
   facets,
+  loadingFacets,
   geohashGrid,
   filters,
   entities,
   isLoading,
   totals,
   isMap,
-  selectedSorting,
+  selectedSort,
   selectedOrder,
   pageSize,
   currentPage,
@@ -38,6 +41,7 @@ const {
   onInputChange,
   updateRoutes,
   updateFilter,
+  loadFullFacet,
   filtersChanged,
   clearFilters,
   clearFilter,
@@ -55,6 +59,7 @@ if (!api) {
 }
 
 const router = useRouter();
+const capabilitiesStore = useCapabilitiesStore();
 
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: new URL('@/assets/marker-circle-icon-2x.png', import.meta.url).href,
@@ -273,15 +278,16 @@ const searchGeoHash = async ({ geohash, pageSize }: { geohash: string; pageSize:
 
   setSearchParams({ boundingBox });
 
+  const offset = (currentPage.value - 1) * pageSize;
   const params: SearchParams = {
     // FIXME: advanced search
     query: advancedSearchEnabled.value ? '' : searchInput.value.toString(),
     searchType: advancedSearchEnabled.value ? 'advanced' : 'basic',
-    filters: filters.value,
-    limit: pageSize,
-    offset: (currentPage.value - 1) * pageSize,
-    sort: selectedSorting.value?.value,
-    order: selectedOrder.value?.value,
+    filters: toRequestFilters(filters.value, capabilitiesStore.dateFilters),
+    limit: windowedLimit(offset, pageSize, capabilitiesStore.maxResultWindow),
+    offset,
+    sort: selectedSort.value,
+    order: selectedOrder.value,
     boundingBox,
   };
 
@@ -465,11 +471,11 @@ watch(geohashGrid, updateLayers);
 </script>
 
 <template>
-  <SearchLayout :searchInput="searchInput" :filters="filters" :facets="facets" :entities="entities" :sorting="sorting"
+  <SearchLayout :searchInput="searchInput" :filters="filters" :facets="facets" :loadingFacets="loadingFacets" :entities="entities" :sortOptions="sortOptions"
     :clearFilter="clearFilter" :onInputChange="onInputChange" :filtersChanged="filtersChanged"
-    :updateRoutes="updateRoutes" :clearFilters=clearFilters :updateFilter="updateFilter" :totals="totals"
+    :updateRoutes="updateRoutes" :clearFilters=clearFilters :updateFilter="updateFilter" :loadFullFacet="loadFullFacet" :totals="totals"
     :resetSearch="resetSearch" :isMap="isMap" :isLoading="isLoading" :sortResults="sortResults"
-    :selectedOrder="selectedOrder" :selectedSorting="selectedSorting" :orderResults="orderResults" :pageSize="pageSize"
+    :selectedOrder="selectedOrder" :selectedSort="selectedSort" :orderResults="orderResults" :pageSize="pageSize"
     :errorDialogText="errorDialogText" :currentPage="currentPage" :updatePages="updatePages"
     :updatePageSize="updatePageSize" :setSearchParams="setSearchParams" :advancedSearchEnabled="advancedSearchEnabled"
     :advancedSearchLines="advancedSearchLines">

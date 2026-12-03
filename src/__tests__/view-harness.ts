@@ -1,26 +1,42 @@
 import { createHead } from '@unhead/vue/client';
-import { flushPromises, mount } from '@vue/test-utils';
+import { type DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import ElementPlus from 'element-plus';
 import { createPinia, setActivePinia } from 'pinia';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import type { Component } from 'vue';
 import { createMemoryHistory, createRouter, type RouteRecordRaw } from 'vue-router';
 
 import { setupI18n } from '@/i18n';
 import { ApiService } from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
+import { useCapabilitiesStore } from '@/stores/capabilities';
+import { validPayload } from './fixtures/capabilities';
 import { API_ENDPOINT } from './sample-configuration';
+
+type Responder<T> = object | ((request: T) => object | Promise<object>);
 
 type FakeApi = {
   records?: Record<string, object>;
   crates?: Record<string, object | 403>;
+  capabilities?: object;
+  search?: Responder<Record<string, unknown>>;
+  entities?: Responder<URLSearchParams>;
 };
+
+const respond = async <T>(responder: Responder<T>, request: T) =>
+  typeof responder === 'function' ? responder(request) : responder;
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
 // Serves the arocapi routes the entity views touch; anything unknown is a 404.
-export const fakeApi = ({ records = {}, crates = {} }: FakeApi) =>
-  vi.fn(async (input: RequestInfo | URL) => {
+export const fakeApi = ({
+  records = {},
+  crates = {},
+  capabilities = validPayload,
+  search = { total: 0, searchTime: 0, entities: [], facets: {}, geohashGrid: {} },
+  entities = { total: 0, entities: [] },
+}: FakeApi = {}) =>
+  vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), 'http://localhost');
     if (!url.href.startsWith(API_ENDPOINT)) {
       return json({}, 404);
@@ -44,8 +60,12 @@ export const fakeApi = ({ records = {}, crates = {} }: FakeApi) =>
       return record ? json(record) : json({}, 404);
     }
 
+    if (path === '/capabilities') {
+      return json(capabilities);
+    }
+
     if (path === '/entities') {
-      return json({ total: 0, entities: [] });
+      return json(await respond(entities, url.searchParams));
     }
 
     if (path === '/files') {
@@ -53,25 +73,97 @@ export const fakeApi = ({ records = {}, crates = {} }: FakeApi) =>
     }
 
     if (path === '/search') {
-      return json({ total: 0, searchTime: 0, entities: [], facets: {}, geohashGrid: {} });
+      return json(await respond(search, JSON.parse(String(init?.body ?? '{}'))));
     }
 
     return json({}, 404);
   });
 
-export const requestedPaths = (fetchMock: ReturnType<typeof fakeApi>) =>
+type FetchMock = ReturnType<typeof fakeApi>;
+
+export const requestedPaths = (fetchMock: FetchMock) =>
   fetchMock.mock.calls.map(([input]) => decodeURIComponent(new URL(String(input), 'http://localhost').pathname));
 
+// The parsed JSON bodies Oni POSTed to an API path, in order.
+export const requestBodies = (fetchMock: FetchMock, path: string) =>
+  fetchMock.mock.calls
+    .filter(([input]) => new URL(String(input), 'http://localhost').pathname === path)
+    .map(([, init]) => JSON.parse(String(init?.body ?? 'null')));
+
+export const lastRequestBody = (fetchMock: FetchMock, path: string) => requestBodies(fetchMock, path).slice(-1)[0];
+
+// ?f= and ?a= hold URI-encoded JSON, encoded again as query values.
+export const searchUrl = ({ f, a }: { f?: Record<string, string[]>; a?: object[] }) => {
+  const query = new URLSearchParams();
+  if (f) {
+    query.set('f', encodeURIComponent(JSON.stringify(f)));
+  }
+  if (a) {
+    query.set('a', encodeURIComponent(JSON.stringify(a)));
+  }
+
+  return `/search?${query}`;
+};
+
+type Wrapper = VueWrapper | DOMWrapper<Element>;
+
+export const findButton = (wrapper: Wrapper, text: string) =>
+  wrapper.findAll('button').find((button) => button.text().startsWith(text));
+
+export const clickButton = async (wrapper: Wrapper, text: string) => {
+  await findButton(wrapper, text)?.trigger('click');
+  await flushPromises();
+};
+
+// A facet's values as shown, without their counts.
+export const facetLabels = (wrapper: Wrapper, facet: string) =>
+  wrapper.findAll(`label[for^="${facet}_"]`).map((label) => label.text().replace(/\s*\d+$/, ''));
+
+// An Element Plus select's options live in the teleported listbox its input controls.
+export const selectOptions = (selectInput: Element | null | undefined) => {
+  const listbox = document.getElementById(selectInput?.getAttribute('aria-controls') ?? '');
+
+  return [...(listbox?.querySelectorAll<HTMLElement>('.el-select-dropdown__item') ?? [])];
+};
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.body.innerHTML = '';
+});
+
 type MountOptions = {
+  // Served through a global fetch stub, restored after each test.
+  api?: FakeApi;
   loggedIn?: boolean;
+  // Loads GET /capabilities before mounting, as main.ts does at startup.
+  capabilities?: boolean;
   routes?: RouteRecordRaw[];
   attachTo?: HTMLElement;
 };
 
-export const mountView = async (
+type Mounted = Awaited<ReturnType<typeof mountWith>>;
+
+export async function mountView(
   view: Component,
   url: string,
-  { loggedIn = false, routes, attachTo }: MountOptions = {},
+  options: MountOptions & { api: FakeApi },
+): Promise<Mounted & { fetchMock: FetchMock }>;
+export async function mountView(view: Component, url: string, options?: MountOptions): Promise<Mounted>;
+export async function mountView(view: Component, url: string, { api, ...options }: MountOptions = {}) {
+  if (!api) {
+    return mountWith(view, url, options);
+  }
+
+  const fetchMock = fakeApi(api);
+  vi.stubGlobal('fetch', fetchMock);
+
+  return { ...(await mountWith(view, url, options)), fetchMock };
+}
+
+const mountWith = async (
+  view: Component,
+  url: string,
+  { loggedIn = false, capabilities = false, routes, attachTo }: Omit<MountOptions, 'api'>,
 ) => {
   const pinia = createPinia();
   setActivePinia(pinia);
@@ -88,6 +180,11 @@ export const mountView = async (
       { path: '/:pathMatch(.*)*', name: 'NotFound', component: { template: '<div />' } },
     ],
   });
+  const api = new ApiService();
+  if (capabilities) {
+    await useCapabilitiesStore().init(api);
+  }
+
   await router.push(url);
 
   const head = createHead();
@@ -97,7 +194,7 @@ export const mountView = async (
     attachTo,
     global: {
       plugins: [pinia, router, head, i18n, ElementPlus],
-      provide: { api: new ApiService() },
+      provide: { api },
       stubs: { 'font-awesome-icon': true },
     },
   });

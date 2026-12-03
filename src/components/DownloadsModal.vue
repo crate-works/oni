@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { RELEVANCE } from '@/capabilities';
 import ZipLink from '@/components/ZipLink.vue';
 import { defaultPageSize, ui } from '@/configuration';
 import type { ApiService, EntityType } from '@/services/api';
@@ -45,7 +46,7 @@ const getObjects = async () => {
   const entities = await api.search({
     query: '',
     filters,
-    sort: 'relevance',
+    sort: RELEVANCE,
     order: 'desc',
     limit: pageSize.value,
     offset: (currentPage.value - 1) * pageSize.value,

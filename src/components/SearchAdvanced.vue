@@ -1,31 +1,31 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import SearchAdvancedHelp from '@/components/SearchAdvancedHelp.vue';
 import {
   type AdvancedSearchLine,
+  ALL_FIELDS,
   blankAdvancedSearchLine,
   generateQueryString,
   type SetSearchParamsOptions,
 } from '@/composables/search';
-import { ui } from '@/configuration';
+import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const { t } = useI18n();
-const { searchFields } = ui;
+const capabilitiesStore = useCapabilitiesStore();
 
 const { setSearchParams, advancedSearchLines } = defineProps<{
   advancedSearchLines: AdvancedSearchLine[];
   setSearchParams: (params: SetSearchParamsOptions) => void;
 }>();
 
-const advancedSearchFields = [{ label: t('searchAdvanced.allFields'), value: 'all_fields' }];
-Object.entries(searchFields).forEach(([value, label]) => {
-  advancedSearchFields.push({ label, value });
-});
+const advancedSearchFields = computed(() => [
+  { label: t('searchAdvanced.allFields'), value: ALL_FIELDS },
+  ...capabilitiesStore.advancedFields,
+]);
 
 const localAdvancedSearchLines = ref<AdvancedSearchLine[]>(advancedSearchLines);
-console.log('🪚 localAdvancedSearchLines:', JSON.stringify(localAdvancedSearchLines.value, null, 2));
 const advancedSearchQuery = ref('');
 const showQueryString = ref(false);
 const showHelp = ref(false);
@@ -77,7 +77,7 @@ watch(
       <el-row class="px-2 pb-2" :gutter="10" v-for="(as, index) in localAdvancedSearchLines" :key="index">
         <el-col :xs="24" :sm="24" :md="8" :lg="8" :xl="8" class="h-auto">
           <el-select class="w-full m-2" :placeholder="t('searchAdvanced.selectField')" :default-first-option="true" v-model="as.field"
-            @change="as.field === 'all_fields' || as.field === '@id' ? as.type = 'phrase' : as.type">
+            @change="as.field === ALL_FIELDS || as.field === '@id' ? as.type = 'phrase' : as.type">
             <el-option v-for="field in advancedSearchFields" :key="field.value" :label="field.label"
               :value="field.value">
             </el-option>

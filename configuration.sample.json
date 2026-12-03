@@ -71,28 +71,6 @@
       }
     ],
     "search": {
-      "sorting": [
-        {
-          "value": "relevance",
-          "label": "Relevance"
-        },
-        {
-          "value": "id",
-          "label": "Collections"
-        },
-        {
-          "value": "name",
-          "label": "Title"
-        },
-        {
-          "value": "created_at",
-          "label": "Created"
-        }
-      ],
-      "default": {
-        "sorting": "relevance",
-        "ordering": "desc"
-      },
       "searchDetails": [
         {
           "field": "Language",
@@ -352,12 +330,6 @@
         "name": "annotationType"
       }
     ],
-    "searchFields": {
-      "name": "Name",
-      "description": "Description",
-      "inLanguage": "Language",
-      "text": "Text"
-    },
     "mapConfig": {
       "boundingBox": {
         "topRight": {

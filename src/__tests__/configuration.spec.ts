@@ -36,3 +36,44 @@ describe('api.rocrate token cookie settings', () => {
     await expect(loadWithRocrate({ usesTokenCookie: true, tokenCookieName })).rejects.toThrow();
   });
 });
+
+describe('ui.search', () => {
+  const loadWithSearch = (search: Record<string, unknown>) => {
+    vi.resetModules();
+
+    return loadSampleConfiguration(
+      () => import('@/configuration'),
+      (sample) => {
+        Object.assign(sample.ui, { search: { searchDetails: [], ...search } });
+      },
+    );
+  };
+
+  it('accepts searchDetails alone', async () => {
+    const { ui } = await loadWithSearch({ searchDetails: [{ field: 'Language', label: 'Language' }] });
+
+    expect(ui.search).toEqual({ searchDetails: [{ field: 'Language', label: 'Language' }] });
+  });
+
+  it('rejects sorting, now read from the API', async () => {
+    await expect(loadWithSearch({ sorting: [{ value: 'relevance', label: 'Relevance' }] })).rejects.toThrow();
+  });
+
+  it('rejects default, now fixed per page', async () => {
+    await expect(loadWithSearch({ default: { sorting: 'relevance', ordering: 'desc' } })).rejects.toThrow();
+  });
+});
+
+describe('ui.searchFields', () => {
+  it('is rejected, as advanced search fields come from the API', async () => {
+    vi.resetModules();
+    const load = loadSampleConfiguration(
+      () => import('@/configuration'),
+      (sample) => {
+        Object.assign(sample.ui, { searchFields: { name: 'Name' } });
+      },
+    );
+
+    await expect(load).rejects.toThrow();
+  });
+});

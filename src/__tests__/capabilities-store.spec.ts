@@ -8,7 +8,7 @@ import { captureMessage } from '@sentry/vue';
 import { ui } from '@/configuration';
 import type { ApiService } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
-import { validPayload } from './fixtures/capabilities';
+import { basicOnlyPayload, validPayload } from './fixtures/capabilities';
 
 const stubApi = (getCapabilities: () => Promise<object>) => ({ getCapabilities }) as unknown as ApiService;
 
@@ -19,6 +19,7 @@ const aggregation = (name: string) => ({ display: name, name, type: 'standard' a
 const unrenderablePayload = {
   ...validPayload,
   search: {
+    ...validPayload.search,
     filters: { ...validPayload.search.filters, shape: { type: 'geo' } },
     facets: { ...validPayload.search.facets, shape: { label: 'Shape' }, orphan: { label: 'Orphan' } },
   },
@@ -113,6 +114,26 @@ describe('capabilities store getters', () => {
     });
   });
 
+  describe('facetSize', () => {
+    it('is undefined while pending', () => {
+      expect(useCapabilitiesStore().facetSize).toBeUndefined();
+    });
+
+    it('is undefined when failed', async () => {
+      const store = useCapabilitiesStore();
+      await fail(store);
+
+      expect(store.facetSize).toBeUndefined();
+    });
+
+    it('is the declared default and maximum when loaded', async () => {
+      const store = useCapabilitiesStore();
+      await load(store);
+
+      expect(store.facetSize).toEqual({ default: 10, max: 10000 });
+    });
+  });
+
   describe('supportedFilters', () => {
     it('is null while pending', () => {
       expect(useCapabilitiesStore().supportedFilters).toBe(null);
@@ -170,6 +191,66 @@ describe('capabilities store getters', () => {
       expect(vi.mocked(console.warn).mock.calls[0]?.[0]).toContain('bogusFacet');
       expect(vi.mocked(console.warn).mock.calls[1]?.[0]).toContain('anotherBogus');
     });
+  });
+});
+
+describe('capabilities store sort options', () => {
+  const loadSorts = async (sorts: object) => {
+    const store = useCapabilitiesStore();
+    await store.init(stubApi(async () => ({ ...validPayload, sorts })));
+
+    return store;
+  };
+
+  it('offers only the declared sorts on /list', async () => {
+    const store = await loadSorts({ id: { label: 'Identifier' }, name: { label: 'Title' } });
+
+    expect(store.listSortOptions).toEqual([
+      { value: 'id', label: 'Identifier' },
+      { value: 'name', label: 'Title' },
+    ]);
+  });
+
+  it('drops a declared relevance sort, which /entities never accepts', async () => {
+    const store = await loadSorts({ relevance: { label: 'Relevance' }, id: { label: 'Identifier' } });
+
+    expect(store.listSortOptions).toEqual([{ value: 'id', label: 'Identifier' }]);
+  });
+
+  it('labels a sort without a label by its start-cased key', async () => {
+    const store = await loadSorts({ originatedOn: {} });
+
+    expect(store.listSortOptions).toEqual([{ value: 'originatedOn', label: 'Originated On' }]);
+  });
+
+  it('declares no sorts while pending or when failed', async () => {
+    const pending = useCapabilitiesStore();
+    expect(pending.listSortOptions).toEqual([]);
+
+    setActivePinia(createPinia());
+    const failed = useCapabilitiesStore();
+    await fail(failed);
+    expect(failed.listSortOptions).toEqual([]);
+  });
+});
+
+describe('capabilities store maxResultWindow', () => {
+  it('is the declared search.maxResultWindow once loaded', async () => {
+    const store = useCapabilitiesStore();
+    await load(store);
+
+    expect(store.maxResultWindow).toBe(10000);
+  });
+
+  it('is undefined while pending or when undeclared', async () => {
+    expect(useCapabilitiesStore().maxResultWindow).toBeUndefined();
+
+    setActivePinia(createPinia());
+    const store = useCapabilitiesStore();
+    const { maxResultWindow: _, ...search } = validPayload.search;
+    await store.init(stubApi(async () => ({ ...validPayload, search })));
+
+    expect(store.maxResultWindow).toBeUndefined();
   });
 });
 
@@ -332,6 +413,7 @@ describe('capabilities store facetConfig', () => {
       stubApi(async () => ({
         ...validPayload,
         search: {
+          ...validPayload.search,
           filters: { ...validPayload.search.filters, shape: { type: 'geo' } },
           facets: { inLanguage: { label: 'Language' }, shape: { label: 'Shape' } },
         },
@@ -433,5 +515,62 @@ describe('capabilities store hiddenFacets', () => {
     ui.aggregations = [aggregation('shape')];
 
     expect(useCapabilitiesStore().hiddenFacets).toEqual([]);
+  });
+});
+
+describe('capabilities store search types and geo', () => {
+  it('lists the declared advanced fields with their labels, start-casing a field without one', async () => {
+    const store = useCapabilitiesStore();
+    await load(store);
+
+    expect(store.advancedFields).toEqual([
+      { value: 'name', label: 'Title' },
+      { value: 'description', label: 'Description' },
+      { value: 'text', label: 'Text' },
+    ]);
+    expect(store.hasAdvancedSearch).toBe(true);
+    expect(store.geoSupported).toBe(true);
+  });
+
+  it('offers no advanced search or geo when the archive declares neither', async () => {
+    const store = useCapabilitiesStore();
+    await store.init(stubApi(async () => basicOnlyPayload));
+
+    expect(store.advancedFields).toEqual([]);
+    expect(store.hasAdvancedSearch).toBe(false);
+    expect(store.geoSupported).toBe(false);
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['malformed', 'yes'],
+  ])('offers no advanced search, geo or result window when those blocks are %s', async (_, value) => {
+    const store = useCapabilitiesStore();
+    const search = { ...validPayload.search, searchTypes: value, geo: value, maxResultWindow: value };
+    await store.init(stubApi(async () => ({ ...validPayload, search })));
+
+    expect(store.status).toBe('loaded');
+    expect(store.advancedFields).toEqual([]);
+    expect(store.hasAdvancedSearch).toBe(false);
+    expect(store.geoSupported).toBe(false);
+    expect(store.mapAvailable).toBe(false);
+    expect(store.maxResultWindow).toBeUndefined();
+  });
+
+  it('offers no advanced search or geo while pending', () => {
+    const store = useCapabilitiesStore();
+
+    expect(store.advancedFields).toEqual([]);
+    expect(store.hasAdvancedSearch).toBe(false);
+    expect(store.geoSupported).toBe(false);
+  });
+
+  it('offers no advanced search or geo when capabilities failed', async () => {
+    const store = useCapabilitiesStore();
+    await fail(store);
+
+    expect(store.advancedFields).toEqual([]);
+    expect(store.hasAdvancedSearch).toBe(false);
+    expect(store.geoSupported).toBe(false);
   });
 });

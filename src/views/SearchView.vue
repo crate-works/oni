@@ -7,14 +7,15 @@ const {
   advancedSearchEnabled,
   searchInput,
   advancedSearchLines,
-  sorting,
+  sortOptions,
   facets,
+  loadingFacets,
   filters,
   entities,
   isLoading,
   totals,
   isMap,
-  selectedSorting,
+  selectedSort,
   selectedOrder,
   pageSize,
   currentPage,
@@ -23,6 +24,7 @@ const {
   onInputChange,
   updateRoutes,
   updateFilter,
+  loadFullFacet,
   filtersChanged,
   clearFilters,
   clearFilter,
@@ -36,11 +38,11 @@ const {
 </script>
 
 <template>
-  <SearchLayout :searchInput="searchInput" :filters="filters" :facets="facets" :entities="entities" :sorting="sorting"
+  <SearchLayout :searchInput="searchInput" :filters="filters" :facets="facets" :loadingFacets="loadingFacets" :entities="entities" :sortOptions="sortOptions"
     :clearFilter="clearFilter" :onInputChange="onInputChange" :filtersChanged="filtersChanged"
-    :updateRoutes="updateRoutes" :clearFilters=clearFilters :updateFilter="updateFilter" :totals="totals"
+    :updateRoutes="updateRoutes" :clearFilters=clearFilters :updateFilter="updateFilter" :loadFullFacet="loadFullFacet" :totals="totals"
     :resetSearch="resetSearch" :isMap="isMap" :isLoading="isLoading" :sortResults="sortResults"
-    :selectedOrder="selectedOrder" :selectedSorting="selectedSorting" :orderResults="orderResults" :pageSize="pageSize"
+    :selectedOrder="selectedOrder" :selectedSort="selectedSort" :orderResults="orderResults" :pageSize="pageSize"
     :errorDialogText="errorDialogText" :currentPage="currentPage" :updatePages="updatePages"
     :updatePageSize="updatePageSize" :setSearchParams="setSearchParams" :advancedSearchEnabled="advancedSearchEnabled"
     :advancedSearchLines="advancedSearchLines">

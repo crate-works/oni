@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink } from 'vue-router';
 import TruncatedList from '@/components/TruncatedList.vue';
-import AccessControlIcon from '@/components/widgets/AccessControlIcon.vue';
+import AccessVerdict from '@/components/widgets/AccessVerdict.vue';
 import CommunicationModeIcon from '@/components/widgets/CommunicationModeIcon.vue';
 import MediaTypeIcons from '@/components/widgets/MediaTypeIcons.vue';
 import { ui } from '@/configuration';
@@ -141,15 +141,12 @@ const hiddenSegmentCount = computed(() => segments.value.length - VISIBLE_SEGMEN
       </el-col>
 
       <el-col :xs="24" :sm="9" :md="9" :lg="7" :xl="5" :span="4" :offset="0">
-        <AccessControlIcon :accessControl="entity.accessControl" />
-        <el-row :span="24" class="flex justify-center">
-          <template v-for="communicationMode of entity.communicationMode">
-            <CommunicationModeIcon :communication-mode="communicationMode" />
-          </template>
-        </el-row>
-        <el-row :span="24" class="flex justify-center">
-          <MediaTypeIcons :mediaTypes="entity.mediaType" />
-        </el-row>
+        <AccessVerdict :entity="entity">
+          <div class="-ml-2 mt-1 flex flex-wrap items-center text-[10px]">
+            <CommunicationModeIcon v-for="communicationMode of entity.communicationMode" :communication-mode="communicationMode" />
+            <MediaTypeIcons :mediaTypes="entity.mediaType" />
+          </div>
+        </AccessVerdict>
       </el-col>
     </el-row>
     <hr class="divide-y divide-gray-500" />

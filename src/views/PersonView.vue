@@ -3,7 +3,7 @@ import { useGtm } from '@gtm-support/vue-gtm';
 import { injectHead } from '@unhead/vue';
 import { computed, inject, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import AccessHelper from '@/components/AccessHelper.vue';
+import AccessCard from '@/components/cards/AccessCard.vue';
 import FileResolve from '@/components/FileResolve.vue';
 import MetaField from '@/components/MetaField.vue';
 import { resolveFileVisibilityConfig, resolvePreferredPhotoField } from '@/composables/fileVisibility';
@@ -332,8 +332,7 @@ fetchData();
         </el-col>
 
         <el-col :xs="24" :sm="24" :md="24" :lg="16" :xl="16">
-          <AccessHelper v-if="!metadata" :access="entity.access" level="metadata" />
-          <AccessHelper v-else-if="metadata.license" :access="entity.access" :license="metadata.license" />
+          <AccessCard :entity="entity" :metadata="metadata" />
 
           <el-row>
             <el-col v-for="item of meta" :key="item.name">

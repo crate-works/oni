@@ -75,11 +75,11 @@ describe.each(views)('$name view', ({ name, view, entityType, crateType }) => {
       globalThis.fetch = fakeApi({ records: { [id]: record(id, entityType, denied) } });
     });
 
-    it('renders the Record name and the metadata prompt without requesting Metadata', async () => {
+    it('renders the Record name and the restriction without requesting Metadata', async () => {
       const { wrapper } = await mountView(view, url);
 
       expect(wrapper.text()).toContain('Record name');
-      expect(wrapper.text()).toContain('The metadata for this item is restricted.');
+      expect(wrapper.text()).toContain('Restricted');
       expect(wrapper.text()).not.toContain('Crate-only description');
       expect(wrapper.text()).not.toContain('Download metadata');
       expect(wrapper.text()).not.toContain('Elements for a Bibliographic Reference');
@@ -105,7 +105,7 @@ describe.each(views)('$name view', ({ name, view, entityType, crateType }) => {
       });
       const { wrapper } = await mountView(view, url, { loggedIn: true });
 
-      expect(wrapper.text()).toContain('No access control URL has been configured');
+      expect(wrapper.text()).toContain('Contact the archive to ask for access.');
     });
   });
 
@@ -114,7 +114,7 @@ describe.each(views)('$name view', ({ name, view, entityType, crateType }) => {
     const { wrapper } = await mountView(view, url);
 
     expect(wrapper.text()).toContain('Record name');
-    expect(wrapper.text()).toContain('The metadata for this item is restricted.');
+    expect(wrapper.text()).toContain('Restricted');
   });
 
   it('renders Metadata as before when access is granted', async () => {
@@ -126,7 +126,7 @@ describe.each(views)('$name view', ({ name, view, entityType, crateType }) => {
 
     expect(wrapper.text()).toContain('Crate name');
     expect(wrapper.text()).toContain('Crate-only description');
-    expect(wrapper.text()).not.toContain('The metadata for this item is restricted.');
+    expect(wrapper.text()).not.toContain('Restricted');
   });
 });
 

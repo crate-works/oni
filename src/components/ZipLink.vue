@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { useGtm } from '@gtm-support/vue-gtm';
-import { storeToRefs } from 'pinia';
 import { inject, onUpdated, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ui } from '@/configuration';
+import AccessActions from '@/components/AccessActions.vue';
 import { formatFileSize } from '@/lib/tools';
 import { type ApiService, type EntityType, type GetZipMetaResponse } from '@/services/api';
-import { useAuthStore } from '@/stores/auth';
 
 const { t } = useI18n();
 
@@ -27,15 +25,12 @@ if (!api) {
   throw new Error('API instance not provided');
 }
 
-const { isLoggedIn } = storeToRefs(useAuthStore());
 const gtm = useGtm();
 
 const emit = defineEmits(['accessDetails']);
 
 const zip = ref<GetZipMetaResponse>();
 const loading = ref(false);
-
-const isLoginEnabled = ui.login.enabled;
 
 const zipName = `${name || id}.zip`;
 
@@ -81,41 +76,8 @@ doWork();
 
     <el-col :xs="24" :sm="asTableRow ? 4 : 24" :md="asTableRow ? 4 : 24" :lg="asTableRow ? 4 : 24"
       :xl="asTableRow ? 4 : 24">
-      <template v-if="zip?.status === 'noAccess'">
-        <el-popover v-if="!isLoggedIn" placement="top" :width="260">
-          <p>{{ t('downloads.accessRestricted') }}<br>{{ t('downloads.requestAccess') }}<br><br></p>
-          <div style="text-align: left; margin: 0">
-            <el-button type="primary">
-              <template v-if="!isLoggedIn">
-                <router-link v-if="isLoginEnabled" to="/login">{{ t('auth.signUpOrLogin') }}</router-link>
-              </template>
-            </el-button>
-          </div>
-          <template #reference>
-            <el-button type="danger" circle size="large">
-              <font-awesome-icon icon="fa-solid fa-lock" size="lg" />
-            </el-button>
-          </template>
-        </el-popover>
-
-        <el-popover v-else placement="top" :width="260">
-          <el-row>
-            <p class="items-center">
-              {{ t('downloads.loggedInCanApply') }}<br><br>
-            </p>
-          </el-row>
-          <el-row>
-            <el-link underline="always" :href="access.contentAuthorizationUrl" target="_blank">
-              {{ t('access.applyForAccess') }} <font-awesome-icon icon="fa-solid fa-arrow-up-right-from-square" />
-            </el-link>
-          </el-row>
-          <template #reference>
-            <el-button type="danger" circle size="large">
-              <font-awesome-icon icon="fa-solid fa-lock" size="lg" />
-            </el-button>
-          </template>
-        </el-popover>
-      </template>
+      <AccessActions v-if="zip?.status === 'noAccess'" small
+        :restrictions="[{ part: 'content', authorizationUrl: access.contentAuthorizationUrl }]" />
 
       <p v-else-if="zip?.status === 'notFound'">
         {{ t('downloads.zipNotFound', { name: zipName }) }}

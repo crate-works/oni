@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import AccessHelper from '@/components/AccessHelper.vue';
+import AccessCard from '@/components/cards/AccessCard.vue';
 import FileResolve from '@/components/FileResolve.vue';
 import MetaField from '@/components/MetaField.vue';
 import { useEntityView } from '@/composables/useEntityView';
@@ -18,7 +18,7 @@ const route = useRoute();
 
 const { name, meta, populate, handleMissingEntity } = useEntityView(ui.file);
 
-type FileRoCrate = RoCrate['hasPart'][number];
+type FileRoCrate = RoCrate['hasPart'][number] & Pick<RoCrate, 'license' | 'metadataLicense'>;
 
 const id = computed(() => route.query.id?.toString() ?? '');
 
@@ -111,8 +111,8 @@ getFileMetadata();
             </h3>
           </el-col>
         </el-row>
-        <AccessHelper v-if="!metadata" :access="entity.access" level="metadata" />
-        <template v-else>
+        <AccessCard :entity="entity" :metadata="metadata" />
+        <template v-if="metadata">
           <el-row>
             <el-col :xs="24" :sm="15" :md="24" :lg="24" :xl="24">
               <ul>
@@ -122,7 +122,7 @@ getFileMetadata();
               </ul>
             </el-col>
           </el-row>
-          <el-row>
+          <el-row v-if="entity.access.content">
             <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24" class="flex justify-center h-screen overflow-auto">
               <FileResolve :key="entity.id" :entity="entity" :metadata="metadata" :annotations="annotations" />
             </el-col>

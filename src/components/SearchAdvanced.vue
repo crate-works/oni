@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import SearchAdvancedHelp from '@/components/SearchAdvancedHelp.vue';
 import {
   type AdvancedSearchLine,
+  ALL_FIELDS,
   blankAdvancedSearchLine,
   generateQueryString,
   type SetSearchParamsOptions,
@@ -20,7 +21,7 @@ const { setSearchParams, advancedSearchLines } = defineProps<{
 }>();
 
 const advancedSearchFields = computed(() => [
-  { label: t('searchAdvanced.allFields'), value: 'all_fields' },
+  { label: t('searchAdvanced.allFields'), value: ALL_FIELDS },
   ...capabilitiesStore.advancedFields,
 ]);
 
@@ -76,7 +77,7 @@ watch(
       <el-row class="px-2 pb-2" :gutter="10" v-for="(as, index) in localAdvancedSearchLines" :key="index">
         <el-col :xs="24" :sm="24" :md="8" :lg="8" :xl="8" class="h-auto">
           <el-select class="w-full m-2" :placeholder="t('searchAdvanced.selectField')" :default-first-option="true" v-model="as.field"
-            @change="as.field === 'all_fields' || as.field === '@id' ? as.type = 'phrase' : as.type">
+            @change="as.field === ALL_FIELDS || as.field === '@id' ? as.type = 'phrase' : as.type">
             <el-option v-for="field in advancedSearchFields" :key="field.value" :label="field.label"
               :value="field.value">
             </el-option>

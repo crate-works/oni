@@ -80,7 +80,6 @@ const updateFacet = () => {
   }
 };
 
-// Sort decades in descending order (most recent first)
 const sortedBuckets = computed(() => {
   return [...props.buckets]
     .filter((decade) => 'children' in decade)

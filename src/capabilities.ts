@@ -109,8 +109,10 @@ export const dateFilterNames = (search: Pick<Capabilities['search'], 'filters'>)
 
 export type SortOrder = 'asc' | 'desc';
 
+export const RELEVANCE = 'relevance';
+
 // Relevance is best first; every other sort reads naturally from the start.
-export const startingOrder = (sort: string): SortOrder => (sort === 'relevance' ? 'desc' : 'asc');
+export const startingOrder = (sort: string): SortOrder => (sort === RELEVANCE ? 'desc' : 'asc');
 
 // The sort and order a page should use for what a URL asked for. A null
 // offered list means capabilities is pending or failed, so the request is

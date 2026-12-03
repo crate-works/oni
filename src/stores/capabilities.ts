@@ -9,6 +9,7 @@ import {
   facetTypeFor,
   findUnsupportedFacets,
   parseCapabilities,
+  RELEVANCE,
   stripUnsupportedFilters,
 } from '@/capabilities';
 import { type AggregationInput, ui } from '@/configuration';
@@ -103,7 +104,7 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
 
   // Relevance needs no declaration, so the search page offers it even when
   // capabilities is pending or failed.
-  const searchSortOptions = computed(() => [{ value: 'relevance', label: 'Relevance' }, ...listSortOptions.value]);
+  const searchSortOptions = computed(() => [{ value: RELEVANCE, label: 'Relevance' }, ...listSortOptions.value]);
 
   const maxResultWindow = computed(() => capabilities.value?.search.maxResultWindow);
   const advancedFields = computed(() =>

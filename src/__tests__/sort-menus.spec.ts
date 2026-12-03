@@ -7,6 +7,9 @@ vi.mock('@/configuration', async () => {
   return loadSampleConfiguration(() => vi.importActual('@/configuration'));
 });
 
+import type { RouteRecordRaw } from 'vue-router';
+import { ApiService } from '@/services/api';
+import { useCapabilitiesStore } from '@/stores/capabilities';
 import ListView from '@/views/ListView.vue';
 import SearchView from '@/views/SearchView.vue';
 import { validPayload } from './fixtures/capabilities';
@@ -31,7 +34,15 @@ const mountSearch = async (url = '/search', { total = 0, capabilities = validPay
 
 const entityQueries: URLSearchParams[] = [];
 
-const mountList = async (url = '/list', { total = 0, capabilities = validPayload as object } = {}) => {
+const mountList = async (
+  url = '/list',
+  {
+    total = 0,
+    capabilities = validPayload as object,
+    loadCapabilities = true,
+    routes = undefined as RouteRecordRaw[] | undefined,
+  } = {},
+) => {
   entityQueries.length = 0;
   const fetchMock = fakeApi({
     capabilities,
@@ -42,7 +53,7 @@ const mountList = async (url = '/list', { total = 0, capabilities = validPayload
     },
   });
   globalThis.fetch = fetchMock;
-  const mounted = await mountView(ListView, url, { capabilities: true, attachTo: document.body });
+  const mounted = await mountView(ListView, url, { capabilities: loadCapabilities, routes, attachTo: document.body });
 
   return { ...mounted, fetchMock };
 };
@@ -173,5 +184,40 @@ describe('/list sorting', () => {
     await mountList('/list', { total: 50000 });
 
     expect(lastPage()).toBe(1000);
+  });
+
+  it('leaves the default sort out of the URL', async () => {
+    const { router } = await mountList();
+
+    await pick(ORDER, 'Descending');
+    expect(router.currentRoute.value.query).toEqual({ sort: 'id', order: 'desc' });
+
+    await pick(ORDER, 'Ascending');
+    expect(router.currentRoute.value.query).toEqual({});
+  });
+
+  it('trusts the URL while capabilities is pending, then falls back from an undeclared sort', async () => {
+    await mountList('/list?sort=createdAt', { loadCapabilities: false });
+    expect(lastList()).toEqual({ sort: 'createdAt', order: 'asc' });
+
+    await useCapabilitiesStore().init(new ApiService());
+    await flushPromises();
+
+    expect(lastList()).toEqual({ sort: 'id', order: 'asc' });
+  });
+
+  it('does not fetch again when navigating away', async () => {
+    const { router } = await mountList('/list', {
+      routes: [
+        { path: '/list', name: 'list', component: ListView },
+        { path: '/search', name: 'search', component: { render: () => null } },
+      ],
+    });
+    const fetched = entityQueries.length;
+
+    await router.push('/search?sort=name&order=desc');
+    await flushPromises();
+
+    expect(entityQueries).toHaveLength(fetched);
   });
 });

@@ -3,8 +3,9 @@ import * as Sentry from '@sentry/vue';
 import { computed, inject, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { pageableTotal, resolveSort, type SortOrder, startingOrder } from '@/capabilities';
+import { pageableTotal } from '@/capabilities';
 import EntitySummary from '@/components/EntitySummary.vue';
+import { useRouteSort } from '@/composables/route-sort';
 import { ordering } from '@/composables/search';
 import { defaultPageSize, ui } from '@/configuration';
 import type { ApiService, GetEntitiesParams, GetEntitiesResponse } from '@/services/api';
@@ -20,8 +21,8 @@ if (!api) {
 
 const capabilitiesStore = useCapabilitiesStore();
 
-const defaultSort = 'id';
 const sortOptions = computed(() => capabilitiesStore.listSortOptions);
+const { selectedSort, selectedOrder, sortResults, orderResults } = useRouteSort('id', sortOptions);
 
 const currentPage = ref(1);
 const pageSize = ref(defaultPageSize);
@@ -29,20 +30,7 @@ const total = ref(0);
 const loading = ref(false);
 const errorDialogText = ref<string | undefined>(undefined);
 const entities = ref<GetEntitiesResponse['entities']>([]);
-const selectedSort = ref(defaultSort);
-const selectedOrder = ref<SortOrder>(startingOrder(defaultSort));
 const pagedTotal = computed(() => pageableTotal(total.value, pageSize.value, capabilitiesStore.maxResultWindow));
-
-const syncSortFromUrl = () => {
-  const offered = capabilitiesStore.status === 'loaded' ? sortOptions.value.map(({ value }) => value) : null;
-  const { sort, order } = resolveSort(
-    { sort: route.query.sort?.toString(), order: route.query.order?.toString() },
-    offered,
-    defaultSort,
-  );
-  selectedSort.value = sort;
-  selectedOrder.value = order;
-};
 
 const fetchEntities = async () => {
   loading.value = true;
@@ -82,13 +70,6 @@ const fetchEntities = async () => {
   loading.value = false;
 };
 
-const navigateToSort = (sort: string, order: SortOrder) =>
-  router.push({ query: { ...route.query, sort, order }, replace: true });
-
-const sortResults = (sort: string) => navigateToSort(sort, startingOrder(sort));
-
-const orderResults = (order: SortOrder) => navigateToSort(selectedSort.value, order);
-
 const updatePages = async (page: number, scrollTo: string) => {
   currentPage.value = page;
   await fetchEntities();
@@ -105,16 +86,17 @@ const showMap = () => {
   router.push('/map');
 };
 
-watch(
-  () => [route.query.entityType, route.query.sort, route.query.order],
-  () => {
-    currentPage.value = 1;
-    syncSortFromUrl();
-    fetchEntities();
-  },
-);
+const routeName = route.name;
+watch([() => route.query.entityType, selectedSort, selectedOrder], () => {
+  // Leaving the page also changes the query; don't fetch for a page that's going away.
+  if (route.name !== routeName) {
+    return;
+  }
 
-syncSortFromUrl();
+  currentPage.value = 1;
+  fetchEntities();
+});
+
 fetchEntities();
 </script>
 

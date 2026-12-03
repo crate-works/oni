@@ -1,7 +1,8 @@
 import { useGtm } from '@gtm-support/vue-gtm';
 import { computed, inject, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { resolveSort, type SortOrder, startingOrder, toRequestFilters, yearFromFilterValue } from '@/capabilities';
+import { RELEVANCE, type SortOrder, toRequestFilters, yearFromFilterValue } from '@/capabilities';
+import { useRouteSort } from '@/composables/route-sort';
 import { defaultPageSize, ui } from '@/configuration';
 import type { ApiService, EntityType, GetSearchResponse, SearchParams } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
@@ -118,10 +119,8 @@ export const useSearch = (searchType: 'list' | 'map') => {
   const filterButton = ref([]);
   const isBrowse = ref(false);
 
-  const defaultSort = 'relevance';
-  const selectedSort = ref(defaultSort);
-  const selectedOrder = ref(startingOrder(defaultSort));
   const sortOptions = computed(() => capabilitiesStore.searchSortOptions);
+  const { selectedSort, selectedOrder, sortQuery, sortResults, orderResults } = useRouteSort(RELEVANCE, sortOptions);
 
   // Map Stuff
   const zoomLevel = ref(mapConfig.zoom);
@@ -142,15 +141,6 @@ export const useSearch = (searchType: 'list' | 'map') => {
 
   const syncStateFromUrl = () => {
     searchInput.value = route.query.q?.toString() || '';
-
-    const offered = capabilitiesStore.status === 'loaded' ? sortOptions.value.map(({ value }) => value) : null;
-    const { sort, order } = resolveSort(
-      { sort: route.query.sort?.toString(), order: route.query.order?.toString() },
-      offered,
-      defaultSort,
-    );
-    selectedSort.value = sort;
-    selectedOrder.value = order;
 
     filters.value = {};
 
@@ -188,12 +178,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
       bb?: string;
       sort?: string;
       order?: string;
-    } = {};
-
-    if (selectedSort.value !== defaultSort || selectedOrder.value !== startingOrder(defaultSort)) {
-      query.sort = selectedSort.value;
-      query.order = selectedOrder.value;
-    }
+    } = { ...sortQuery() };
 
     if (Object.keys(filters.value).length > 0) {
       query.f = encodeURIComponent(JSON.stringify(filters.value));
@@ -453,8 +438,6 @@ export const useSearch = (searchType: 'list' | 'map') => {
 
     advancedSearchLines.value = [blankAdvancedSearchLine];
 
-    selectedSort.value = defaultSort;
-    selectedOrder.value = startingOrder(defaultSort);
     filterButton.value = [];
     isBrowse.value = false;
     currentPage.value = 1;
@@ -477,17 +460,6 @@ export const useSearch = (searchType: 'list' | 'map') => {
         }
       }
     }, 100);
-  };
-
-  const sortResults = async (sort: string) => {
-    selectedSort.value = sort;
-    selectedOrder.value = startingOrder(sort);
-    await syncStateToUrlAndNavigate();
-  };
-
-  const orderResults = async (order: SortOrder) => {
-    selectedOrder.value = order;
-    await syncStateToUrlAndNavigate();
   };
 
   const updatePages = async (page: number) => {

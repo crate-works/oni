@@ -30,7 +30,6 @@ export type FacetType = {
   type?: 'standard' | 'hierarchical';
   // The response cut the value list short and the full list can be fetched.
   incomplete: boolean;
-  loadingAll: boolean;
 };
 
 export type AdvancedSearchLine = {
@@ -370,7 +369,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
   // The search the shown facets came from, repeated to fetch a facet's full list.
   let facetsSearch: SearchParams | undefined;
 
-  watch([rawFacets, incompleteFacets, loadingFacets, () => capabilitiesStore.facetConfig], () => {
+  watch([rawFacets, () => capabilitiesStore.facetConfig], () => {
     if (rawFacets.value) {
       facets.value = populateFacets(rawFacets.value);
     }
@@ -411,7 +410,6 @@ export const useSearch = (searchType: 'list' | 'map') => {
         active,
         type: type === 'date_histogram' ? 'hierarchical' : 'standard',
         incomplete: !!capabilitiesStore.facetSize && incompleteFacets.value.includes(facet),
-        loadingAll: loadingFacets.value.includes(facet),
       });
     }
 
@@ -557,6 +555,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
     errorDialogText,
     sortOptions,
     facets,
+    loadingFacets,
     geohashGrid,
     entities,
     filters,

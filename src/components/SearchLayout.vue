@@ -35,6 +35,7 @@ const {
   isLoading,
   errorDialogText,
   facets,
+  loadingFacets,
 
   updateRoutes,
   onInputChange,
@@ -56,6 +57,7 @@ const {
   totals: number;
   isMap: boolean;
   facets: FacetType[] | undefined;
+  loadingFacets: string[];
   entities: EntityType[];
   filters: Record<string, string[]>;
   filtersChanged: boolean;
@@ -182,7 +184,7 @@ const filterValueLabel = (filterKey: string, value: string) => {
               @is-active="facet.active = true" @updated="updateFilter" />
             <SearchFacet v-else :buckets="facet.buckets" :facetName="facet.name" :ref="facet.name" v-show="facet.active"
               :initialSelectedFacetValues="filters[facet.name]" :incomplete="facet.incomplete"
-              :loadingAll="facet.loadingAll" @is-active="facet.active = true" @updated="updateFilter"
+              :loadingAll="loadingFacets.includes(facet.name)" @is-active="facet.active = true" @updated="updateFilter"
               @show-all="loadFullFacet" />
           </ul>
         </div>

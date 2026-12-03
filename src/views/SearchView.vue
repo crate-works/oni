@@ -9,6 +9,7 @@ const {
   advancedSearchLines,
   sortOptions,
   facets,
+  loadingFacets,
   filters,
   entities,
   isLoading,
@@ -37,7 +38,7 @@ const {
 </script>
 
 <template>
-  <SearchLayout :searchInput="searchInput" :filters="filters" :facets="facets" :entities="entities" :sortOptions="sortOptions"
+  <SearchLayout :searchInput="searchInput" :filters="filters" :facets="facets" :loadingFacets="loadingFacets" :entities="entities" :sortOptions="sortOptions"
     :clearFilter="clearFilter" :onInputChange="onInputChange" :filtersChanged="filtersChanged"
     :updateRoutes="updateRoutes" :clearFilters=clearFilters :updateFilter="updateFilter" :loadFullFacet="loadFullFacet" :totals="totals"
     :resetSearch="resetSearch" :isMap="isMap" :isLoading="isLoading" :sortResults="sortResults"

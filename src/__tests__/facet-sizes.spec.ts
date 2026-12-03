@@ -32,6 +32,7 @@ const entity = {
   id: 'https://example.test/item',
   name: 'An item',
   entityType: 'http://pcdm.org/models#Object',
+  access: { metadata: true, content: true },
   counts: { collections: 0, objects: 0, subCollections: 0, files: 0 },
   mediaType: [],
 };

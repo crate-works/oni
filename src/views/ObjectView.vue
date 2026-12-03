@@ -4,9 +4,8 @@ import { injectHead } from '@unhead/vue';
 import { computed, inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import AccessHelper from '@/components/AccessHelper.vue';
+import AccessCard from '@/components/cards/AccessCard.vue';
 import CitationCard from '@/components/cards/CitationCard.vue';
-import LicenseCard from '@/components/cards/LicenseCard.vue';
 import ManagementCard from '@/components/cards/ManagementCard.vue';
 import MemberOfCard from '@/components/cards/MemberOfCard.vue';
 import RetrieveDataMetadata from '@/components/cards/RetrieveDataMetadata.vue';
@@ -177,9 +176,6 @@ fetchdata();
 
   <el-row :justify="'center'" v-if="entity" class="m-5 px-10" v-loading="isLoading">
     <el-col :xs="24" :sm="24" :md="24" :lg="16" :xl="16">
-      <AccessHelper v-if="!metadata" :access="entity.access" level="metadata" />
-      <AccessHelper v-else-if="metadata.license" :access="entity.access" :license="metadata.license" />
-
       <el-row>
         <el-col v-for="m of meta">
           <MetaField :meta="m" />
@@ -229,23 +225,7 @@ fetchdata();
         </el-col>
       </el-row>
 
-      <el-row :gutter="20" :align="'middle'" class="justify-center content-center pb-5">
-        <el-col v-if="metadata?.license">
-          <el-card :body-style="{ padding: '0px' }" class="mx-10 p-5">
-            <h5 class="text-2xl font-medium">
-              {{ t('object.access') }}
-              <el-tooltip class="box-item" effect="light" trigger="hover" :content="t('object.accessTooltip')"
-                placement="top">
-                <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
-              </el-tooltip>
-            </h5>
-
-            <hr class="divider divider-gray pt-2" />
-
-            <LicenseCard :license="metadata.license" />
-          </el-card>
-        </el-col>
-      </el-row>
+      <AccessCard :entity="entity" :metadata="metadata" />
 
       <el-row v-if="metadata" :gutter="20" class="pb-5">
         <el-col>

@@ -5,10 +5,9 @@ import { computed, inject, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 
-import AccessHelper from '@/components/AccessHelper.vue';
 import CollectionMembers from '@/components/CollectionMembers.vue';
+import AccessCard from '@/components/cards/AccessCard.vue';
 import CitationCard from '@/components/cards/CitationCard.vue';
-import LicenseCard from '@/components/cards/LicenseCard.vue';
 import ManagementCard from '@/components/cards/ManagementCard.vue';
 import MemberOfCard from '@/components/cards/MemberOfCard.vue';
 import RetrieveDataMetadata from '@/components/cards/RetrieveDataMetadata.vue';
@@ -116,8 +115,6 @@ onMounted(fetchData);
 
   <el-row :justify="'center'" v-if="entity" class="m-5 pt2 px-10 pb-7">
     <el-col :xs="24" :sm="24" :md="14" :lg="16" :xl="16">
-      <AccessHelper v-if="!metadata" :access="entity.access" level="metadata" />
-
       <el-row class="px-5">
         <el-col v-for="m of meta">
           <MetaField :meta="m" />
@@ -146,22 +143,7 @@ onMounted(fetchData);
         </el-col>
       </el-row>
 
-      <el-row v-if="metadata?.license" :gutter="20" class="pb-5">
-        <el-col class="overflow-visible!">
-          <el-card class="mx-10 overflow-visible!">
-            <h5 class="text-2xl font-medium">
-              {{ t('collection.access') }}
-              <el-tooltip class="box-item" effect="light" trigger="hover" :content="t('collection.accessTooltip')"
-                placement="top">
-                <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
-              </el-tooltip>
-            </h5>
-            <hr class="divider divider-gray pt-2" />
-            <AccessHelper :access="entity.access" :license="metadata.license" />
-            <LicenseCard v-if="metadata.license" :license="metadata.license" />
-          </el-card>
-        </el-col>
-      </el-row>
+      <AccessCard :entity="entity" :metadata="metadata" />
 
       <el-row :gutter="20" class="pb-5">
         <el-col>

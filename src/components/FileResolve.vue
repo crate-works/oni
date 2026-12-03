@@ -2,7 +2,6 @@
 import { computed, inject, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import AccessHelper from '@/components/AccessHelper.vue';
 import CSVWidget from '@/components/widgets/CSVWidget.vue';
 import EafTranscriptionWidget from '@/components/widgets/EafTranscriptionWidget.vue';
 import PDFWidget from '@/components/widgets/PDFWidget.vue';
@@ -31,7 +30,7 @@ const {
   annotations = [],
 } = defineProps<{
   entity: EntityType;
-  metadata: RoCrate['hasPart'][number] & { license?: RoCrate['license'] };
+  metadata: RoCrate['hasPart'][number];
   annotations?: AnnotationRef[];
 }>();
 
@@ -268,12 +267,6 @@ onMounted(async () => {
 
             <div class="p-4" v-else>
               <img height="500px" :src="data" />
-            </div>
-          </div>
-
-          <div>
-            <div class="flex justify-center" v-if="entity.access">
-              <AccessHelper :access="entity.access" :license="metadata.license" />
             </div>
           </div>
         </div>

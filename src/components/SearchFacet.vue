@@ -2,14 +2,14 @@
 import Fuse from 'fuse.js';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { Bucket } from '@/composables/search';
+import type { FacetValue } from '@/composables/search';
 
 const { t } = useI18n();
 const filter = ref<string | undefined>(undefined);
 
 const { facetName, buckets, initialSelectedFacetValues, incomplete, loadingAll } = defineProps<{
   facetName: string;
-  buckets: Bucket[];
+  buckets: FacetValue[];
   initialSelectedFacetValues: string[] | undefined;
   incomplete: boolean;
   loadingAll: boolean;
@@ -35,7 +35,7 @@ watch(filter, (value) => {
 const fuse = computed(
   () =>
     new Fuse(buckets, {
-      keys: [{ name: 'label', getFn: (bucket) => bucket.label ?? bucket.name }],
+      keys: ['label'],
       threshold: 0.4,
       includeScore: true,
     }),
@@ -76,7 +76,7 @@ const updateFacet = () => {
             :id="facetName + '_' + facetValue.name" :name="facetName + '_' + facetValue.name" type="checkbox"
             :value="facetValue.name" v-model="selectedFacetValues" v-on:change="updateFacet">
           <label class="cursor-pointer form-check-label text-gray-800" :for="facetName + '_' + facetValue.name">
-            {{ facetValue.label ?? facetValue.name }}
+            {{ facetValue.label }}
             <span class="text-xs rounded-full w-32 h-32 text-white bg-purple-500 p-1">{{ facetValue.count }}</span>
           </label>
         </div>

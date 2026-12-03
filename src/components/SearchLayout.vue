@@ -9,7 +9,7 @@ import SearchAdvanced from '@/components/SearchAdvanced.vue';
 import SearchBar from '@/components/SearchBar.vue';
 import SearchFacet from '@/components/SearchFacet.vue';
 import type { AdvancedSearchLine, FacetType, SetSearchParamsOptions } from '@/composables/search';
-import { ordering } from '@/composables/search';
+import { facetValueText, ordering } from '@/composables/search';
 import { ui } from '@/configuration';
 import type { EntityType } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
@@ -94,11 +94,17 @@ const clean = (value: string) => {
   return value.replace(/@|_|(\..*)/g, '');
 };
 
-const filterValueLabel = (filterKey: string, value: string) => {
-  const buckets: { name: string; label?: string }[] = facets?.find(({ name }) => name === filterKey)?.buckets ?? [];
+const valueLabels = computed(
+  () =>
+    new Map(
+      (facets ?? []).flatMap((facet) =>
+        facet.type === 'standard' ? [[facet.name, new Map(facet.buckets.map(({ name, label }) => [name, label]))]] : [],
+      ),
+    ),
+);
 
-  return buckets.find(({ name }) => name === value)?.label ?? clean(value);
-};
+const filterValueLabel = (filterKey: string, value: string) =>
+  valueLabels.value.get(filterKey)?.get(value) ?? facetValueText(value);
 </script>
 
 <template>

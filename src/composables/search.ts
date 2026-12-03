@@ -11,9 +11,11 @@ const { mapConfig } = ui;
 
 export type Bucket = {
   name: string;
-  label?: string;
   count: number;
 };
+
+// label is the text the value is shown as.
+export type FacetValue = Bucket & { label: string };
 
 export type HierarchicalBucket = {
   name: string;
@@ -22,15 +24,21 @@ export type HierarchicalBucket = {
 };
 
 export type FacetType = {
-  buckets: Bucket[] | HierarchicalBucket[];
   display: string;
   order: number;
   name: string;
   active: boolean;
   help?: string;
-  type?: 'standard' | 'hierarchical';
   // The response cut the value list short and the full list can be fetched.
   incomplete: boolean;
+} & ({ type: 'standard'; buckets: FacetValue[] } | { type: 'hierarchical'; buckets: HierarchicalBucket[] });
+
+export const facetValueText = (name: string, label?: string) => {
+  if (label !== undefined) {
+    return label;
+  }
+
+  return name === 'true' ? 'Yes' : name === 'false' ? 'No' : name;
 };
 
 export type AdvancedSearchLine = {
@@ -383,19 +391,28 @@ export const useSearch = (searchType: 'list' | 'map') => {
       // biome-ignore lint/style/noNonNullAssertion: impossible for it to not exist
       const rawBuckets = newFacets[facet]!;
 
-      // Process date histogram facets into hierarchical decade structure
-      const buckets = type === 'date_histogram' ? aggregateIntoDecades(rawBuckets) : rawBuckets;
-
-      a.push({
-        buckets,
+      const common = {
         display: display || facet,
         order,
         name,
         help,
         active,
-        type: type === 'date_histogram' ? 'hierarchical' : 'standard',
         incomplete: !!capabilitiesStore.facetSize && incompleteFacets.value.includes(facet),
-      });
+      };
+
+      a.push(
+        type === 'date_histogram'
+          ? { ...common, type: 'hierarchical', buckets: aggregateIntoDecades(rawBuckets) }
+          : {
+              ...common,
+              type: 'standard',
+              buckets: rawBuckets.map(({ name, label, count }) => ({
+                name,
+                label: facetValueText(name, label),
+                count,
+              })),
+            },
+      );
     }
 
     return a.sort((a, b) => a.order - b.order);

@@ -68,11 +68,12 @@ describe('facet labels', () => {
   });
 
   it('shows the label of a selected value in its filter chip, or its name when it is not in the response', async () => {
-    const { wrapper } = await mountSearch([bislama], filterUrl({ inLanguage: ['iso639-3:bis', 'iso639-3:gone'] }));
+    const gone = 'https://catalog.example.test/gone_item';
+    const { wrapper } = await mountSearch([bislama], filterUrl({ inLanguage: ['iso639-3:bis', gone] }));
 
     const chips = wrapper.findAll('.el-button').map((button) => button.text());
     expect(chips).toContain('Bislama (bis) · ISO 639-3');
-    expect(chips).toContain('iso639-3:gone');
+    expect(chips).toContain(gone);
   });
 
   it('finds a value by typing part of its label into the filter box', async () => {

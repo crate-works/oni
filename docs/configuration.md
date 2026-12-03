@@ -795,6 +795,8 @@ Configure the page size options available across all paginated views (search res
 
 ## API Configuration
 
+`api.rocrate.endpoint` must serve [RO-Crate API](https://github.com/crate-works/ro-crate-api) 0.5.0 or later. Sorts, advanced search fields, map search and facet sizes come from its `GET /capabilities`.
+
 | Field                         | Type    | Required | Description                                                                                                               |
 | ----------------------------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `api.rocrate.endpoint`        | URL     | Yes      | Base URL of the RO-Crate API endpoint                                                                                     |

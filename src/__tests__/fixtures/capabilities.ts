@@ -37,3 +37,9 @@ export const validPayload = {
     geo: { supported: true },
   },
 };
+
+// An archive offering only basic search, without geo.
+export const basicOnlyPayload = {
+  ...validPayload,
+  search: { ...validPayload.search, searchTypes: { basic: {} }, geo: { supported: false } },
+};

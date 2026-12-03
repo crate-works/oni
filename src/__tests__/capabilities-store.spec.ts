@@ -8,7 +8,7 @@ import { captureMessage } from '@sentry/vue';
 import { ui } from '@/configuration';
 import type { ApiService } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
-import { validPayload } from './fixtures/capabilities';
+import { basicOnlyPayload, validPayload } from './fixtures/capabilities';
 
 const stubApi = (getCapabilities: () => Promise<object>) => ({ getCapabilities }) as unknown as ApiService;
 
@@ -525,11 +525,6 @@ describe('capabilities store hiddenFacets', () => {
 });
 
 describe('capabilities store search types and geo', () => {
-  const withoutAdvanced = {
-    ...validPayload,
-    search: { ...validPayload.search, searchTypes: { basic: {} }, geo: { supported: false } },
-  };
-
   it('lists the declared advanced fields with their labels, start-casing a field without one', async () => {
     const store = useCapabilitiesStore();
     await load(store);
@@ -545,7 +540,7 @@ describe('capabilities store search types and geo', () => {
 
   it('offers no advanced search or geo when the archive declares neither', async () => {
     const store = useCapabilitiesStore();
-    await store.init(stubApi(async () => withoutAdvanced));
+    await store.init(stubApi(async () => basicOnlyPayload));
 
     expect(store.advancedFields).toEqual([]);
     expect(store.hasAdvancedSearch).toBe(false);

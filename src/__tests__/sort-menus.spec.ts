@@ -1,5 +1,5 @@
 import { flushPromises } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/configuration', async () => {
   const { loadSampleConfiguration } = await import('./sample-configuration');
@@ -13,24 +13,16 @@ import { useCapabilitiesStore } from '@/stores/capabilities';
 import ListView from '@/views/ListView.vue';
 import SearchView from '@/views/SearchView.vue';
 import { validPayload } from './fixtures/capabilities';
-import { fakeApi, mountView, requestBodies } from './view-harness';
-
-const realFetch = globalThis.fetch;
-
-afterEach(() => {
-  globalThis.fetch = realFetch;
-  document.body.innerHTML = '';
-});
+import { lastRequestBody, mountView, selectOptions } from './view-harness';
 
 const searchResponse = (total: number) => ({ total, searchTime: 0, entities: [], facets: {}, geohashGrid: {} });
 
-const mountSearch = async (url = '/search', { total = 0, capabilities = validPayload as object } = {}) => {
-  const fetchMock = fakeApi({ capabilities, search: searchResponse(total) });
-  globalThis.fetch = fetchMock;
-  const mounted = await mountView(SearchView, url, { capabilities: true, attachTo: document.body });
-
-  return { ...mounted, fetchMock };
-};
+const mountSearch = (url = '/search', { total = 0, capabilities = validPayload as object } = {}) =>
+  mountView(SearchView, url, {
+    capabilities: true,
+    attachTo: document.body,
+    api: { capabilities, search: searchResponse(total) },
+  });
 
 const entityQueries: URLSearchParams[] = [];
 
@@ -44,23 +36,24 @@ const mountList = async (
   } = {},
 ) => {
   entityQueries.length = 0;
-  const fetchMock = fakeApi({
-    capabilities,
-    entities: (query) => {
-      entityQueries.push(query);
 
-      return { total, entities: [] };
+  return mountView(ListView, url, {
+    capabilities: loadCapabilities,
+    routes,
+    attachTo: document.body,
+    api: {
+      capabilities,
+      entities: (query) => {
+        entityQueries.push(query);
+
+        return { total, entities: [] };
+      },
     },
   });
-  globalThis.fetch = fetchMock;
-  const mounted = await mountView(ListView, url, { capabilities: loadCapabilities, routes, attachTo: document.body });
-
-  return { ...mounted, fetchMock };
 };
 
-const lastSearch = (fetchMock: ReturnType<typeof fakeApi>) => {
-  const bodies = requestBodies(fetchMock, '/search');
-  const { sort, order } = bodies[bodies.length - 1] ?? {};
+const lastSearch = (fetchMock: Awaited<ReturnType<typeof mountSearch>>['fetchMock']) => {
+  const { sort, order } = lastRequestBody(fetchMock, '/search') ?? {};
 
   return { sort, order };
 };
@@ -71,15 +64,13 @@ const lastList = () => {
   return { sort: query?.get('sort'), order: query?.get('order') };
 };
 
-// A select is found by its prefix text; its options live in the teleported
-// listbox its input controls.
+// A select is found by its prefix text.
 const menuItems = (prefix: string) => {
   const select = [...document.querySelectorAll('.el-select')].find((el) =>
     el.querySelector('.el-select__prefix')?.textContent?.includes(prefix),
   );
-  const listbox = document.getElementById(select?.querySelector('input')?.getAttribute('aria-controls') ?? '');
 
-  return [...(listbox?.querySelectorAll<HTMLElement>('.el-select-dropdown__item') ?? [])];
+  return selectOptions(select?.querySelector('input'));
 };
 
 const menuLabels = (prefix: string) => menuItems(prefix).map((item) => item.textContent?.trim());

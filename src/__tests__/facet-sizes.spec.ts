@@ -1,5 +1,5 @@
 import { flushPromises } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/configuration', async () => {
   const { loadSampleConfiguration } = await import('./sample-configuration');
@@ -10,7 +10,7 @@ vi.mock('@/configuration', async () => {
 import SearchFacet from '@/components/SearchFacet.vue';
 import SearchView from '@/views/SearchView.vue';
 import { validPayload } from './fixtures/capabilities';
-import { fakeApi, mountView, requestBodies } from './view-harness';
+import { facetLabels, mountView, requestBodies, searchUrl } from './view-harness';
 
 const capabilities = {
   ...validPayload,
@@ -50,39 +50,23 @@ const searchResponse = (body: Body, incompleteFacets: string[]) =>
         geohashGrid: {},
       };
 
-const filterUrl = (filters: Record<string, string[]>) =>
-  `/search?f=${encodeURIComponent(encodeURIComponent(JSON.stringify(filters)))}`;
-
-const realFetch = globalThis.fetch;
-
-afterEach(() => {
-  globalThis.fetch = realFetch;
-});
-
 // fullListGate holds back the response to a full-list request until it resolves.
-const mountSearch = async ({
-  url = '/search',
-  incompleteFacets = ['inLanguage'],
-  fullListGate = Promise.resolve(),
-} = {}) => {
-  const fetchMock = fakeApi({ capabilities, search: (body) => searchResponse(body as Body, incompleteFacets) });
-  globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-    const response = fetchMock(input, init);
-    if (JSON.parse(String(init?.body ?? '{}')).limit === 0) {
-      await fullListGate;
-    }
+const mountSearch = ({ url = '/search', incompleteFacets = ['inLanguage'], fullListGate = Promise.resolve() } = {}) =>
+  mountView(SearchView, url, {
+    capabilities: true,
+    api: {
+      capabilities,
+      search: async (body) => {
+        if (body.limit === 0) {
+          await fullListGate;
+        }
 
-    return response;
-  };
-  const mounted = await mountView(SearchView, url, { capabilities: true });
-
-  return { ...mounted, fetchMock };
-};
+        return searchResponse(body as Body, incompleteFacets);
+      },
+    },
+  });
 
 type Wrapper = Awaited<ReturnType<typeof mountSearch>>['wrapper'];
-
-const facetLabels = (wrapper: Wrapper, facet = 'inLanguage') =>
-  wrapper.findAll(`label[for^="${facet}_"]`).map((label) => label.text().replace(/\s*\d+$/, ''));
 
 const showAllButton = (wrapper: Wrapper, facet = 'inLanguage') => wrapper.find(`[data-show-all="${facet}"]`);
 
@@ -93,20 +77,20 @@ const filterBox = (wrapper: Wrapper, facet: string) =>
     .find((component) => component.props('facetName') === facet)!
     .find('input');
 
-const fullListRequests = (fetchMock: ReturnType<typeof fakeApi>) =>
+const fullListRequests = (fetchMock: Awaited<ReturnType<typeof mountSearch>>['fetchMock']) =>
   requestBodies(fetchMock, '/search').filter((body) => body.limit === 0);
 
 describe('facet value order', () => {
   it('lists values in count order, highest first', async () => {
     const { wrapper } = await mountSearch();
 
-    expect(facetLabels(wrapper)).toEqual(['English', 'Bislama', 'Acehnese']);
+    expect(facetLabels(wrapper, 'inLanguage')).toEqual(['English', 'Bislama', 'Acehnese']);
   });
 
   it('pins selected values at the top, then the rest in count order', async () => {
-    const { wrapper } = await mountSearch({ url: filterUrl({ inLanguage: ['ace'] }) });
+    const { wrapper } = await mountSearch({ url: searchUrl({ f: { inLanguage: ['ace'] } }) });
 
-    expect(facetLabels(wrapper)).toEqual(['Acehnese', 'English', 'Bislama']);
+    expect(facetLabels(wrapper, 'inLanguage')).toEqual(['Acehnese', 'English', 'Bislama']);
   });
 });
 
@@ -119,7 +103,7 @@ describe('show all', () => {
   });
 
   it('fetches the current search again with no results and the full size for that facet only', async () => {
-    const { wrapper, fetchMock } = await mountSearch({ url: filterUrl({ license: ['CC-BY'] }) });
+    const { wrapper, fetchMock } = await mountSearch({ url: searchUrl({ f: { license: ['CC-BY'] } }) });
     const [firstSearch] = requestBodies(fetchMock, '/search');
 
     await showAllButton(wrapper).trigger('click');
@@ -129,12 +113,12 @@ describe('show all', () => {
   });
 
   it('then lists every value in count order, with selected values first, and stops offering show all', async () => {
-    const { wrapper } = await mountSearch({ url: filterUrl({ inLanguage: ['ace'] }) });
+    const { wrapper } = await mountSearch({ url: searchUrl({ f: { inLanguage: ['ace'] } }) });
 
     await showAllButton(wrapper).trigger('click');
     await flushPromises();
 
-    expect(facetLabels(wrapper)).toEqual(['Acehnese', 'English', 'Bislama', 'Zaza']);
+    expect(facetLabels(wrapper, 'inLanguage')).toEqual(['Acehnese', 'English', 'Bislama', 'Zaza']);
     expect(showAllButton(wrapper).exists()).toBe(false);
   });
 
@@ -150,7 +134,7 @@ describe('show all', () => {
 
     expect(wrapper.find('[data-loading-all="inLanguage"]').exists()).toBe(true);
     expect(wrapper.text()).toContain('An item');
-    expect(facetLabels(wrapper)).toEqual(['English', 'Bislama', 'Acehnese']);
+    expect(facetLabels(wrapper, 'inLanguage')).toEqual(['English', 'Bislama', 'Acehnese']);
 
     release();
     await flushPromises();
@@ -171,7 +155,7 @@ describe('facet filter box', () => {
     await flushPromises();
 
     expect(fullListRequests(fetchMock)).toHaveLength(1);
-    expect(facetLabels(wrapper)).toEqual(['Zaza']);
+    expect(facetLabels(wrapper, 'inLanguage')).toEqual(['Zaza']);
   });
 
   it('sends no request when typing in a complete facet', async () => {

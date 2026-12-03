@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/configuration', async () => {
   const { loadSampleConfiguration } = await import('./sample-configuration');
@@ -7,7 +7,7 @@ vi.mock('@/configuration', async () => {
 });
 
 import CollectionView from '@/views/CollectionView.vue';
-import { fakeApi, mountView } from './view-harness';
+import { mountView } from './view-harness';
 
 const id = 'https://catalog.example.test/repository/AA1/sub';
 
@@ -31,15 +31,10 @@ const crate = {
   ],
 };
 
-const realFetch = globalThis.fetch;
-
-afterEach(() => {
-  globalThis.fetch = realFetch;
-});
-
 const summaryFilters = async (rootCollection: object | null) => {
-  globalThis.fetch = fakeApi({ records: { [id]: collection(rootCollection) }, crates: { [id]: crate } });
-  const { wrapper } = await mountView(CollectionView, `/collection?id=${encodeURIComponent(id)}`);
+  const { wrapper } = await mountView(CollectionView, `/collection?id=${encodeURIComponent(id)}`, {
+    api: { records: { [id]: collection(rootCollection) }, crates: { [id]: crate } },
+  });
 
   return wrapper
     .findAll('a[href^="/search?f="]')

@@ -1,5 +1,4 @@
-import { flushPromises } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/configuration', async () => {
   const { loadSampleConfiguration } = await import('./sample-configuration');
@@ -14,23 +13,13 @@ vi.mock('@/configuration', async () => {
 
 import DateFacet from '@/components/DateFacet.vue';
 import SearchView from '@/views/SearchView.vue';
-import { fakeApi, mountView, requestBodies } from './view-harness';
+import { clickButton, lastRequestBody, mountView } from './view-harness';
 
-const realFetch = globalThis.fetch;
-
-afterEach(() => {
-  globalThis.fetch = realFetch;
-});
-
-const mountSearch = async (createdAt: object[]) => {
-  const fetchMock = fakeApi({
-    search: { total: 0, searchTime: 0, entities: [], facets: { createdAt }, geohashGrid: {} },
+const mountSearch = (createdAt: object[]) =>
+  mountView(SearchView, '/search', {
+    capabilities: true,
+    api: { search: { total: 0, searchTime: 0, entities: [], facets: { createdAt }, geohashGrid: {} } },
   });
-  globalThis.fetch = fetchMock;
-  const mounted = await mountView(SearchView, '/search', { capabilities: true });
-
-  return { ...mounted, fetchMock };
-};
 
 type Wrapper = Awaited<ReturnType<typeof mountSearch>>['wrapper'];
 
@@ -92,13 +81,10 @@ describe('date facet', () => {
 
     await expandDecade(wrapper, '850s');
     await dateFacet(wrapper).find('[data-year="0850"] input').setValue(true);
-    await wrapper
-      .findAll('button')
-      .find((button) => button.text() === 'Apply Filters')
-      ?.trigger('click');
-    await flushPromises();
+    await clickButton(wrapper, 'Apply Filters');
 
-    const bodies = requestBodies(fetchMock, '/search');
-    expect(bodies[bodies.length - 1]?.filters).toEqual({ createdAt: [{ gte: '0850-01-01', lte: '0850-12-31' }] });
+    expect(lastRequestBody(fetchMock, '/search')?.filters).toEqual({
+      createdAt: [{ gte: '0850-01-01', lte: '0850-12-31' }],
+    });
   });
 });

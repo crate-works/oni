@@ -1,7 +1,9 @@
 import { useGtm } from '@gtm-support/vue-gtm';
 import { computed, inject, onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import { RELEVANCE, type SortOrder, toRequestFilters, yearFromFilterValue } from '@/capabilities';
+import { RELEVANCE, type SortOrder, toRequestFilters, windowedLimit, yearFromFilterValue } from '@/capabilities';
+import { useIsCurrentView } from '@/composables/current-view';
 import { useRouteSort } from '@/composables/route-sort';
 import { defaultPageSize, ui } from '@/configuration';
 import type { ApiService, EntityType, GetSearchResponse, SearchParams } from '@/services/api';
@@ -14,7 +16,6 @@ export type Bucket = {
   count: number;
 };
 
-// label is the text the value is shown as.
 export type FacetValue = Bucket & { label: string };
 
 export type HierarchicalBucket = {
@@ -31,15 +32,16 @@ export type FacetType = {
   help?: string;
   // The response cut the value list short and the full list can be fetched.
   incomplete: boolean;
+  // The full list was fetched but is still cut short at this many values.
+  cappedAt?: number;
 } & ({ type: 'standard'; buckets: FacetValue[] } | { type: 'hierarchical'; buckets: HierarchicalBucket[] });
 
-export const facetValueText = (name: string, label?: string) => {
-  if (label !== undefined) {
-    return label;
-  }
+type Translate = (key: string) => string;
 
-  return name === 'true' ? 'Yes' : name === 'false' ? 'No' : name;
-};
+export const booleanText = (value: string, t: Translate) =>
+  value === 'true' ? t('common.yes') : value === 'false' ? t('common.no') : undefined;
+
+export const facetValueText = (t: Translate, name: string, label?: string) => label ?? booleanText(name, t) ?? name;
 
 export type AdvancedSearchLine = {
   field: string;
@@ -56,8 +58,10 @@ export type SetSearchParamsOptions = {
   advancedSearchEnabled?: boolean;
 };
 
+export const ALL_FIELDS = 'all_fields';
+
 export const blankAdvancedSearchLine: AdvancedSearchLine = {
-  field: 'all_fields',
+  field: ALL_FIELDS,
   operation: 'AND',
   operator: 'AND',
   type: 'phrase',
@@ -75,11 +79,12 @@ export const generateQueryString = (lines: AdvancedSearchLine[]) => {
   const filled = lines.filter(({ searchInput }) => searchInput.trim());
 
   return filled.reduce((query, { field, searchInput }, index) => {
-    const term = field === 'all_fields' ? `(${searchInput})` : `${field}: (${searchInput})`;
-    const operation = filled[index - 1]?.operation;
-    if (!operation) {
+    const term = field === ALL_FIELDS ? `(${searchInput})` : `${field}: (${searchInput})`;
+    if (index === 0) {
       return term;
     }
+
+    const operation = filled[index - 1]?.operation || 'AND';
 
     return `${query} ${operation === 'NOT' ? 'AND NOT' : operation} ${term}`;
   }, '');
@@ -89,6 +94,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
   const router = useRouter();
   const route = useRoute();
   const gtm = useGtm();
+  const { t } = useI18n();
 
   const api = inject<ApiService>('api');
   if (!api) {
@@ -103,10 +109,10 @@ export const useSearch = (searchType: 'list' | 'map') => {
   const searchInput = ref('');
   const advancedSearchLines = ref<AdvancedSearchLine[]>([{ ...blankAdvancedSearchLine }]);
   const advancedSearchRequested = ref(false);
-  // An old ?a= link mustn't send an advanced query to an API that doesn't declare it. Pending
-  // trusts the URL, as sorts do.
+  // An old ?a= link mustn't send an advanced query to an API that doesn't declare it. Until
+  // capabilities loads the URL is trusted, as sorts do.
   const advancedSearchOffered = computed(
-    () => capabilitiesStore.status === 'pending' || capabilitiesStore.hasAdvancedSearch,
+    () => capabilitiesStore.status !== 'loaded' || capabilitiesStore.hasAdvancedSearch,
   );
   const advancedSearchEnabled = computed(() => advancedSearchOffered.value && advancedSearchRequested.value);
   const filters = ref<Record<string, string[]>>({});
@@ -127,7 +133,11 @@ export const useSearch = (searchType: 'list' | 'map') => {
   const filterButton = ref([]);
   const isBrowse = ref(false);
 
-  const sortOptions = computed(() => capabilitiesStore.searchSortOptions);
+  // Relevance needs no declaration, so it's offered even when capabilities is pending or failed.
+  const sortOptions = computed(() => [
+    { value: RELEVANCE, label: t('search.relevance') },
+    ...capabilitiesStore.listSortOptions.filter(({ value }) => value !== RELEVANCE),
+  ]);
   const { selectedSort, selectedOrder, sortQuery, sortResults, orderResults } = useRouteSort(RELEVANCE, sortOptions);
 
   // Map Stuff
@@ -244,6 +254,9 @@ export const useSearch = (searchType: 'list' | 'map') => {
     return precision;
   };
 
+  // The capability-dependent choices the last search was sent with.
+  let lastSearchChoices: { sort: string; order: SortOrder; advanced: boolean } | undefined;
+
   const search = async () => {
     filtersChanged.value = false;
 
@@ -252,14 +265,16 @@ export const useSearch = (searchType: 'list' | 'map') => {
     const query = advancedSearchEnabled.value
       ? generateQueryString(advancedSearchLines.value)
       : searchInput.value.toString();
+    const offset = (currentPage.value - 1) * pageSize.value;
+    lastSearchChoices = { sort: selectedSort.value, order: selectedOrder.value, advanced: advancedSearchEnabled.value };
 
     try {
       const params: SearchParams = {
         query,
         searchType: advancedSearchEnabled.value ? 'advanced' : 'basic',
         filters: toRequestFilters(filters.value, capabilitiesStore.dateFilters),
-        limit: pageSize.value,
-        offset: (currentPage.value - 1) * pageSize.value,
+        limit: windowedLimit(offset, pageSize.value, capabilitiesStore.maxResultWindow),
+        offset,
         sort: selectedSort.value,
         order: selectedOrder.value,
       };
@@ -294,7 +309,9 @@ export const useSearch = (searchType: 'list' | 'map') => {
       if (results.facets) {
         rawFacets.value = results.facets;
         incompleteFacets.value = results.incompleteFacets ?? [];
-        facetsSearch = params;
+        cappedFacets.value = {};
+        failedFullFacets.clear();
+        lastFacetSearchParams = params;
       }
 
       geohashGrid.value = results.geohashGrid;
@@ -359,8 +376,11 @@ export const useSearch = (searchType: 'list' | 'map') => {
   const rawFacets = ref<GetSearchResponse['facets']>();
   const incompleteFacets = ref<string[]>([]);
   const loadingFacets = ref<string[]>([]);
-  // The search the shown facets came from, repeated to fetch a facet's full list.
-  let facetsSearch: SearchParams | undefined;
+  // Facets whose full list came back still cut short, by the size it was cut at.
+  const cappedFacets = ref<Record<string, number>>({});
+  // Facets whose full list failed to load, not fetched again until the next search.
+  const failedFullFacets = new Set<string>();
+  let lastFacetSearchParams: SearchParams | undefined;
 
   watch([rawFacets, () => capabilitiesStore.facetConfig], () => {
     if (rawFacets.value) {
@@ -391,24 +411,25 @@ export const useSearch = (searchType: 'list' | 'map') => {
       // biome-ignore lint/style/noNonNullAssertion: impossible for it to not exist
       const rawBuckets = newFacets[facet]!;
 
-      const common = {
+      const sharedFields = {
         display: display || facet,
         order,
         name,
         help,
         active,
         incomplete: !!capabilitiesStore.facetSize && incompleteFacets.value.includes(facet),
+        cappedAt: cappedFacets.value[facet],
       };
 
       a.push(
         type === 'date_histogram'
-          ? { ...common, type: 'hierarchical', buckets: aggregateIntoDecades(rawBuckets) }
+          ? { ...sharedFields, type: 'hierarchical', buckets: aggregateIntoDecades(rawBuckets) }
           : {
-              ...common,
+              ...sharedFields,
               type: 'standard',
               buckets: rawBuckets.map(({ name, label, count }) => ({
                 name,
-                label: facetValueText(name, label),
+                label: facetValueText(t, name, label),
                 count,
               })),
             },
@@ -418,25 +439,47 @@ export const useSearch = (searchType: 'list' | 'map') => {
     return a.sort((a, b) => a.order - b.order);
   };
 
-  // Replaces only this facet's values: results and the other facets stay as they are.
-  const loadFullFacet = async (name: string) => {
+  // Replaces only this facet's values: results and the other facets stay as they are. An
+  // automatic request (from the filter box) isn't retried after a failure; a click is.
+  const loadFullFacet = async (name: string, automatic = false) => {
     const max = capabilitiesStore.facetSize?.max;
-    const searchedWith = facetsSearch;
-    if (!max || !searchedWith || !incompleteFacets.value.includes(name) || loadingFacets.value.includes(name)) {
+    const searchedWith = lastFacetSearchParams;
+    if (
+      !max ||
+      !searchedWith ||
+      !incompleteFacets.value.includes(name) ||
+      loadingFacets.value.includes(name) ||
+      (automatic && failedFullFacets.has(name))
+    ) {
       return;
     }
 
     loadingFacets.value = [...loadingFacets.value, name];
     // The map's geohash grid isn't needed for a facet list; its bounding box still scopes it.
     const { geohashPrecision: _, ...params } = searchedWith;
+    const isCurrent = () => searchedWith === lastFacetSearchParams;
     try {
       const results = await api.search({ ...params, limit: 0, facetSize: { [name]: max } });
-      const values = 'error' in results ? undefined : results.facets?.[name];
-      if (values && rawFacets.value && searchedWith === facetsSearch) {
+      if ('error' in results) {
+        throw new Error(results.error);
+      }
+
+      const values = results.facets?.[name];
+      if (!values) {
+        throw new Error('the response has no values for it');
+      }
+
+      if (rawFacets.value && isCurrent()) {
         rawFacets.value = { ...rawFacets.value, [name]: values };
         incompleteFacets.value = incompleteFacets.value.filter((f) => f !== name);
+        if (results.incompleteFacets?.includes(name)) {
+          cappedFacets.value = { ...cappedFacets.value, [name]: max };
+        }
       }
     } catch (e) {
+      if (isCurrent()) {
+        failedFullFacets.add(name);
+      }
       console.warn(`Could not load every value of the ${name} facet`, e);
     } finally {
       loadingFacets.value = loadingFacets.value.filter((f) => f !== name);
@@ -513,18 +556,33 @@ export const useSearch = (searchType: 'list' | 'map') => {
     search();
   };
 
-  const routeName = route.name;
+  const isCurrentView = useIsCurrentView();
   watch(
     () => route.query,
     async () => {
-      // Leaving the view also changes the query; don't search for a view that's going away.
-      if (route.name !== routeName) {
+      if (!isCurrentView()) {
         return;
       }
 
       currentPage.value = 1;
 
       doWork();
+    },
+  );
+
+  // A search sent while capabilities was pending trusted the URL's sort and ?a=; search again
+  // if what capabilities allows differs from what was sent.
+  watch(
+    () => capabilitiesStore.status,
+    (status) => {
+      if (status === 'pending' || !lastSearchChoices || !isCurrentView()) {
+        return;
+      }
+
+      const { sort, order, advanced } = lastSearchChoices;
+      if (sort !== selectedSort.value || order !== selectedOrder.value || advanced !== advancedSearchEnabled.value) {
+        search();
+      }
     },
   );
 

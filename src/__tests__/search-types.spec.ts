@@ -11,11 +11,13 @@ vi.mock('@/configuration', async () => {
 
 import SearchAdvanced from '@/components/SearchAdvanced.vue';
 import { requireGeo } from '@/router/map-guard';
+import { ApiService } from '@/services/api';
+import { useCapabilitiesStore } from '@/stores/capabilities';
 import ListView from '@/views/ListView.vue';
 import SearchMapView from '@/views/SearchMapView.vue';
 import SearchView from '@/views/SearchView.vue';
 import { basicOnlyPayload, validPayload } from './fixtures/capabilities';
-import { findButton, lastRequestBody, mountView, searchUrl, selectOptions } from './view-harness';
+import { findButton, lastRequestBody, mountView, requestBodies, searchUrl, selectOptions } from './view-harness';
 
 const line = (field: string, searchInput: string, operation = 'AND') => ({
   field,
@@ -61,6 +63,34 @@ describe('advanced search', () => {
     );
 
     expect(lastRequestBody(fetchMock, '/search')?.query).toBe('name: (West Alor) AND NOT (draft)');
+  });
+
+  it('joins lines with AND when a line has no operation, keeping the query built so far', async () => {
+    const { fetchMock } = await mount(
+      SearchView,
+      searchUrl({ a: [line('name', 'West Alor'), line('all_fields', 'Bislama', ''), line('all_fields', 'draft')] }),
+    );
+
+    expect(lastRequestBody(fetchMock, '/search')?.query).toBe('name: (West Alor) AND (Bislama) AND (draft)');
+  });
+
+  it('trusts an advanced search link when capabilities failed', async () => {
+    const { fetchMock } = await mount(SearchView, searchUrl({ a: [line('name', 'West Alor')] }), {});
+
+    expect(lastRequestBody(fetchMock, '/search')).toMatchObject({ query: 'name: (West Alor)', searchType: 'advanced' });
+  });
+
+  it('searches again as basic when capabilities loads without advanced search', async () => {
+    const { fetchMock } = await mountView(SearchView, searchUrl({ a: [line('name', 'West Alor')] }), {
+      api: { capabilities: basicOnlyPayload },
+    });
+    expect(lastRequestBody(fetchMock, '/search')).toMatchObject({ searchType: 'advanced' });
+
+    await useCapabilitiesStore().init(new ApiService());
+    await flushPromises();
+
+    expect(requestBodies(fetchMock, '/search')).toHaveLength(2);
+    expect(lastRequestBody(fetchMock, '/search')).toMatchObject({ query: '', searchType: 'basic' });
   });
 
   it('ignores an advanced search link when the API declares no advanced search', async () => {

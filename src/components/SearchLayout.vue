@@ -9,7 +9,7 @@ import SearchAdvanced from '@/components/SearchAdvanced.vue';
 import SearchBar from '@/components/SearchBar.vue';
 import SearchFacet from '@/components/SearchFacet.vue';
 import type { AdvancedSearchLine, FacetType, SetSearchParamsOptions } from '@/composables/search';
-import { facetValueText, ordering } from '@/composables/search';
+import { booleanText, facetValueText, ordering } from '@/composables/search';
 import { ui } from '@/configuration';
 import type { EntityType } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
@@ -70,7 +70,7 @@ const {
   updateRoutes: () => void;
   onInputChange: (value: string) => void;
   updateFilter: (name: string, selectedValues: string[]) => void;
-  loadFullFacet: (name: string) => void;
+  loadFullFacet: (name: string, automatic?: boolean) => void;
   clearFilter: (f: string, filterKey: string) => void;
   clearFilters: () => void;
   sortResults: (by: string) => void;
@@ -83,16 +83,7 @@ const {
 
 const pagedTotal = computed(() => pageableTotal(totals, pageSize, capabilitiesStore.maxResultWindow));
 
-const clean = (value: string) => {
-  if (value === 'true') {
-    return 'Yes';
-  }
-  if (value === 'false') {
-    return 'No';
-  }
-
-  return value.replace(/@|_|(\..*)/g, '');
-};
+const clean = (value: string) => booleanText(value, t) ?? value.replace(/@|_|(\..*)/g, '');
 
 const valueLabels = computed(
   () =>
@@ -104,7 +95,7 @@ const valueLabels = computed(
 );
 
 const filterValueLabel = (filterKey: string, value: string) =>
-  valueLabels.value.get(filterKey)?.get(value) ?? facetValueText(value);
+  valueLabels.value.get(filterKey)?.get(value) ?? facetValueText(t, value);
 </script>
 
 <template>
@@ -189,7 +180,7 @@ const filterValueLabel = (filterKey: string, value: string) =>
               :ref="facet.name" v-show="facet.active" :initialSelectedFacetValues="filters[facet.name]"
               @is-active="facet.active = true" @updated="updateFilter" />
             <SearchFacet v-else :buckets="facet.buckets" :facetName="facet.name" :ref="facet.name" v-show="facet.active"
-              :initialSelectedFacetValues="filters[facet.name]" :incomplete="facet.incomplete"
+              :initialSelectedFacetValues="filters[facet.name]" :incomplete="facet.incomplete" :cappedAt="facet.cappedAt"
               :loadingAll="loadingFacets.includes(facet.name)" @is-active="facet.active = true" @updated="updateFilter"
               @show-all="loadFullFacet" />
           </ul>

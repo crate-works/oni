@@ -3,8 +3,9 @@ import * as Sentry from '@sentry/vue';
 import { computed, inject, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { pageableTotal } from '@/capabilities';
+import { pageableTotal, windowedLimit } from '@/capabilities';
 import EntitySummary from '@/components/EntitySummary.vue';
+import { useIsCurrentView } from '@/composables/current-view';
 import { useRouteSort } from '@/composables/route-sort';
 import { ordering } from '@/composables/search';
 import { defaultPageSize, ui } from '@/configuration';
@@ -35,8 +36,9 @@ const pagedTotal = computed(() => pageableTotal(total.value, pageSize.value, cap
 const fetchEntities = async () => {
   loading.value = true;
 
+  const offset = (currentPage.value - 1) * pageSize.value;
   const params: GetEntitiesParams = {
-    limit: pageSize.value,
+    limit: windowedLimit(offset, pageSize.value, capabilitiesStore.maxResultWindow),
     sort: selectedSort.value,
     order: selectedOrder.value,
   };
@@ -44,8 +46,8 @@ const fetchEntities = async () => {
   if (route.query.entityType) {
     params.entityType = route.query.entityType.toString();
   }
-  if (currentPage.value !== 1) {
-    params.offset = (currentPage.value - 1) * pageSize.value;
+  if (offset) {
+    params.offset = offset;
   }
 
   try {
@@ -86,10 +88,9 @@ const showMap = () => {
   router.push('/map');
 };
 
-const routeName = route.name;
+const isCurrentView = useIsCurrentView();
 watch([() => route.query.entityType, selectedSort, selectedOrder], () => {
-  // Leaving the page also changes the query; don't fetch for a page that's going away.
-  if (route.name !== routeName) {
+  if (!isCurrentView()) {
     return;
   }
 

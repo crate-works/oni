@@ -13,13 +13,16 @@ import { useCapabilitiesStore } from '@/stores/capabilities';
 import ListView from '@/views/ListView.vue';
 import SearchView from '@/views/SearchView.vue';
 import { validPayload } from './fixtures/capabilities';
-import { lastRequestBody, mountView, selectOptions } from './view-harness';
+import { lastRequestBody, mountView, requestBodies, selectOptions } from './view-harness';
 
 const searchResponse = (total: number) => ({ total, searchTime: 0, entities: [], facets: {}, geohashGrid: {} });
 
-const mountSearch = (url = '/search', { total = 0, capabilities = validPayload as object } = {}) =>
+const mountSearch = (
+  url = '/search',
+  { total = 0, capabilities = validPayload as object, loadCapabilities = true } = {},
+) =>
   mountView(SearchView, url, {
-    capabilities: true,
+    capabilities: loadCapabilities,
     attachTo: document.body,
     api: { capabilities, search: searchResponse(total) },
   });
@@ -126,6 +129,42 @@ describe('search page sorting', () => {
     expect(lastSearch(fetchMock)).toEqual({ sort: 'relevance', order: 'desc' });
   });
 
+  it('lists Relevance once when the API also declares it as a sort', async () => {
+    await mountSearch('/search', {
+      capabilities: { ...validPayload, sorts: { relevance: { label: 'Score' }, ...validPayload.sorts } },
+    });
+
+    expect(menuLabels(SORT)).toEqual(['Relevance', 'Identifier', 'Title', 'Date originated']);
+  });
+
+  it('trusts the URL while capabilities is pending, then searches again with the fallback', async () => {
+    const { fetchMock } = await mountSearch('/search?sort=createdAt&order=asc', { loadCapabilities: false });
+    expect(lastSearch(fetchMock)).toEqual({ sort: 'createdAt', order: 'asc' });
+
+    await useCapabilitiesStore().init(new ApiService());
+    await flushPromises();
+
+    expect(lastSearch(fetchMock)).toEqual({ sort: 'relevance', order: 'desc' });
+    expect(requestBodies(fetchMock, '/search')).toHaveLength(2);
+  });
+
+  it('does not search again when capabilities loads and nothing it governs changed', async () => {
+    const { fetchMock } = await mountSearch('/search?sort=name&order=desc', { loadCapabilities: false });
+
+    await useCapabilitiesStore().init(new ApiService());
+    await flushPromises();
+
+    expect(requestBodies(fetchMock, '/search')).toHaveLength(1);
+  });
+
+  it('keeps a request within a result window smaller than a page, still showing the first page', async () => {
+    const capabilities = { ...validPayload, search: { ...validPayload.search, maxResultWindow: 5 } };
+    const { fetchMock } = await mountSearch('/search', { total: 50, capabilities });
+
+    expect(lastRequestBody(fetchMock, '/search')).toMatchObject({ offset: 0, limit: 5 });
+    expect(lastPage()).toBe(1);
+  });
+
   it('stops pagination at maxResultWindow', async () => {
     await mountSearch('/search', { total: 50000 });
 
@@ -175,6 +214,13 @@ describe('/list sorting', () => {
     await mountList('/list', { total: 50000 });
 
     expect(lastPage()).toBe(1000);
+  });
+
+  it('keeps a request within a result window smaller than a page', async () => {
+    const capabilities = { ...validPayload, search: { ...validPayload.search, maxResultWindow: 5 } };
+    await mountList('/list', { total: 50, capabilities });
+
+    expect(entityQueries[entityQueries.length - 1]?.get('limit')).toBe('5');
   });
 
   it('leaves the default sort out of the URL', async () => {

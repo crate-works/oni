@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import Fuse from 'fuse.js';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { FacetValue } from '@/composables/search';
 
 const { t } = useI18n();
 const filter = ref<string | undefined>(undefined);
 
-const { facetName, buckets, initialSelectedFacetValues, incomplete, loadingAll } = defineProps<{
+const { facetName, buckets, initialSelectedFacetValues, incomplete, cappedAt, loadingAll } = defineProps<{
   facetName: string;
   buckets: FacetValue[];
   initialSelectedFacetValues: string[] | undefined;
   incomplete: boolean;
+  cappedAt?: number;
   loadingAll: boolean;
 }>();
 
@@ -26,11 +27,17 @@ watch(
   },
 );
 
+const FILTER_DEBOUNCE_MS = 300;
+let filterTimer: ReturnType<typeof setTimeout> | undefined;
+
 watch(filter, (value) => {
+  clearTimeout(filterTimer);
   if (value?.trim() && incomplete) {
-    emit('showAll', facetName);
+    filterTimer = setTimeout(() => emit('showAll', facetName, true), FILTER_DEBOUNCE_MS);
   }
 });
+
+onBeforeUnmount(() => clearTimeout(filterTimer));
 
 const fuse = computed(
   () =>
@@ -90,5 +97,8 @@ const updateFacet = () => {
       @click="emit('showAll', facetName)">
       {{ t('facets.showAll') }}
     </el-button>
+    <p v-else-if="cappedAt" class="m-2 text-sm text-gray-500" :data-capped="facetName">
+      {{ t('facets.cappedAt', { max: cappedAt }) }}
+    </p>
   </div>
 </template>

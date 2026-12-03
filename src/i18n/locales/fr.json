@@ -211,7 +211,8 @@
   "facets": {
     "filterPlaceholder": "Filtre",
     "showAll": "Afficher toutes les valeurs",
-    "loadingAll": "Chargement de toutes les valeurs…"
+    "loadingAll": "Chargement de toutes les valeurs…",
+    "cappedAt": "Affichage des {max} premières valeurs"
   },
   "entity": {
     "collections": "Collections :",

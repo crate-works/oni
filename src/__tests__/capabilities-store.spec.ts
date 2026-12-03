@@ -202,16 +202,6 @@ describe('capabilities store sort options', () => {
     return store;
   };
 
-  it('offers Relevance then the declared sorts on the search page, labelled by the API', async () => {
-    const store = await loadSorts({ id: { label: 'Identifier' }, name: { label: 'Title' } });
-
-    expect(store.searchSortOptions).toEqual([
-      { value: 'relevance', label: 'Relevance' },
-      { value: 'id', label: 'Identifier' },
-      { value: 'name', label: 'Title' },
-    ]);
-  });
-
   it('offers only the declared sorts on /list', async () => {
     const store = await loadSorts({ id: { label: 'Identifier' }, name: { label: 'Title' } });
 
@@ -227,16 +217,14 @@ describe('capabilities store sort options', () => {
     expect(store.listSortOptions).toEqual([{ value: 'originatedOn', label: 'Originated On' }]);
   });
 
-  it('declares no sorts while pending or when failed, leaving the search page Relevance alone', async () => {
+  it('declares no sorts while pending or when failed', async () => {
     const pending = useCapabilitiesStore();
     expect(pending.listSortOptions).toEqual([]);
-    expect(pending.searchSortOptions).toEqual([{ value: 'relevance', label: 'Relevance' }]);
 
     setActivePinia(createPinia());
     const failed = useCapabilitiesStore();
     await fail(failed);
     expect(failed.listSortOptions).toEqual([]);
-    expect(failed.searchSortOptions).toEqual([{ value: 'relevance', label: 'Relevance' }]);
   });
 });
 

@@ -1,5 +1,5 @@
 import { flushPromises } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/configuration', async () => {
   const { loadSampleConfiguration } = await import('./sample-configuration');
@@ -38,9 +38,16 @@ const entity = {
 
 type Body = { limit?: number; facetSize?: Record<string, number> };
 
-const searchResponse = (body: Body, incompleteFacets: string[]) =>
+const searchResponse = (body: Body, incompleteFacets: string[], fullListIncomplete: string[]) =>
   body.limit === 0
-    ? { total: 1, searchTime: 0, entities: [], facets: { inLanguage: allLanguages, license: [] }, geohashGrid: {} }
+    ? {
+        total: 1,
+        searchTime: 0,
+        entities: [],
+        facets: { inLanguage: allLanguages, license: [] },
+        incompleteFacets: fullListIncomplete,
+        geohashGrid: {},
+      }
     : {
         total: 1,
         searchTime: 0,
@@ -50,8 +57,15 @@ const searchResponse = (body: Body, incompleteFacets: string[]) =>
         geohashGrid: {},
       };
 
-// fullListGate holds back the response to a full-list request until it resolves.
-const mountSearch = ({ url = '/search', incompleteFacets = ['inLanguage'], fullListGate = Promise.resolve() } = {}) =>
+// fullListGate holds back the response to a full-list request until it resolves; a full-list
+// request fails outright when fullListFails is set.
+const mountSearch = ({
+  url = '/search',
+  incompleteFacets = ['inLanguage'],
+  fullListGate = Promise.resolve(),
+  fullListFails = false,
+  fullListIncomplete = [] as string[],
+} = {}) =>
   mountView(SearchView, url, {
     capabilities: true,
     api: {
@@ -59,9 +73,12 @@ const mountSearch = ({ url = '/search', incompleteFacets = ['inLanguage'], fullL
       search: async (body) => {
         if (body.limit === 0) {
           await fullListGate;
+          if (fullListFails) {
+            throw new Error('network error');
+          }
         }
 
-        return searchResponse(body as Body, incompleteFacets);
+        return searchResponse(body as Body, incompleteFacets, fullListIncomplete);
       },
     },
   });
@@ -79,6 +96,21 @@ const filterBox = (wrapper: Wrapper, facet: string) =>
 
 const fullListRequests = (fetchMock: Awaited<ReturnType<typeof mountSearch>>['fetchMock']) =>
   requestBodies(fetchMock, '/search').filter((body) => body.limit === 0);
+
+// The filter box waits for typing to pause before fetching a full list.
+const typeInFilter = async (wrapper: Wrapper, facet: string, text: string, { pause = true } = {}) => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  await filterBox(wrapper, facet).setValue(text);
+  if (pause) {
+    await vi.advanceTimersByTimeAsync(1000);
+  }
+  vi.useRealTimers();
+  await flushPromises();
+};
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('facet value order', () => {
   it('lists values in count order, highest first', async () => {
@@ -143,26 +175,68 @@ describe('show all', () => {
     expect(wrapper.text()).toContain('An item');
     expect(facetLabels(wrapper, 'license')).toEqual(['CC-BY']);
   });
+
+  it('notes a full list still cut short at the maximum, without offering show all or fetching again', async () => {
+    const { wrapper, fetchMock } = await mountSearch({ fullListIncomplete: ['inLanguage'] });
+
+    await showAllButton(wrapper).trigger('click');
+    await flushPromises();
+
+    expect(wrapper.find('[data-capped="inLanguage"]').text()).toBe('Showing the top 10000 values');
+    expect(showAllButton(wrapper).exists()).toBe(false);
+
+    await typeInFilter(wrapper, 'inLanguage', 'Za');
+    expect(fullListRequests(fetchMock)).toHaveLength(1);
+  });
+
+  it('keeps offering show all after a failed full list, retrying on a click', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { wrapper, fetchMock } = await mountSearch({ fullListFails: true });
+
+    await showAllButton(wrapper).trigger('click');
+    await flushPromises();
+    await showAllButton(wrapper).trigger('click');
+    await flushPromises();
+
+    expect(fullListRequests(fetchMock)).toHaveLength(2);
+  });
 });
 
 describe('facet filter box', () => {
   it('fetches the full list of an incomplete facet once, then filters across every value', async () => {
     const { wrapper, fetchMock } = await mountSearch();
 
-    await filterBox(wrapper, 'inLanguage').setValue('Za');
-    await flushPromises();
-    await filterBox(wrapper, 'inLanguage').setValue('Zaz');
-    await flushPromises();
+    await typeInFilter(wrapper, 'inLanguage', 'Za');
+    await typeInFilter(wrapper, 'inLanguage', 'Zaz');
 
     expect(fullListRequests(fetchMock)).toHaveLength(1);
     expect(facetLabels(wrapper, 'inLanguage')).toEqual(['Zaza']);
   });
 
+  it('waits for typing to pause before fetching the full list', async () => {
+    const { wrapper, fetchMock } = await mountSearch();
+
+    await typeInFilter(wrapper, 'inLanguage', 'Z', { pause: false });
+
+    expect(fullListRequests(fetchMock)).toEqual([]);
+  });
+
+  it('does not fetch the full list again from the filter box once it has failed', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { wrapper, fetchMock } = await mountSearch({ fullListFails: true });
+
+    await typeInFilter(wrapper, 'inLanguage', 'Z');
+    await typeInFilter(wrapper, 'inLanguage', 'Za');
+    await typeInFilter(wrapper, 'inLanguage', 'Zaz');
+
+    expect(fullListRequests(fetchMock)).toHaveLength(1);
+    expect(showAllButton(wrapper).exists()).toBe(true);
+  });
+
   it('sends no request when typing in a complete facet', async () => {
     const { wrapper, fetchMock } = await mountSearch();
 
-    await filterBox(wrapper, 'license').setValue('CC');
-    await flushPromises();
+    await typeInFilter(wrapper, 'license', 'CC');
 
     expect(fullListRequests(fetchMock)).toEqual([]);
     expect(facetLabels(wrapper, 'license')).toEqual(['CC-BY']);

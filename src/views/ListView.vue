@@ -22,7 +22,7 @@ if (!api) {
 
 const capabilitiesStore = useCapabilitiesStore();
 
-const sortOptions = computed(() => capabilitiesStore.listSortOptions);
+const sortOptions = computed(() => capabilitiesStore.entitySortOptions);
 const { selectedSort, selectedOrder, sortResults, orderResults } = useRouteSort('id', sortOptions);
 
 const currentPage = ref(1);

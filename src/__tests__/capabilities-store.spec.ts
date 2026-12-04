@@ -195,42 +195,34 @@ describe('capabilities store getters', () => {
 });
 
 describe('capabilities store sort options', () => {
-  const loadSorts = async (sorts: object) => {
-    const store = useCapabilitiesStore();
-    await store.init(stubApi(async () => ({ ...validPayload, sorts })));
-
-    return store;
-  };
-
-  it('offers only the declared sorts on /list', async () => {
-    const store = await loadSorts({ id: { label: 'Identifier' }, name: { label: 'Title' } });
-
-    expect(store.listSortOptions).toEqual([
-      { value: 'id', label: 'Identifier' },
-      { value: 'name', label: 'Title' },
-    ]);
-  });
-
-  it('drops a declared relevance sort, which /entities never accepts', async () => {
-    const store = await loadSorts({ relevance: { label: 'Relevance' }, id: { label: 'Identifier' } });
-
-    expect(store.listSortOptions).toEqual([{ value: 'id', label: 'Identifier' }]);
-  });
-
   it('labels a sort without a label by its start-cased key', async () => {
-    const store = await loadSorts({ originatedOn: {} });
+    const store = useCapabilitiesStore();
+    await store.init(stubApi(async () => ({ ...validPayload, entities: { sorts: { originatedOn: {} } } })));
 
-    expect(store.listSortOptions).toEqual([{ value: 'originatedOn', label: 'Originated On' }]);
+    expect(store.entitySortOptions).toEqual([{ value: 'originatedOn', label: 'Originated On' }]);
+  });
+
+  it('ignores the top-level sorts of an older API', async () => {
+    const { entities: _entities, search, ...payload } = validPayload;
+    const { sorts: _sorts, ...oldSearch } = search;
+    const store = useCapabilitiesStore();
+    await store.init(stubApi(async () => ({ ...payload, search: oldSearch, sorts: { id: {}, name: {} } })));
+
+    expect(store.status).toBe('loaded');
+    expect(store.entitySortOptions).toEqual([]);
+    expect(store.searchSortOptions).toEqual([]);
   });
 
   it('declares no sorts while pending or when failed', async () => {
     const pending = useCapabilitiesStore();
-    expect(pending.listSortOptions).toEqual([]);
+    expect(pending.entitySortOptions).toEqual([]);
+    expect(pending.searchSortOptions).toEqual([]);
 
     setActivePinia(createPinia());
     const failed = useCapabilitiesStore();
     await fail(failed);
-    expect(failed.listSortOptions).toEqual([]);
+    expect(failed.entitySortOptions).toEqual([]);
+    expect(failed.searchSortOptions).toEqual([]);
   });
 });
 

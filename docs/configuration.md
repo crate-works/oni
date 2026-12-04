@@ -26,6 +26,7 @@ at the repo root.
       - [Filter Mode](#filter-mode)
       - [Explicit Mode](#explicit-mode)
       - [File Metadata](#file-metadata)
+    - [Member Sorting](#member-sorting)
     - [HTML Head Metadata](#html-head-metadata)
     - [Aggregations (Faceted Search)](#aggregations-faceted-search)
     - [Login Configuration](#login-configuration)
@@ -276,8 +277,9 @@ The following routes are available for use in navigation items:
 
 ### Search Configuration
 
-Sort options aren't configured: they come from the `sorts` the API declares in `GET /capabilities`.
-The search page adds Relevance and defaults to it, descending; `/list` defaults to `id`, ascending.
+Sort options aren't configured: they come from the API's `GET /capabilities`. The search page
+offers `search.sorts` plus Relevance, and defaults to Relevance, descending. `/list` offers
+`entities.sorts`, and defaults to `id`, ascending.
 
 Advanced search, and the fields its field picker offers, come from `search.searchTypes` in the
 archive's `GET /capabilities`. Advanced search is offered only when the archive declares it.
@@ -455,6 +457,16 @@ In `explicit` mode, only fields listed in `show` are displayed.
   }
 }
 ```
+
+### Member Sorting
+
+| Field                      | Type   | Required | Description                                                                                  |
+| -------------------------- | ------ | -------- | -------------------------------------------------------------------------------------------- |
+| `ui.collection.memberSort` | string | No       | Sort for the members on a collection page (default: `name`)                                  |
+| `ui.object.memberSort`     | string | No       | Sort for the other objects in the same collection, shown on an object page (default: `name`) |
+
+Members are always in ascending order. If the API doesn't declare the sort in `entities.sorts`, they are
+sorted by `id` instead.
 
 ### HTML Head Metadata
 
@@ -795,7 +807,7 @@ Configure the page size options available across all paginated views (search res
 
 ## API Configuration
 
-`api.rocrate.endpoint` must serve [RO-Crate API](https://github.com/crate-works/ro-crate-api) 0.5.0 or later. Sorts, advanced search fields, map search and facet sizes come from its `GET /capabilities`.
+`api.rocrate.endpoint` must serve [RO-Crate API](https://github.com/crate-works/ro-crate-api) 0.6.0 or later. Sorts, advanced search fields, map search and facet sizes come from its `GET /capabilities`.
 
 | Field                         | Type    | Required | Description                                                                                                               |
 | ----------------------------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------- |

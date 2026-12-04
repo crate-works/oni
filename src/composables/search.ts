@@ -136,7 +136,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
   // Relevance needs no declaration, so it's offered even when capabilities is pending or failed.
   const sortOptions = computed(() => [
     { value: RELEVANCE, label: t('search.relevance') },
-    ...capabilitiesStore.listSortOptions,
+    ...capabilitiesStore.searchSortOptions,
   ]);
   const { selectedSort, selectedOrder, sortQuery, sortResults, orderResults } = useRouteSort(RELEVANCE, sortOptions);
 

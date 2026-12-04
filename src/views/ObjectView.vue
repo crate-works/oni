@@ -19,6 +19,7 @@ import { usePagination } from '@/composables/usePagination';
 import { ui } from '@/configuration';
 import { formatFileSize, joinAll } from '@/lib/tools';
 import type { ApiService, EntityType, FileType, GetEntitiesParams, GetFilesParams, RoCrate } from '@/services/api';
+import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const FETCH_LIMIT = 1000;
 
@@ -30,6 +31,7 @@ if (!api) {
   throw new Error('API instance not provided');
 }
 
+const capabilitiesStore = useCapabilitiesStore();
 const route = useRoute();
 const head = injectHead();
 const gtm = useGtm();
@@ -104,7 +106,7 @@ const fetchMembers = async () => {
     {
       memberOf: entity.value.memberOf.id,
       entityType: 'http://pcdm.org/models#Object',
-      sort: config.memberSort || '',
+      sort: await capabilitiesStore.resolveMemberSort(config.memberSort),
       order: 'asc',
     },
     'entities',

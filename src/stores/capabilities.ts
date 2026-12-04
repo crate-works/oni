@@ -16,10 +16,16 @@ import { type AggregationInput, ui } from '@/configuration';
 import { startCase } from '@/lib/metadata';
 import type { ApiService } from '@/services/api';
 
+const SETTLE_TIMEOUT_MS = 3000;
+
 const labelOr = (key: string, label: string | undefined) => label ?? startCase(key);
 
 const toOptions = (record: Record<string, { label?: string }> = {}) =>
   Object.entries(record).map(([value, { label }]) => ({ value, label: labelOr(value, label) }));
+
+// Drops a declared relevance: /search always accepts it and /entities never does.
+const toSortOptions = (sorts?: Record<string, { label?: string }>) =>
+  toOptions(sorts).filter(({ value }) => value !== RELEVANCE);
 
 // Session-scoped feature detection against the archive's GET /capabilities
 // endpoint. Fetched once at startup, never persisted — stale capabilities must
@@ -100,9 +106,8 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
 
   const facetSize = computed(() => capabilities.value?.search.facetSize);
 
-  const listSortOptions = computed(() =>
-    toOptions(capabilities.value?.sorts).filter(({ value }) => value !== RELEVANCE),
-  );
+  const entitySortOptions = computed(() => toSortOptions(capabilities.value?.entities?.sorts));
+  const searchSortOptions = computed(() => toSortOptions(capabilities.value?.search.sorts));
 
   const maxResultWindow = computed(() => capabilities.value?.search.maxResultWindow);
   const advancedFields = computed(() => toOptions(capabilities.value?.search.searchTypes?.advanced?.fields));
@@ -117,8 +122,15 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
   const settled = new Promise<void>((resolve) => {
     markSettled = resolve;
   });
-  // Resolves once init has loaded or failed.
-  const whenSettled = () => settled;
+  // Resolves once init has loaded or failed, or with status still pending if that takes too long.
+  const whenSettled = async () => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timedOut = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, SETTLE_TIMEOUT_MS);
+    });
+    await Promise.race([settled, timedOut]);
+    clearTimeout(timer);
+  };
 
   const init = async (api: ApiService) => {
     let response: unknown;
@@ -160,6 +172,14 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
     }
   };
 
+  // Waits for capabilities, as the API rejects a sort it doesn't declare. Every API supports id.
+  const resolveMemberSort = async (memberSort: string) => {
+    await whenSettled();
+    const usable = failed.value || entitySortOptions.value.some(({ value }) => value === memberSort);
+
+    return usable ? memberSort : 'id';
+  };
+
   const hasExtension = (name: string) => name in (capabilities.value?.extensions ?? {});
 
   // The keys allowed in a search request's filters object — the spec's
@@ -196,7 +216,8 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
     facetConfig,
     dateFilters,
     facetSize,
-    listSortOptions,
+    entitySortOptions,
+    searchSortOptions,
     maxResultWindow,
     advancedFields,
     hasAdvancedSearch,
@@ -204,6 +225,7 @@ export const useCapabilitiesStore = defineStore('capabilities', () => {
     mapAvailable,
     init,
     whenSettled,
+    resolveMemberSort,
     hasExtension,
     supportedFilters,
     sanitiseFilters,

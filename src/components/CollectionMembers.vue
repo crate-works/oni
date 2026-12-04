@@ -3,11 +3,14 @@ import { inject, onMounted, ref, watch } from 'vue';
 import MemberTable from '@/components/MemberTable.vue';
 import { defaultPageSize, ui } from '@/configuration';
 import type { ApiService, EntityType, GetEntitiesParams } from '@/services/api';
+import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const api = inject<ApiService>('api');
 if (!api) {
   throw new Error('API instance not provided');
 }
+
+const capabilitiesStore = useCapabilitiesStore();
 
 const { title, id, entityType, sort } = defineProps<{
   title: string;
@@ -23,11 +26,12 @@ const isLoading = ref(false);
 const pageSize = ref(defaultPageSize);
 
 const setMembers = async () => {
+  const resolvedSort = await capabilitiesStore.resolveMemberSort(sort);
   const params: GetEntitiesParams = {
     memberOf: id,
     entityType,
     limit: pageSize.value,
-    sort,
+    sort: resolvedSort,
     order: 'asc',
   };
 

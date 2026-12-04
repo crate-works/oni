@@ -1,18 +1,17 @@
 // A conformant GET /capabilities payload, shared by the schema and store specs and the view harness.
-// createdAt is a filter-only field: filterable but not declared as a facet.
+// createdAt is a filter-only field: filterable but not declared as a facet. /search doesn't sort
+// by id, nor /entities by originatedOn.
 export const validPayload = {
-  apiVersion: '0.5.0',
+  apiVersion: '0.6.0',
   extensions: {
     segments: {},
   },
   deposit: { supported: false },
   tombstonePolicy: '410',
-  sorts: {
-    id: { label: 'Identifier' },
-    name: { label: 'Title' },
-    originatedOn: { label: 'Date originated' },
-  },
+  entities: { sorts: { id: { label: 'Identifier' }, name: { label: 'Title' } } },
+  files: { sorts: { id: {} } },
   search: {
+    sorts: { name: { label: 'Title' }, originatedOn: { label: 'Date originated' } },
     maxResultWindow: 10000,
     filters: {
       inLanguage: { type: 'string', label: 'Language' },

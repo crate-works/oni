@@ -14,6 +14,12 @@ type FilterRange = { gte?: string | number; lte?: string | number };
 // spec forbids mixing terms and ranges in one array.
 export type Filters = Record<string, string[] | FilterRange | FilterRange[]>;
 
+// A missing or malformed list offers no sorts rather than sinking the document.
+const sortsSchema = z
+  .record(z.string(), z.looseObject({ label: z.string().optional() }))
+  .optional()
+  .catch(undefined);
+
 const capabilitiesSchema = z.looseObject({
   apiVersion: z.string(),
   extensions: z.looseObject({
@@ -25,8 +31,9 @@ const capabilitiesSchema = z.looseObject({
   // and degrade every feature that does depend on it.
   deposit: z.looseObject({ supported: z.boolean() }).optional().catch(undefined),
   tombstonePolicy: z.enum(['410', '404']).optional().catch(undefined),
-  sorts: z.record(z.string(), z.looseObject({ label: z.string().optional() })).optional(),
+  entities: z.looseObject({ sorts: sortsSchema }).optional().catch(undefined),
   search: z.looseObject({
+    sorts: sortsSchema,
     // Each degrades on its own so one missing or malformed block doesn't sink the document.
     maxResultWindow: z.number().optional().catch(undefined),
     // type is an open string, not an enum: the spec adds filter types by

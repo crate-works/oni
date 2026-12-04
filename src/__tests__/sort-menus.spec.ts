@@ -11,6 +11,7 @@ import type { RouteRecordRaw } from 'vue-router';
 import { ApiService } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
 import ListView from '@/views/ListView.vue';
+import SearchMapView from '@/views/SearchMapView.vue';
 import SearchView from '@/views/SearchView.vue';
 import { validPayload } from './fixtures/capabilities';
 import { lastRequestBody, mountView, requestBodies, selectOptions } from './view-harness';
@@ -98,7 +99,7 @@ describe('search page sorting', () => {
   it('offers Relevance then the declared sorts, labelled by the API', async () => {
     await mountSearch();
 
-    expect(menuLabels(SORT)).toEqual(['Relevance', 'Identifier', 'Title', 'Date originated']);
+    expect(menuLabels(SORT)).toEqual(['Relevance', 'Title', 'Date originated']);
   });
 
   it('defaults to relevance, descending', async () => {
@@ -129,12 +130,29 @@ describe('search page sorting', () => {
     expect(lastSearch(fetchMock)).toEqual({ sort: 'relevance', order: 'desc' });
   });
 
-  it('lists Relevance once when the API also declares it as a sort', async () => {
+  it('falls back to the default for a sort that only /list offers', async () => {
+    const { fetchMock } = await mountSearch('/search?sort=id&order=asc');
+
+    expect(lastSearch(fetchMock)).toEqual({ sort: 'relevance', order: 'desc' });
+  });
+
+  it('offers only Relevance when the API declares no search sorts', async () => {
     await mountSearch('/search', {
-      capabilities: { ...validPayload, sorts: { relevance: { label: 'Score' }, ...validPayload.sorts } },
+      capabilities: { ...validPayload, search: { ...validPayload.search, sorts: {} } },
     });
 
-    expect(menuLabels(SORT)).toEqual(['Relevance', 'Identifier', 'Title', 'Date originated']);
+    expect(menuLabels(SORT)).toEqual(['Relevance']);
+  });
+
+  it('lists Relevance once when the API also declares it as a sort', async () => {
+    await mountSearch('/search', {
+      capabilities: {
+        ...validPayload,
+        search: { ...validPayload.search, sorts: { relevance: { label: 'Score' }, ...validPayload.search.sorts } },
+      },
+    });
+
+    expect(menuLabels(SORT)).toEqual(['Relevance', 'Title', 'Date originated']);
   });
 
   it('trusts the URL while capabilities is pending, then searches again with the fallback', async () => {
@@ -179,11 +197,23 @@ describe('search page sorting', () => {
   });
 });
 
+describe('map page sorting', () => {
+  it('falls back to the default for a sort in the URL that only /list offers', async () => {
+    const { fetchMock } = await mountView(SearchMapView, '/map?sort=id&order=asc', {
+      capabilities: true,
+      attachTo: document.body,
+      api: { search: searchResponse(0) },
+    });
+
+    expect(lastSearch(fetchMock)).toEqual({ sort: 'relevance', order: 'desc' });
+  });
+});
+
 describe('/list sorting', () => {
   it('offers only the declared sorts, labelled by the API', async () => {
     await mountList();
 
-    expect(menuLabels(SORT)).toEqual(['Identifier', 'Title', 'Date originated']);
+    expect(menuLabels(SORT)).toEqual(['Identifier', 'Title']);
   });
 
   it('defaults to id, ascending', async () => {
@@ -208,6 +238,20 @@ describe('/list sorting', () => {
 
     await mountList('/list?sort=createdAt');
     expect(lastList()).toEqual({ sort: 'id', order: 'asc' });
+  });
+
+  it('falls back to the default for a sort that only search offers', async () => {
+    await mountList('/list?sort=originatedOn&order=desc');
+
+    expect(lastList()).toEqual({ sort: 'id', order: 'asc' });
+  });
+
+  it('never offers relevance, even when the API declares it', async () => {
+    await mountList('/list', {
+      capabilities: { ...validPayload, entities: { sorts: { relevance: {}, ...validPayload.entities.sorts } } },
+    });
+
+    expect(menuLabels(SORT)).toEqual(['Identifier', 'Title']);
   });
 
   it('stops pagination at maxResultWindow', async () => {

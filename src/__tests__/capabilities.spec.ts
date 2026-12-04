@@ -90,10 +90,14 @@ describe('parseCapabilities', () => {
     expect(capabilities?.search.facets).toEqual(validPayload.search.facets);
   });
 
-  it('reads the declared sorts and their labels', () => {
-    const capabilities = parseCapabilities({ ...validPayload, sorts: { id: {}, name: { label: 'Title' } } });
+  it('ignores a malformed list of sorts rather than failing the document', () => {
+    const capabilities = parseCapabilities({
+      ...validPayload,
+      entities: { sorts: ['id'] },
+    });
 
-    expect(capabilities?.sorts).toEqual({ id: {}, name: { label: 'Title' } });
+    expect(capabilities?.entities?.sorts).toBeUndefined();
+    expect(capabilities?.search.sorts).toEqual(validPayload.search.sorts);
   });
 
   it('reads search.maxResultWindow, which is optional', () => {

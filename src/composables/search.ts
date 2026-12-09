@@ -6,6 +6,7 @@ import { RELEVANCE, type SortOrder, toRequestFilters, windowedLimit, yearFromFil
 import { useIsCurrentView } from '@/composables/current-view';
 import { useRouteSort } from '@/composables/route-sort';
 import { defaultPageSize, ui } from '@/configuration';
+import { geohashPrecision } from '@/lib/geohash';
 import type { ApiService, EntityType, GetSearchResponse, SearchParams } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
 
@@ -241,19 +242,6 @@ export const useSearch = (searchType: 'list' | 'map') => {
     }
   };
 
-  const calculatePrecision = (zoomLevel: number) => {
-    // This is a way to match zoom levels in leaflet vs precision levels in elastic/opensearch geoHashGridAggregation
-    let precision = Math.floor(zoomLevel / 2);
-
-    if (precision < 1) {
-      precision = 1;
-    } else if (precision > 7) {
-      precision = 7;
-    }
-
-    return precision;
-  };
-
   // The capability-dependent choices the last search was sent with.
   let lastSearchChoices: { sort: string; order: SortOrder; advanced: boolean } | undefined;
 
@@ -280,7 +268,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
       };
 
       if (isMap) {
-        params.geohashPrecision = calculatePrecision(zoomLevel.value);
+        params.geohashPrecision = geohashPrecision(zoomLevel.value);
         params.boundingBox = { ...boundingBox.value };
       }
 

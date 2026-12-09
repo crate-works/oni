@@ -83,7 +83,7 @@ const splashSchema = z.strictObject({
   text: z.string(),
   textClass: z.string(),
   image: z.string(),
-  enabled: z.boolean(),
+  enabled: z.boolean().default(true),
   launcher: z.string(),
 });
 

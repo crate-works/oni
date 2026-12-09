@@ -322,11 +322,18 @@ offers `search.sorts` plus Relevance, and defaults to Relevance, descending. `/l
 Advanced search, and the fields its field picker offers, come from `search.searchTypes` in the
 archive's `GET /capabilities`. Advanced search is offered only when the archive declares it.
 
-| Field                             | Type   | Required | Description                                          |
-| --------------------------------- | ------ | -------- | ---------------------------------------------------- |
-| `ui.search.searchDetails`         | array  | Yes      | Extra fields to show on each search result's summary |
-| `ui.search.searchDetails[].field` | string | Yes      | Field name from the data                             |
-| `ui.search.searchDetails[].label` | string | Yes      | Display label for the field                          |
+| Field                             | Type   | Required | Description                                                       |
+| --------------------------------- | ------ | -------- | ----------------------------------------------------------------- |
+| `ui.search.searchDetails`         | array  | Yes      | Extra fields to show on each search result's summary, in order    |
+| `ui.search.searchDetails[].field` | string | Yes      | Top-level property of each search hit (case-sensitive), see below |
+| `ui.search.searchDetails[].label` | string | Yes      | Display label for the field                                       |
+
+Each `field` names a top-level property of the entities in the `POST /search` response, and its
+value must be an array of strings, which are shown comma-separated. A result without the property
+doesn't show that line, but an empty array still shows the label, so leave the property off when
+there are no values. `language` is one such property; an archive may add its own (for example
+`collector`) to its search hits for this purpose. The RO-Crate API's entity schema allows extra
+properties, though it doesn't specify them.
 
 **Example:**
 
@@ -334,7 +341,7 @@ archive's `GET /capabilities`. Advanced search is offered only when the archive 
 {
   "ui": {
     "search": {
-      "searchDetails": [{ "field": "Language", "label": "Language" }]
+      "searchDetails": [{ "field": "language", "label": "Language" }]
     }
   }
 }

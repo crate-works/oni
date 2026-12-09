@@ -7,7 +7,7 @@ configuration.json
 .env.*
 !.env.paradisec
 !.env.paradisec-stage
-!.env.ldaca-dev
+!.env.ldaca
 !.env.local-config
 
 # Generated files

@@ -89,7 +89,7 @@ jobs:
             oni-test
 
           expected='{"api":{"rocrate":{"endpoint":"https://api.example.test"}},"ui":{"sentry":{"environment":"staging"},"title":"Oni"}}'
-          actual=$(curl -sf --retry 10 --retry-connrefused --retry-delay 1 http://localhost:8080/configuration.json | jq -cS .)
+          actual=$(curl -sf --retry 10 --retry-all-errors --retry-delay 1 http://localhost:8080/configuration.json | jq -cS .)
           if [ "$actual" != "$expected" ]; then
             echo "Expected $expected"
             echo "     got $actual"

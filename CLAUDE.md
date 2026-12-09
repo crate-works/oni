@@ -33,7 +33,7 @@ Vue 3 (Composition API, `<script setup>`) + TypeScript + Vite + Tailwind CSS 4 +
 
 ### Data flow
 
-- `ApiService` is provided via Vue's `provide`/`inject` from `main.ts`
+- `ApiService` is provided via Vue's `provide`/`inject` from `app.ts`
 - API responses use RO-Crate format, parsed with the `ro-crate` library
 - Many entity fields are `string | string[]` — use `first()` from `src/tools.ts` for safe single-value access
 - `src/tools.ts` has utility functions for formatting (file sizes, durations), URL generation (`getEntityUrl`), and text manipulation

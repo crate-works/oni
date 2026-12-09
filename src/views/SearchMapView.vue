@@ -153,14 +153,13 @@ const searchGeoHash = async ({ geohash, pageSize }: { geohash: string; pageSize:
     bottomLeft: { lat: bounds.sw.lat, lng: bounds.sw.lon },
   };
 
-  const offset = (currentPage.value - 1) * pageSize;
   const params: SearchParams = {
     // FIXME: advanced search
     query: advancedSearchEnabled.value ? '' : searchInput.value.toString(),
     searchType: advancedSearchEnabled.value ? 'advanced' : 'basic',
     filters: toRequestFilters(filters.value, capabilitiesStore.dateFilters),
-    limit: windowedLimit(offset, pageSize, capabilitiesStore.maxResultWindow),
-    offset,
+    limit: windowedLimit(0, pageSize, capabilitiesStore.maxResultWindow),
+    offset: 0,
     sort: selectedSort.value,
     order: selectedOrder.value,
     boundingBox,

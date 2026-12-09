@@ -14,7 +14,7 @@ import ListView from '@/views/ListView.vue';
 import SearchMapView from '@/views/SearchMapView.vue';
 import SearchView from '@/views/SearchView.vue';
 import { validPayload } from './fixtures/capabilities';
-import { lastRequestBody, mountView, requestBodies, selectOptions } from './view-harness';
+import { lastRequestBody, menuItems, mountView, pick, requestBodies } from './view-harness';
 
 const searchResponse = (total: number) => ({ total, searchTime: 0, entities: [], facets: {}, geohashGrid: {} });
 
@@ -68,23 +68,7 @@ const lastList = () => {
   return { sort: query?.get('sort'), order: query?.get('order') };
 };
 
-// A select is found by its prefix text.
-const menuItems = (prefix: string) => {
-  const select = [...document.querySelectorAll('.el-select')].find((el) =>
-    el.querySelector('.el-select__prefix')?.textContent?.includes(prefix),
-  );
-
-  return selectOptions(select?.querySelector('input'));
-};
-
 const menuLabels = (prefix: string) => menuItems(prefix).map((item) => item.textContent?.trim());
-
-const pick = async (prefix: string, label: string) => {
-  menuItems(prefix)
-    .find((item) => item.textContent?.trim() === label)
-    ?.click();
-  await flushPromises();
-};
 
 const SORT = 'Sort by';
 const ORDER = 'Order by';

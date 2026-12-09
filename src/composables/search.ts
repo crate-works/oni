@@ -1,11 +1,12 @@
 import { useGtm } from '@gtm-support/vue-gtm';
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute, useRouter } from 'vue-router';
+import { type LocationQueryRaw, useRoute, useRouter } from 'vue-router';
 import { RELEVANCE, type SortOrder, toRequestFilters, windowedLimit, yearFromFilterValue } from '@/capabilities';
 import { useIsCurrentView } from '@/composables/current-view';
+import { useRoutePagination } from '@/composables/route-pagination';
 import { useRouteSort } from '@/composables/route-sort';
-import { defaultPageSize, ui } from '@/configuration';
+import { ui } from '@/configuration';
 import { geohashPrecision } from '@/lib/geohash';
 import { latestRequest } from '@/lib/latest-request';
 import type { ApiService, EntityType, GetSearchResponse, SearchParams } from '@/services/api';
@@ -119,9 +120,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
   const advancedSearchEnabled = computed(() => advancedSearchOffered.value && advancedSearchRequested.value);
   const filters = ref<Record<string, string[]>>({});
 
-  // Pagination
-  const pageSize = ref(defaultPageSize);
-  const currentPage = ref(1);
+  const { currentPage, pageSize, pageQuery, updatePage, updatePageSize: navigateToPageSize } = useRoutePagination();
   // Undefined until the first results arrive.
   const totals = ref<number>();
 
@@ -190,17 +189,9 @@ export const useSearch = (searchType: 'list' | 'map') => {
       : mapConfig.boundingBox;
   };
 
-  const syncStateToUrlAndNavigate = async () => {
-    const query: {
-      q?: string;
-      f?: string;
-      a?: string;
-      z?: string;
-      p?: string;
-      bb?: string;
-      sort?: string;
-      order?: string;
-    } = { ...sortQuery() };
+  // The map has no pagination, so its URL carries none.
+  const syncStateToUrlAndNavigate = async (page = 1) => {
+    const query: LocationQueryRaw = { ...sortQuery(), ...(isMap ? {} : pageQuery(page)) };
 
     if (Object.keys(filters.value).length > 0) {
       query.f = encodeURIComponent(JSON.stringify(filters.value));
@@ -208,7 +199,6 @@ export const useSearch = (searchType: 'list' | 'map') => {
 
     if (advancedSearchEnabled.value) {
       query.a = encodeURIComponent(JSON.stringify(advancedSearchLines.value));
-      currentPage.value = 1;
     } else {
       query.q = searchInput.value ? searchInput.value.toString() : undefined;
     }
@@ -246,7 +236,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
   };
 
   // The capability-dependent choices the last search was sent with.
-  let lastSearchChoices: { sort: string; order: SortOrder; advanced: boolean } | undefined;
+  let lastSearchChoices: { sort: string; order: SortOrder; advanced: boolean; page: number } | undefined;
 
   const searches = latestRequest();
   onBeforeUnmount(searches.abort);
@@ -263,7 +253,12 @@ export const useSearch = (searchType: 'list' | 'map') => {
       ? generateQueryString(advancedSearchLines.value)
       : searchInput.value.toString();
     const offset = (currentPage.value - 1) * pageSize.value;
-    lastSearchChoices = { sort: selectedSort.value, order: selectedOrder.value, advanced: advancedSearchEnabled.value };
+    lastSearchChoices = {
+      sort: selectedSort.value,
+      order: selectedOrder.value,
+      advanced: advancedSearchEnabled.value,
+      page: currentPage.value,
+    };
 
     try {
       const params: SearchParams = {
@@ -501,13 +496,12 @@ export const useSearch = (searchType: 'list' | 'map') => {
 
     filterButton.value = [];
     isBrowse.value = false;
-    currentPage.value = 1;
     filters.value = {};
 
     zoomLevel.value = mapConfig.zoom;
     boundingBox.value = mapConfig.boundingBox;
 
-    await router.push({ path: isMap ? 'map' : 'search' });
+    await router.push({ path: isMap ? 'map' : 'search', query: isMap ? {} : pageQuery(1) });
   };
 
   const scrollToTop = () => {
@@ -524,15 +518,12 @@ export const useSearch = (searchType: 'list' | 'map') => {
   };
 
   const updatePages = async (page: number) => {
-    currentPage.value = page;
-    await search();
+    await (filtersChanged.value ? syncStateToUrlAndNavigate(page) : updatePage(page));
     scrollToTop();
   };
 
   const updatePageSize = async (size: number) => {
-    pageSize.value = size;
-    currentPage.value = 1;
-    await search();
+    await navigateToPageSize(size);
     scrollToTop();
   };
 
@@ -565,8 +556,6 @@ export const useSearch = (searchType: 'list' | 'map') => {
         return;
       }
 
-      currentPage.value = 1;
-
       doWork();
     },
   );
@@ -580,8 +569,13 @@ export const useSearch = (searchType: 'list' | 'map') => {
         return;
       }
 
-      const { sort, order, advanced } = lastSearchChoices;
-      if (sort !== selectedSort.value || order !== selectedOrder.value || advanced !== advancedSearchEnabled.value) {
+      const { sort, order, advanced, page } = lastSearchChoices;
+      if (
+        sort !== selectedSort.value ||
+        order !== selectedOrder.value ||
+        advanced !== advancedSearchEnabled.value ||
+        page !== currentPage.value
+      ) {
         search();
       }
     },
@@ -616,7 +610,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
     currentPage,
 
     onInputChange,
-    updateRoutes: syncStateToUrlAndNavigate,
+    updateRoutes: () => syncStateToUrlAndNavigate(),
     updateFilter,
     loadFullFacet,
     filtersChanged,

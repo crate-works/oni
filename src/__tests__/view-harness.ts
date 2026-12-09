@@ -28,6 +28,19 @@ type FakeApi = {
 const respond = async <T>(responder: Responder<T>, request: T) =>
   typeof responder === 'function' ? responder(request) : responder;
 
+// Rejects as fetch does once the request's signal aborts, even while the response is held back.
+const abortable = <T>(response: Promise<T>, signal?: AbortSignal | null) =>
+  new Promise<T>((resolve, reject) => {
+    const abort = () => reject(new DOMException('The operation was aborted.', 'AbortError'));
+    if (signal?.aborted) {
+      abort();
+
+      return;
+    }
+    signal?.addEventListener('abort', abort, { once: true });
+    response.then(resolve, reject);
+  });
+
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
 // Serves the arocapi routes the entity views touch; anything unknown is a 404.
@@ -83,13 +96,13 @@ export const fakeApi = ({
     }
 
     if (path === '/search') {
-      return json(await respond(search, JSON.parse(String(init?.body ?? '{}'))));
+      return json(await abortable(respond(search, JSON.parse(String(init?.body ?? '{}'))), init?.signal));
     }
 
     return json({}, 404);
   });
 
-type FetchMock = ReturnType<typeof fakeApi>;
+export type FetchMock = ReturnType<typeof fakeApi>;
 
 export const requestedPaths = (fetchMock: FetchMock) =>
   fetchMock.mock.calls.map(([input]) => decodeURIComponent(new URL(String(input), 'http://localhost').pathname));

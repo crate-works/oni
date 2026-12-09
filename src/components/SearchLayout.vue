@@ -54,7 +54,7 @@ const {
   advancedSearchLines: AdvancedSearchLine[];
   errorDialogText: string | undefined;
   searchInput: string;
-  totals: number;
+  totals: number | undefined;
   isMap: boolean;
   facets: FacetType[] | undefined;
   loadingFacets: string[];
@@ -81,7 +81,8 @@ const {
   setSearchParams: (options: SetSearchParamsOptions) => void;
 }>();
 
-const pagedTotal = computed(() => pageableTotal(totals, pageSize, capabilitiesStore.maxResultWindow));
+const hasResults = computed(() => totals !== undefined);
+const pagedTotal = computed(() => pageableTotal(totals ?? 0, pageSize, capabilitiesStore.maxResultWindow));
 
 const clean = (value: string) => booleanText(value, t) ?? value.replace(/@|_|(\..*)/g, '');
 
@@ -148,7 +149,12 @@ const filterValueLabel = (filterKey: string, value: string) =>
         </div>
       </div>
 
-      <div class="pt-2">
+      <div class="pt-2 transition-opacity" :class="{ 'opacity-50': isLoading && hasResults }" :aria-busy="isLoading"
+        data-facets>
+        <div v-if="isLoading && !hasResults" data-facets-placeholder>
+          <el-skeleton v-for="n in 3" :key="n" :rows="2" animated
+            class="bg-white rounded-sm p-4 mb-4 shadow-md border" />
+        </div>
         <div class="flex w-full" v-for="facet of facets" :key="facet.name">
           <ul v-if="facet.buckets.length > 0"
             class="flex-1 w-full min-w-full bg-white rounded-sm p-2 mb-4 shadow-md border">
@@ -206,7 +212,7 @@ const filterValueLabel = (filterKey: string, value: string) =>
         <div class="top-20 z-10 bg-white pb-3">
           <el-row :align="'middle'" class="mt-4 pb-2 border-0 border-b-2 border-solid border-red-700">
             <el-col :xs="24" :sm="24" :md="18" :lg="18" :xl="16">
-              <h2 id="total_results" class="mr-2 heading-section" v-show="totals !== undefined">
+              <h2 id="total_results" class="mr-2 heading-section" v-if="hasResults">
                 {{ t('search.total') }}
                 <span>{{ totals }} {{ t('search.indexEntriesDescription') }}</span>
               </h2>

@@ -92,6 +92,8 @@ type ErrorResponse = {
   status?: number;
 };
 
+type RequestOptions = { signal?: AbortSignal };
+
 export type GetEntitiesResponse = {
   total: number;
   entities: Array<EntityType>;
@@ -231,12 +233,14 @@ export class ApiService {
   // Filters are sanitised at the API seam so no caller can send keys the API
   // rejects with a 400; the store passes them through untouched until
   // capabilities has loaded.
-  async search(params: SearchParams) {
+  async search(params: SearchParams, { signal }: RequestOptions = {}) {
     if (params.filters) {
       params = { ...params, filters: this.#capabilities.sanitiseFilters(params.filters) };
     }
 
-    const response = await this.#post<GetSearchResponse>('/search', params as unknown as Record<string, string>);
+    const response = await this.#post<GetSearchResponse>('/search', params as unknown as Record<string, string>, {
+      signal,
+    });
 
     return response;
   }
@@ -446,12 +450,17 @@ export class ApiService {
     return data as T;
   }
 
-  async #post<T extends object>(path: string, body: object): Promise<T | ErrorResponse> {
+  async #post<T extends object>(
+    path: string,
+    body: object,
+    { signal }: RequestOptions = {},
+  ): Promise<T | ErrorResponse> {
     const headers = await this.#getHeaders();
     const response = await this.#fetchWithRetry(`${this.#apiUri}${path}`, {
       method: 'POST',
       headers,
       body: JSON.stringify(body),
+      signal,
     });
 
     if (response.status === 404) {

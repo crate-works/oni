@@ -1,5 +1,5 @@
 import { useGtm } from '@gtm-support/vue-gtm';
-import { computed, inject, onMounted, ref, watch } from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { RELEVANCE, type SortOrder, toRequestFilters, windowedLimit, yearFromFilterValue } from '@/capabilities';
@@ -7,6 +7,7 @@ import { useIsCurrentView } from '@/composables/current-view';
 import { useRouteSort } from '@/composables/route-sort';
 import { defaultPageSize, ui } from '@/configuration';
 import { geohashPrecision } from '@/lib/geohash';
+import { latestRequest } from '@/lib/latest-request';
 import type { ApiService, EntityType, GetSearchResponse, SearchParams } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
 
@@ -121,11 +122,13 @@ export const useSearch = (searchType: 'list' | 'map') => {
   // Pagination
   const pageSize = ref(defaultPageSize);
   const currentPage = ref(1);
-  const totals = ref(0);
+  // Undefined until the first results arrive.
+  const totals = ref<number>();
 
   // Other
   const facets = ref<FacetType[]>();
-  const isLoading = ref(false);
+  // The map's first search waits for the map to start up.
+  const isLoading = ref(isMap);
   const filtersChanged = ref(false);
   const errorDialogText = ref<string | undefined>();
   const entities = ref<EntityType[]>([]);
@@ -245,8 +248,14 @@ export const useSearch = (searchType: 'list' | 'map') => {
   // The capability-dependent choices the last search was sent with.
   let lastSearchChoices: { sort: string; order: SortOrder; advanced: boolean } | undefined;
 
+  const searches = latestRequest();
+  onBeforeUnmount(searches.abort);
+
   const search = async () => {
+    const signal = searches.start();
+
     filtersChanged.value = false;
+    errorDialogText.value = undefined;
 
     isLoading.value = true;
 
@@ -272,19 +281,21 @@ export const useSearch = (searchType: 'list' | 'map') => {
         params.boundingBox = { ...boundingBox.value };
       }
 
-      const results = await api.search(params);
+      const results = await api.search(params, { signal });
+      if (signal.aborted) {
+        return;
+      }
+
       if ('error' in results) {
         errorDialogText.value = results.error;
-        isLoading.value = false;
 
         return;
       }
 
       entities.value = [];
+      totals.value = results.total;
 
       if (results.entities) {
-        totals.value = results.total;
-
         for (const entity of results.entities) {
           entities.value.push(entity);
         }
@@ -304,17 +315,19 @@ export const useSearch = (searchType: 'list' | 'map') => {
 
       geohashGrid.value = results.geohashGrid;
 
-      isLoading.value = false;
-
       gtm?.trackEvent({
         event: '/search',
         category: 'search',
         label: 'search',
       });
     } catch (e) {
-      const err = e as Error;
-      errorDialogText.value = err.message;
-      isLoading.value = false;
+      if (!signal.aborted) {
+        errorDialogText.value = (e as Error).message;
+      }
+    } finally {
+      if (!signal.aborted) {
+        isLoading.value = false;
+      }
     }
   };
 

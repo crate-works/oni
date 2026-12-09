@@ -73,7 +73,7 @@
     "search": {
       "searchDetails": [
         {
-          "field": "Language",
+          "field": "language",
           "label": "Language"
         }
       ]

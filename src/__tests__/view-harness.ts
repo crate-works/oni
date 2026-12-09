@@ -202,5 +202,11 @@ const mountWith = async (
   await vi.dynamicImportSettled();
   await flushPromises();
 
-  return { wrapper, head, router };
+  return { wrapper, head, router, i18n };
 };
+
+export const clusterCounts = (wrapper: Wrapper) =>
+  wrapper
+    .findAll('.leaflet-marker-icon .number')
+    .map((marker) => marker.text())
+    .sort();

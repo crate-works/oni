@@ -77,3 +77,32 @@ describe('ui.searchFields', () => {
     await expect(load).rejects.toThrow();
   });
 });
+
+describe('ui.home.map', () => {
+  const loadWithHomeMap = (map: unknown) => {
+    vi.resetModules();
+
+    return loadSampleConfiguration(
+      () => import('@/configuration'),
+      (sample) => {
+        Object.assign(sample.ui.home ?? {}, { map });
+      },
+    );
+  };
+
+  it('is optional', async () => {
+    const { ui } = await loadWithHomeMap(undefined);
+
+    expect(ui.home?.map).toBeUndefined();
+  });
+
+  it('accepts enabled with a caption', async () => {
+    const { ui } = await loadWithHomeMap({ enabled: true, caption: 'See where it comes from' });
+
+    expect(ui.home?.map).toEqual({ enabled: true, caption: 'See where it comes from' });
+  });
+
+  it('rejects unknown keys', async () => {
+    await expect(loadWithHomeMap({ enabled: true, zoom: 4 })).rejects.toThrow();
+  });
+});

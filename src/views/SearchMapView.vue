@@ -12,9 +12,9 @@ import Geohash from 'latlon-geohash';
 import { useRouter } from 'vue-router';
 import { toRequestFilters, windowedLimit } from '@/capabilities';
 import SearchLayout from '@/components/SearchLayout.vue';
-import { LocationDivIcon, NumberedDivIcon } from '@/components/widgets/geo_types';
 import { useSearch } from '@/composables/search';
-import { ui } from '@/configuration';
+import { addOsmTiles, configuredBounds } from '@/lib/base-map';
+import { drawGeohashGrid } from '@/lib/geohash-layer';
 import { getBasePathUrl, getEntityUrl } from '@/lib/tools';
 import type { ApiService, EntityType, SearchParams } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
@@ -100,17 +100,12 @@ const SearchControl = L.Control.extend({
     L.DomEvent.on(button, 'click', () => {
       resetSearch();
 
-      const topRight = L.latLng(mapConfig.boundingBox.topRight);
-      const bottomLeft = L.latLng(mapConfig.boundingBox.bottomLeft);
-      const bounds = L.latLngBounds(bottomLeft, topRight);
-      map.flyToBounds(bounds);
+      map.flyToBounds(configuredBounds());
     });
 
     return container;
   },
 });
-
-const { mapConfig } = ui;
 
 const geoHashLayer = L.featureGroup();
 const tooltipLayers = L.layerGroup();
@@ -130,9 +125,7 @@ const initMap = async () => {
     maxZoom: 18,
   });
 
-  L.tileLayer('//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: 'Map data &copy; <a href="http://openstreetmap.org">OpenStreetMap</a> contributors',
-  }).addTo(map);
+  addOsmTiles(map);
 
   L.control.scale().addTo(map);
 
@@ -142,131 +135,7 @@ const initMap = async () => {
   const control = new SearchControl();
   control.addTo(map);
 
-  // Set the initial view to fit the configured bounding box
-  const topRight = L.latLng(mapConfig.boundingBox.topRight);
-  const bottomLeft = L.latLng(mapConfig.boundingBox.bottomLeft);
-  const bounds = L.latLngBounds(bottomLeft, topRight);
-  map.fitBounds(bounds);
-};
-
-const clearLayers = () => {
-  geoHashLayer.clearLayers();
-};
-
-const fitBounds = (position: L.LatLng) => {
-  //From: https://stackoverflow.com/a/78175342/1470833
-  //If the point does not fit the bounds try to flip the degrees
-  const visibleBounds = map.getBounds();
-  const west = visibleBounds.getWest();
-  const east = visibleBounds.getEast();
-
-  let isVisible = visibleBounds.contains(position);
-  if (isVisible) {
-    return undefined;
-  }
-
-  const initialPos = L.latLng({ lat: position.lat, lng: position.lng });
-
-  if (west < -180) {
-    const d = (west - 180) / 360;
-    position.lng += 360 * d;
-    isVisible = visibleBounds.contains(position);
-
-    if (d < -1 && !isVisible) {
-      // this part it hard to explain for me so easiest thing to do to understand how it work is to remove it and go far past 180
-      position = initialPos;
-      position.lng += 360 * (d + 1);
-      isVisible = visibleBounds.contains(position);
-    }
-  } else if (east > 180) {
-    const d = (east + 180) / 360;
-    position.lng += 360 * d;
-    isVisible = visibleBounds.contains(position);
-
-    if (d > 1 && !isVisible) {
-      position = initialPos;
-      position.lng += 360 * (d - 1);
-      isVisible = visibleBounds.contains(position);
-    }
-  }
-
-  return position;
-};
-
-const updateLayers = () => {
-  clearLayers();
-
-  if (!geohashGrid.value) {
-    return;
-  }
-
-  for (const [geohash, count] of Object.entries(geohashGrid.value)) {
-    try {
-      const decoded = Geohash.decode(geohash);
-      const latlon = L.latLng(decoded.lat, decoded.lon);
-
-      const newPosition = fitBounds(latlon);
-      if (newPosition) {
-        latlon.lat = newPosition.lat;
-        latlon.lng = newPosition.lng;
-      }
-
-      const bounds = Geohash.bounds(geohash);
-      const newNEBounds = fitBounds(L.latLng(bounds.ne.lat, bounds.ne.lon));
-      const newSWBounds = fitBounds(L.latLng(bounds.sw.lat, bounds.sw.lon));
-      if (newNEBounds && newSWBounds) {
-        bounds.ne.lat = newNEBounds.lat;
-        bounds.ne.lon = newNEBounds.lng;
-        bounds.sw.lat = newSWBounds.lat;
-        bounds.sw.lon = newSWBounds.lng;
-      }
-
-      let shape: L.Rectangle | L.Marker;
-      if (count > 0) {
-        const countMarker = L.marker(latlon, {
-          icon: new NumberedDivIcon({ number: count }),
-        });
-        L.setOptions(countMarker, { customData: { count, key: geohash, latlng: latlon } });
-        countMarker.addTo(geoHashLayer);
-
-        let color = '#ffffff';
-        if (count <= 1) {
-          color = '#ffea1f';
-        }
-        if (count > 1 && count <= 10) {
-          color = '#4470a2';
-        }
-        if (count > 10 && count <= 30) {
-          color = '#14a848';
-        }
-        if (count > 30) {
-          color = '#ff0000';
-        }
-
-        shape = L.rectangle(
-          [
-            [bounds.sw.lat, bounds.sw.lon],
-            [bounds.ne.lat, bounds.ne.lon],
-          ],
-          { color, weight: 1, opacity: 0.7 },
-        );
-      } else {
-        //TODO decide whether to use single marker or no
-        shape = L.marker(latlon, {
-          icon: new LocationDivIcon(),
-        });
-      }
-
-      L.setOptions(shape, { customData: { count, key: geohash, latlng: latlon } });
-      shape.addTo(geoHashLayer);
-
-      if (!map.getBounds().contains(latlon)) {
-        console.log('shape is out of bounds', shape);
-      }
-    } catch (error) {
-      console.log('ERROR GEOHASH BUCKET', error);
-    }
-  }
+  map.fitBounds(configuredBounds());
 };
 
 const searchGeoHash = async ({ geohash, pageSize }: { geohash: string; pageSize: number; currentPage: number }) => {
@@ -467,7 +336,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => map?.remove());
 
-watch(geohashGrid, updateLayers);
+watch(geohashGrid, (grid) => drawGeohashGrid(map, geoHashLayer, grid));
 </script>
 
 <template>
@@ -488,25 +357,6 @@ watch(geohashGrid, updateLayers);
 .oni-tooltip-marker {
   width: 200px;
   white-space: normal;
-}
-
-.leaflet-div-icon {
-  background: transparent;
-  border: none;
-}
-
-.leaflet-marker-icon .number {
-  position: relative;
-  top: 0;
-  font-size: 20px;
-  width: 25px;
-  text-align: center;
-  font-weight: bold;
-  color: brown;
-  background-color: transparent;
-  border: none;
-  border-radius: 50%;
-  padding: 1px;
 }
 
 .leaflet-tooltip .leaflet-zoom-animated .leaflet-tooltip-center {

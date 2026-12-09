@@ -2,45 +2,10 @@ import Geohash from 'latlon-geohash';
 import * as L from 'leaflet';
 
 import { LocationDivIcon, NumberedDivIcon } from '@/components/widgets/geo_types';
+import { worldCopyOffset } from '@/lib/geohash';
 import './geohash-layer.css';
 
 type GeohashData = { count: number; key: string; latlng: L.LatLng };
-
-// Moves a point by whole turns of longitude so it lands in a view that has panned across the antimeridian.
-// From: https://stackoverflow.com/a/78175342/1470833
-const wrapIntoView = (visibleBounds: L.LatLngBounds, position: L.LatLng) => {
-  const west = visibleBounds.getWest();
-  const east = visibleBounds.getEast();
-
-  let isVisible = visibleBounds.contains(position);
-  if (isVisible) {
-    return undefined;
-  }
-
-  const initialPos = L.latLng({ lat: position.lat, lng: position.lng });
-
-  if (west < -180) {
-    const d = (west - 180) / 360;
-    position.lng += 360 * d;
-    isVisible = visibleBounds.contains(position);
-
-    if (d < -1 && !isVisible) {
-      position = initialPos;
-      position.lng += 360 * (d + 1);
-    }
-  } else if (east > 180) {
-    const d = (east + 180) / 360;
-    position.lng += 360 * d;
-    isVisible = visibleBounds.contains(position);
-
-    if (d > 1 && !isVisible) {
-      position = initialPos;
-      position.lng += 360 * (d - 1);
-    }
-  }
-
-  return position;
-};
 
 const countColour = (count: number) => {
   if (count <= 1) {
@@ -70,28 +35,17 @@ export const drawGeohashGrid = (
   if (buckets.length === 0) {
     return;
   }
-  const visibleBounds = map.getBounds();
+  const viewCentreLng = map.getCenter().lng;
 
   for (const [geohash, count] of buckets) {
     try {
       const decoded = Geohash.decode(geohash);
-      const latlon = L.latLng(decoded.lat, decoded.lon);
-
-      const newPosition = wrapIntoView(visibleBounds, latlon);
-      if (newPosition) {
-        latlon.lat = newPosition.lat;
-        latlon.lng = newPosition.lng;
-      }
+      const offset = worldCopyOffset(viewCentreLng, decoded.lon);
+      const latlon = L.latLng(decoded.lat, decoded.lon + offset);
 
       const bounds = Geohash.bounds(geohash);
-      const newNEBounds = wrapIntoView(visibleBounds, L.latLng(bounds.ne.lat, bounds.ne.lon));
-      const newSWBounds = wrapIntoView(visibleBounds, L.latLng(bounds.sw.lat, bounds.sw.lon));
-      if (newNEBounds && newSWBounds) {
-        bounds.ne.lat = newNEBounds.lat;
-        bounds.ne.lon = newNEBounds.lng;
-        bounds.sw.lat = newSWBounds.lat;
-        bounds.sw.lon = newSWBounds.lng;
-      }
+      bounds.ne.lon += offset;
+      bounds.sw.lon += offset;
 
       const customData: GeohashData = { count, key: geohash, latlng: latlon };
 

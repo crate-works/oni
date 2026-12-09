@@ -15,7 +15,7 @@ import { toRequestFilters, windowedLimit } from '@/capabilities';
 import SearchLayout from '@/components/SearchLayout.vue';
 import { useSearch } from '@/composables/search';
 import { addOsmTiles, configuredBounds } from '@/lib/base-map';
-import { searchBounds } from '@/lib/geohash';
+import { searchBounds, worldFitZoom } from '@/lib/geohash';
 import { drawGeohashGrid } from '@/lib/geohash-layer';
 import { escapeHtml, getBasePathUrl, getEntityTypeLabel, getEntityUrl } from '@/lib/tools';
 import type { ApiService, EntityType, SearchParams } from '@/services/api';
@@ -124,9 +124,12 @@ const initMap = async () => {
   map = L.map('map', {
     // @ts-expect-error No types
     gestureHandling: true,
-    minZoom: 1,
     maxZoom: 18,
   });
+
+  const fitWorldWidth = () => map.setMinZoom(worldFitZoom(map.getSize().x));
+  fitWorldWidth();
+  map.on('resize', fitWorldWidth);
 
   addOsmTiles(map);
 

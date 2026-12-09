@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Loading } from '@element-plus/icons-vue';
 import { inject, onBeforeUnmount, onMounted, watch } from 'vue';
 
 import 'leaflet/dist/leaflet.css';
@@ -10,13 +11,14 @@ import 'leaflet-gesture-handling/dist/leaflet-gesture-handling.css';
 
 import Geohash from 'latlon-geohash';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { onBeforeRouteLeave, useRouter } from 'vue-router';
 import { toRequestFilters, windowedLimit } from '@/capabilities';
 import SearchLayout from '@/components/SearchLayout.vue';
 import { useSearch } from '@/composables/search';
 import { addOsmTiles, configuredBounds } from '@/lib/base-map';
 import { searchBounds, worldFitZoom } from '@/lib/geohash';
 import { drawGeohashGrid } from '@/lib/geohash-layer';
+import { latestRequest } from '@/lib/latest-request';
 import { escapeHtml, getBasePathUrl, getEntityTypeLabel, getEntityUrl } from '@/lib/tools';
 import type { ApiService, EntityType, SearchParams } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
@@ -144,14 +146,12 @@ const initMap = async () => {
   map.fitBounds(configuredBounds());
 };
 
-const searchGeoHash = async ({ geohash, pageSize }: { geohash: string; pageSize: number; currentPage: number }) => {
+const searchGeoHash = async ({ geohash, pageSize }: { geohash: string; pageSize: number }, signal: AbortSignal) => {
   const bounds = Geohash.bounds(geohash);
   const boundingBox = {
     topRight: { lat: bounds.ne.lat, lng: bounds.ne.lon },
     bottomLeft: { lat: bounds.sw.lat, lng: bounds.sw.lon },
   };
-
-  setSearchParams({ boundingBox });
 
   const offset = (currentPage.value - 1) * pageSize;
   const params: SearchParams = {
@@ -166,9 +166,7 @@ const searchGeoHash = async ({ geohash, pageSize }: { geohash: string; pageSize:
     boundingBox,
   };
 
-  const results = await api.search(params);
-
-  return results;
+  return api.search(params, { signal });
 };
 
 const getInnerHTMLTooltip = (entity: EntityType) => {
@@ -230,16 +228,30 @@ const searchEvent = () => {
   updateRoutes();
 };
 
-const initControls = () => {
-  map.on('zoomend', () => {
-    tooltipLayers.clearLayers();
-    searchEvent();
-  });
+const MOVE_SETTLE_MS = 300;
+let moveTimer: ReturnType<typeof setTimeout> | undefined;
+const cellSearches = latestRequest();
 
-  map.on('dragend', () => {
-    tooltipLayers.clearLayers();
-    searchEvent();
-  });
+const searchOnceSettled = () => {
+  tooltipLayers.clearLayers();
+  clearTimeout(moveTimer);
+  moveTimer = setTimeout(searchEvent, MOVE_SETTLE_MS);
+};
+
+// A pending search would navigate back to the map.
+onBeforeRouteLeave(() => clearTimeout(moveTimer));
+
+const popupMessage = (text: string) => {
+  const content = document.createElement('p');
+  content.className = 'm-2';
+  content.textContent = text;
+
+  return content;
+};
+
+const initControls = () => {
+  map.on('zoomend', searchOnceSettled);
+  map.on('dragend', searchOnceSettled);
 
   geoHashLayer.on('click', async (e) => {
     L.DomEvent.stopPropagation(e);
@@ -266,13 +278,28 @@ const initControls = () => {
       return;
     }
 
-    const results = await searchGeoHash({
-      geohash: data.key,
-      pageSize: data.count,
-      currentPage: 1,
+    tooltipLayers.clearLayers();
+    const signal = cellSearches.start();
+    const popup = new L.Popup({ maxWidth: 400, maxHeight: 400 })
+      .setLatLng(e.latlng)
+      .setContent(popupMessage(t('common.loading')))
+      .on('remove', cellSearches.abort)
+      .addTo(tooltipLayers);
+    const showError = () => popup.setContent(popupMessage(t('errors.somethingWentWrong')));
+
+    const results = await searchGeoHash({ geohash: data.key, pageSize: data.count }, signal).catch((error: unknown) => {
+      if (signal.aborted) {
+        return undefined;
+      }
+      showError();
+      throw error;
     });
+    if (!results || signal.aborted) {
+      return;
+    }
     if ('error' in results) {
       console.error('Error searching geohash:', results.error);
+      showError();
 
       return;
     }
@@ -297,27 +324,15 @@ const initControls = () => {
     }
     tooltipView.appendChild(hits);
 
-    const tooltip = new L.Popup({
-      maxWidth: 400,
-      maxHeight: 400,
+    tooltipView.addEventListener('click', (e) => {
+      const route = (e.target as Element).closest('a[data-route]')?.getAttribute('data-route');
+      if (route) {
+        e.preventDefault();
+        router.push(route);
+      }
     });
 
-    tooltip.on('add', () => {
-      const links = document.querySelectorAll('a[data-route]');
-      links.forEach((link) => {
-        link.addEventListener('click', (e) => {
-          e.preventDefault();
-          const route = (e.currentTarget as HTMLElement).getAttribute('data-route');
-          if (route) {
-            router.push(route);
-          }
-        });
-      });
-    });
-
-    tooltip.setContent(tooltipView.outerHTML);
-    tooltip.setLatLng(e.latlng);
-    tooltip.addTo(tooltipLayers);
+    popup.setContent(tooltipView);
   });
 };
 
@@ -330,7 +345,11 @@ onMounted(async () => {
   searchEvent();
 });
 
-onBeforeUnmount(() => map?.remove());
+onBeforeUnmount(() => {
+  clearTimeout(moveTimer);
+  cellSearches.abort();
+  map?.remove();
+});
 
 watch(geohashGrid, (grid) => drawGeohashGrid(map, geoHashLayer, grid));
 </script>
@@ -344,7 +363,18 @@ watch(geohashGrid, (grid) => drawGeohashGrid(map, geoHashLayer, grid));
     :errorDialogText="errorDialogText" :currentPage="currentPage" :updatePages="updatePages"
     :updatePageSize="updatePageSize" :setSearchParams="setSearchParams" :advancedSearchEnabled="advancedSearchEnabled"
     :advancedSearchLines="advancedSearchLines">
-    <div id="map" class="flex-1 h-[calc(100vh-200px)]" v-once></div>
+    <div class="relative">
+      <div id="map" class="flex-1 h-[calc(100vh-200px)]" v-once></div>
+      <div aria-live="polite" class="pointer-events-none absolute top-3 left-1/2 z-1000 -translate-x-1/2">
+        <span v-if="isLoading" data-map-loading
+          class="inline-flex items-center gap-2 rounded-full border bg-white px-3 py-1 text-sm shadow-md">
+          <el-icon class="is-loading">
+            <Loading />
+          </el-icon>
+          {{ t('common.loading') }}
+        </span>
+      </div>
+    </div>
     <p class="text-sm">This map is not designed or suitable for Native Title research.</p>
   </SearchLayout>
 </template>

@@ -1,5 +1,7 @@
 import { z } from 'zod/v4';
 
+import { ConfigurationError } from './configuration-error.ts';
+
 const helpSchema = z.strictObject({
   aboutText: z.string(),
   citationText: z.string(),
@@ -273,24 +275,36 @@ const configurationSchema = z.strictObject({
 });
 
 const loadConfig = async () => {
+  const url = `${import.meta.env.BASE_URL}configuration.json`;
+
+  let response: Response;
   try {
-    const response = await fetch(`${import.meta.env.BASE_URL}configuration.json`);
-
-    if (!response.ok) {
-      throw new Error(`Failed to load config: ${response.statusText}`);
-    }
-
-    const data = (await response.json()) as unknown;
-
-    return data;
+    response = await fetch(url);
   } catch (error) {
-    console.error('Config loading error:', error);
-    throw error;
+    throw new ConfigurationError(`Could not fetch ${url}: ${String(error)}`);
+  }
+
+  if (!response.ok) {
+    throw new ConfigurationError(`Could not fetch ${url}: HTTP ${response.status} ${response.statusText}`);
+  }
+
+  try {
+    return (await response.json()) as unknown;
+  } catch (error) {
+    throw new ConfigurationError(`${url} is not valid JSON: ${String(error)}`);
   }
 };
 
-const configurationJSON = await loadConfig();
-const configuration = configurationSchema.parse(configurationJSON);
+const parseConfig = (json: unknown) => {
+  const result = configurationSchema.safeParse(json);
+  if (!result.success) {
+    throw new ConfigurationError(`configuration.json is invalid:\n${z.prettifyError(result.error)}`);
+  }
+
+  return result.data;
+};
+
+const configuration = parseConfig(await loadConfig());
 export const ui = configuration.ui;
 export const api = configuration.api;
 // biome-ignore lint/style/noNonNullAssertion: pageSizes is guaranteed non-empty by Zod defaults

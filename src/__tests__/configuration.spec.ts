@@ -106,3 +106,48 @@ describe('ui.home.map', () => {
     await expect(loadWithHomeMap({ enabled: true, zoom: 4 })).rejects.toThrow();
   });
 });
+
+describe('load failures', () => {
+  it('names each invalid field', async () => {
+    vi.resetModules();
+    const load = loadSampleConfiguration(
+      () => import('@/configuration'),
+      (sample) => {
+        Object.assign(sample.ui, { title: 42 });
+      },
+    );
+
+    await expect(load).rejects.toMatchObject({
+      name: 'ConfigurationError',
+      message: expect.stringMatching(/configuration\.json is invalid:[\s\S]*at ui\.title/),
+    });
+  });
+
+  it('reports a configuration.json that is not JSON', async () => {
+    vi.resetModules();
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async () => new Response('{ not json');
+    try {
+      await expect(import('@/configuration')).rejects.toMatchObject({
+        name: 'ConfigurationError',
+        message: expect.stringContaining('configuration.json is not valid JSON'),
+      });
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  it('reports an HTTP failure', async () => {
+    vi.resetModules();
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async () => new Response('', { status: 404, statusText: 'Not Found' });
+    try {
+      await expect(import('@/configuration')).rejects.toMatchObject({
+        name: 'ConfigurationError',
+        message: expect.stringContaining('HTTP 404 Not Found'),
+      });
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+});

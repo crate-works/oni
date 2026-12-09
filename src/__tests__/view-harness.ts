@@ -145,7 +145,7 @@ type MountOptions = {
   // Served through a global fetch stub, restored after each test.
   api?: FakeApi;
   loggedIn?: boolean;
-  // Loads GET /capabilities before mounting, as main.ts does at startup.
+  // Loads GET /capabilities before mounting, as app.ts does at startup.
   capabilities?: boolean;
   routes?: RouteRecordRaw[];
   attachTo?: HTMLElement;

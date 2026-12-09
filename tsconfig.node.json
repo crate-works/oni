@@ -9,6 +9,7 @@
     "nightwatch.conf.*",
     "playwright.config.*",
     "src/configuration.ts",
+    "src/configuration-error.ts",
     "src/configuration.json",
     "scripts/*"
   ],

@@ -102,7 +102,7 @@ docs/
 
 A few patterns worth knowing before reading the code:
 
-- `ApiService` is provided via Vue's `provide`/`inject` from `main.ts` — inject it where needed rather than constructing your own.
+- `ApiService` is provided via Vue's `provide`/`inject` from `app.ts` — inject it where needed rather than constructing your own.
 - API responses are RO-Crate and parsed with the [`ro-crate`](https://www.npmjs.com/package/ro-crate) library.
 - Many entity fields are `string | string[]`. Use `first()` from `src/tools.ts` for safe single-value access.
 

@@ -19,7 +19,7 @@ if (!api) {
 const caption = computed(() => ui.home?.map?.caption ?? t('common.exploreMap'));
 
 const mapElement = useTemplateRef<HTMLElement>('map');
-let map: L.Map | undefined;
+let leafletMap: L.Map | undefined;
 
 onMounted(async () => {
   if (!mapElement.value) {
@@ -27,7 +27,7 @@ onMounted(async () => {
   }
 
   // The wrapping link handles all input.
-  map = L.map(mapElement.value, {
+  leafletMap = L.map(mapElement.value, {
     zoomControl: false,
     attributionControl: false,
     keyboard: false,
@@ -37,9 +37,9 @@ onMounted(async () => {
     scrollWheelZoom: false,
     boxZoom: false,
   });
-  addOsmTiles(map);
-  map.fitBounds(configuredBounds());
-  const layer = L.featureGroup().addTo(map);
+  addOsmTiles(leafletMap);
+  leafletMap.fitBounds(configuredBounds());
+  const layer = L.featureGroup().addTo(leafletMap);
 
   // Sized for the fitted zoom, as the map search does. Without clusters the preview still works as a link.
   const results = await api
@@ -47,17 +47,17 @@ onMounted(async () => {
       query: '',
       limit: 0,
       boundingBox: ui.mapConfig.boundingBox,
-      geohashPrecision: geohashPrecision(map.getZoom()),
+      geohashPrecision: geohashPrecision(leafletMap.getZoom()),
     })
     .catch(() => undefined);
-  if (map && results && !('error' in results)) {
-    drawGeohashGrid(map, layer, results.geohashGrid, { interactive: false });
+  if (leafletMap && results && !('error' in results)) {
+    drawGeohashGrid(leafletMap, layer, results.geohashGrid, { interactive: false });
   }
 });
 
 onBeforeUnmount(() => {
-  map?.remove();
-  map = undefined;
+  leafletMap?.remove();
+  leafletMap = undefined;
 });
 </script>
 

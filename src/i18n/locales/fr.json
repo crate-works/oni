@@ -51,6 +51,9 @@
     "fr": "Français",
     "es": "Español"
   },
+  "home": {
+    "browse": "Tout parcourir"
+  },
   "search": {
     "placeholder": "Rechercher...",
     "advanced": "Recherche avancée",

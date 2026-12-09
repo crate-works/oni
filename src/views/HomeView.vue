@@ -22,18 +22,11 @@ const backgroundImage = home?.hero?.backgroundImage
   : undefined;
 const backgroundClass = home?.hero?.backgroundClass ?? 'bg-gray-100';
 
-const searchPlaceholder = t('search.placeholder');
 const contentHtml = home?.content ?? '';
 
 const searchQuery = ref('');
 
-const handleSearch = () => {
-  if (searchQuery.value.trim()) {
-    router.push({ path: '/search', query: { q: searchQuery.value } });
-  } else {
-    router.push({ path: '/search' });
-  }
-};
+const search = (q: string) => router.push({ path: '/search', query: q ? { q } : {} });
 </script>
 
 <template>
@@ -46,15 +39,19 @@ const handleSearch = () => {
           {{ heroSubtitle }}
         </p>
 
-        <div class="quick-search max-w-2xl mx-auto">
-          <el-input v-model="searchQuery" size="large" :placeholder="searchPlaceholder" @keyup.enter="handleSearch"
-            class="w-full">
+        <div class="quick-search max-w-2xl mx-auto flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+          <el-input v-model="searchQuery" size="large" :placeholder="t('search.placeholder')"
+            @keyup.enter="search(searchQuery.trim())" class="w-full sm:flex-1">
             <template #append>
-              <el-button @click="handleSearch" type="primary">
+              <el-button @click="search(searchQuery.trim())" type="primary" :aria-label="t('common.search')">
                 <font-awesome-icon icon="fa-solid fa-magnifying-glass" />
               </el-button>
             </template>
           </el-input>
+          <el-button size="large" @click="search('')">
+            <font-awesome-icon icon="fa-solid fa-list" class="mr-2" />
+            {{ t('home.browse') }}
+          </el-button>
         </div>
 
         <div v-if="contentHtml" class="content-section mt-8 max-w-3xl mx-auto" v-html="contentHtml"></div>

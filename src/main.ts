@@ -1,9 +1,11 @@
 import '@/assets/main.css';
 
-import { showStartupError } from '@/startup-error';
+import { createApp } from 'vue';
+import StartupError from '@/components/StartupError.vue';
 
 try {
   await import('@/app');
 } catch (error) {
-  showStartupError(error);
+  console.error(error);
+  createApp(StartupError, { error }).mount('#app');
 }

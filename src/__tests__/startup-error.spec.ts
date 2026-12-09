@@ -1,33 +1,29 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vitest';
 
+import StartupError from '@/components/StartupError.vue';
 import { ConfigurationError } from '@/configuration-error';
-import { showStartupError } from '@/startup-error';
 
-describe('showStartupError', () => {
-  beforeEach(() => {
-    document.body.innerHTML = '<div id="app"></div>';
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
+describe('StartupError', () => {
   it('shows configuration problems in the page', () => {
-    showStartupError(new ConfigurationError('configuration.json is invalid:\n✖ Invalid input\n  → at ui.title'));
+    const wrapper = mount(StartupError, {
+      props: { error: new ConfigurationError('configuration.json is invalid:\n✖ Invalid input\n  → at ui.title') },
+    });
 
-    const page = document.querySelector('#app [role="alert"]');
-    expect(page?.textContent).toContain('configuration file has problems');
-    expect(page?.querySelector('pre')?.textContent).toContain('at ui.title');
+    expect(wrapper.text()).toContain('configuration file has problems');
+    expect(wrapper.find('pre').text()).toContain('at ui.title');
   });
 
   it('shows other startup failures with their message', () => {
-    showStartupError(new Error('chunk failed'));
+    const wrapper = mount(StartupError, { props: { error: new Error('chunk failed') } });
 
-    const page = document.querySelector('#app [role="alert"]');
-    expect(page?.textContent).toContain('Something went wrong while loading');
-    expect(page?.querySelector('pre')?.textContent).toBe('chunk failed');
+    expect(wrapper.text()).toContain('Something went wrong while loading');
+    expect(wrapper.find('pre').text()).toBe('chunk failed');
   });
 
   it('renders error text as text, not HTML', () => {
-    showStartupError(new Error('<img src=x onerror=alert(1)>'));
+    const wrapper = mount(StartupError, { props: { error: new Error('<img src=x onerror=alert(1)>') } });
 
-    expect(document.querySelector('#app img')).toBeNull();
+    expect(wrapper.find('img').exists()).toBe(false);
   });
 });

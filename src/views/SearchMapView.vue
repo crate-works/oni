@@ -15,6 +15,7 @@ import { toRequestFilters, windowedLimit } from '@/capabilities';
 import SearchLayout from '@/components/SearchLayout.vue';
 import { useSearch } from '@/composables/search';
 import { addOsmTiles, configuredBounds } from '@/lib/base-map';
+import { searchBounds } from '@/lib/geohash';
 import { drawGeohashGrid } from '@/lib/geohash-layer';
 import { escapeHtml, getBasePathUrl, getEntityTypeLabel, getEntityUrl } from '@/lib/tools';
 import type { ApiService, EntityType, SearchParams } from '@/services/api';
@@ -123,7 +124,7 @@ const initMap = async () => {
   map = L.map('map', {
     // @ts-expect-error No types
     gestureHandling: true,
-    minZoom: 3,
+    minZoom: 1,
     maxZoom: 18,
   });
 
@@ -221,15 +222,7 @@ const getInnerHTMLTooltip = (entity: EntityType) => {
 const searchEvent = () => {
   const zoomLevel = map.getZoom();
 
-  const bounds = map.getBounds();
-  const ne = bounds.getNorthEast().wrap();
-  const sw = bounds.getSouthWest().wrap();
-  const boundingBox = {
-    topRight: { lat: ne.lat, lng: ne.lng },
-    bottomLeft: { lat: sw.lat, lng: sw.lng },
-  };
-
-  setSearchParams({ zoomLevel, boundingBox });
+  setSearchParams({ zoomLevel, boundingBox: searchBounds(map.getBounds()) });
 
   updateRoutes();
 };

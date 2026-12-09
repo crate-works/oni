@@ -13,7 +13,7 @@ const emit = defineEmits(['close']);
 const { splash, shortTitle } = ui;
 const splashStore = useSplashStore();
 
-const centerDialogVisible = ref(!!splash && !splashStore.splashed);
+const centerDialogVisible = ref(!!splash?.enabled && !splashStore.splashed);
 
 const textStyles = splash?.textClass || 'text-5xl text-[#F4EDE4] pb-10';
 const backgroundImage = splash?.image ? new URL(`/src/assets/${splash.image}`, import.meta.url).href : undefined;

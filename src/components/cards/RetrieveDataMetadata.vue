@@ -28,7 +28,7 @@ const generateDownloadLink = async (onBlank: boolean) => {
 
   const a = document.createElement('a');
   a.href = url;
-  a.download = shortIdentifier ? `${shortIdentifier}-ro-crate-metadata.json` : `ro-create-metadata.json`;
+  a.download = shortIdentifier ? `${shortIdentifier}-ro-crate-metadata.json` : 'ro-crate-metadata.json';
   a.click();
 };
 </script>

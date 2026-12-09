@@ -232,7 +232,12 @@ fetchdata();
       <el-row v-if="metadata" :gutter="20" class="pb-5">
         <el-col>
           <el-card :body-style="{ padding: '0px' }" class="mx-10 p-5">
-            <h2 class="heading-section font-medium">{{ t('object.retrieveMetadata') }}</h2>
+            <h2 class="heading-section font-medium">{{ t('object.retrieveMetadata') }}
+              <el-tooltip class="box-item" effect="light" trigger="hover"
+                :content="t('metadata.retrieveMetadataTooltip')" placement="top">
+                <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
+              </el-tooltip>
+            </h2>
             <hr class="divider divider-gray pt-2" />
             <RetrieveDataMetadata :id="String(route.query.id ?? '')" :identifier="metadata.identifier" />
             <template v-if="metadata.metadataLicense?.length">

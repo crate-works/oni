@@ -194,7 +194,7 @@ onMounted(fetchData);
           <el-card class="mx-10">
             <h2 class="heading-section font-medium">{{ t('collection.retrieveMetadata') }}
               <el-tooltip class="box-item" effect="light" trigger="hover"
-                :content="t('collection.retrieveMetadataTooltip')" placement="top">
+                :content="t('metadata.retrieveMetadataTooltip')" placement="top">
                 <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
               </el-tooltip>
             </h2>

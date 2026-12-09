@@ -7,7 +7,7 @@ import AccessVerdict from '@/components/widgets/AccessVerdict.vue';
 import CommunicationModeIcon from '@/components/widgets/CommunicationModeIcon.vue';
 import MediaTypeIcons from '@/components/widgets/MediaTypeIcons.vue';
 import { ui } from '@/configuration';
-import { getEntityUrl } from '@/lib/tools';
+import { getEntityTypeLabel, getEntityUrl } from '@/lib/tools';
 import { segmentRows } from '@/segments';
 import type { EntityType } from '@/services/api';
 
@@ -46,7 +46,7 @@ const hiddenSegmentCount = computed(() => segments.value.length - VISIBLE_SEGMEN
         <el-row :align="'middle'">
           <p class="font-normal text-gray-700">
             {{ t('entity.type') }}
-            <span class="m-2">{{ entity.entityType }}</span>
+            <span class="m-2">{{ getEntityTypeLabel(entity.entityType, t) }}</span>
           </p>
         </el-row>
 

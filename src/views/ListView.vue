@@ -7,9 +7,10 @@ import { useRoute, useRouter } from 'vue-router';
 import { pageableTotal, windowedLimit } from '@/capabilities';
 import EntitySummary from '@/components/EntitySummary.vue';
 import { useIsCurrentView } from '@/composables/current-view';
+import { useRoutePagination } from '@/composables/route-pagination';
 import { useRouteSort } from '@/composables/route-sort';
 import { ordering } from '@/composables/search';
-import { defaultPageSize, ui } from '@/configuration';
+import { ui } from '@/configuration';
 import type { ApiService, GetEntitiesParams, GetEntitiesResponse } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
 
@@ -27,8 +28,7 @@ const capabilitiesStore = useCapabilitiesStore();
 const sortOptions = computed(() => capabilitiesStore.entitySortOptions);
 const { selectedSort, selectedOrder, sortResults, orderResults } = useRouteSort('id', sortOptions);
 
-const currentPage = ref(1);
-const pageSize = ref(defaultPageSize);
+const { currentPage, pageSize, updatePage, updatePageSize } = useRoutePagination();
 const total = ref(0);
 const loading = ref(false);
 const errorDialogText = ref<string | undefined>(undefined);
@@ -75,15 +75,8 @@ const fetchEntities = async () => {
 };
 
 const updatePages = async (page: number, scrollTo: string) => {
-  currentPage.value = page;
-  await fetchEntities();
+  await updatePage(page);
   document.querySelector(`#${scrollTo}`)?.scrollIntoView();
-};
-
-const updatePageSize = async (size: number) => {
-  pageSize.value = size;
-  currentPage.value = 1;
-  await fetchEntities();
 };
 
 const showMap = () => {
@@ -91,12 +84,11 @@ const showMap = () => {
 };
 
 const isCurrentView = useIsCurrentView();
-watch([() => route.query.entityType, selectedSort, selectedOrder], () => {
+watch([() => route.query.entityType, selectedSort, selectedOrder, currentPage, pageSize], () => {
   if (!isCurrentView()) {
     return;
   }
 
-  currentPage.value = 1;
   fetchEntities();
 });
 
@@ -141,7 +133,7 @@ fetchEntities();
       </el-row>
       <div class="py-0 w-full pb-2">
         <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="pagedTotal"
-          :page-sizes="ui.pagination.pageSizes" v-model:page-size="pageSize" v-model:currentPage="currentPage"
+          :page-sizes="ui.pagination.pageSizes" :page-size="pageSize" :current-page="currentPage"
           @current-change="updatePages($event, 'top_menu')" @size-change="updatePageSize($event)" />
       </div>
       <div v-for="entity of entities" :key="entity.id" class="z-0 mt-0 mb-4 w-full" v-loading="loading">
@@ -157,7 +149,7 @@ fetchEntities();
       </div>
       <div class="py-2 w-full">
         <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="pagedTotal"
-          :page-sizes="ui.pagination.pageSizes" v-model:page-size="pageSize" v-model:currentPage="currentPage"
+          :page-sizes="ui.pagination.pageSizes" :page-size="pageSize" :current-page="currentPage"
           @current-change="updatePages($event, 'total_results')" @size-change="updatePageSize($event)" />
       </div>
     </div>

@@ -149,6 +149,22 @@ export const selectOptions = (selectInput: Element | null | undefined) => {
   return [...(listbox?.querySelectorAll<HTMLElement>('.el-select-dropdown__item') ?? [])];
 };
 
+// A select is found by its prefix text.
+export const menuItems = (prefix: string) => {
+  const select = [...document.querySelectorAll('.el-select')].find((el) =>
+    el.querySelector('.el-select__prefix')?.textContent?.includes(prefix),
+  );
+
+  return selectOptions(select?.querySelector('input'));
+};
+
+export const pick = async (prefix: string, label: string) => {
+  menuItems(prefix)
+    .find((item) => item.textContent?.trim() === label)
+    ?.click();
+  await flushPromises();
+};
+
 afterEach(() => {
   vi.unstubAllGlobals();
   document.body.innerHTML = '';

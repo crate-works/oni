@@ -84,6 +84,13 @@ const {
 const hasResults = computed(() => totals !== undefined);
 const pagedTotal = computed(() => pageableTotal(totals ?? 0, pageSize, capabilitiesStore.maxResultWindow));
 
+// The map has no pagination, so paging isn't carried between the views.
+const toggleView = () => {
+  const { page: _page, size: _size, ...query } = route.query;
+
+  return router.push({ path: isMap ? '/search' : '/map', query });
+};
+
 const clean = (value: string) => booleanText(value, t) ?? value.replace(/@|_|(\..*)/g, '');
 
 const valueLabels = computed(
@@ -219,7 +226,7 @@ const filterValueLabel = (filterKey: string, value: string) =>
             </el-col>
 
             <el-col v-if="capabilitiesStore.mapAvailable" :xs="24" :sm="24" :md="6" :lg="6" :xl="6">
-              <el-button size="large" @click="router.push({ path: isMap ? '/search' : '/map', query: route.query })">
+              <el-button size="large" @click="toggleView">
                 <span>
                   <font-awesome-icon :icon="`fa-solid fa-${isMap ? 'map-location' : 'list'}`" />
                   &nbsp;

@@ -43,11 +43,11 @@ const handleSearch = () => {
 
 <template>
   <div class="home-view">
-    <section class="hero-section min-h-[60vh] flex flex-col items-center justify-center p-8" :class="backgroundClass"
+    <section class="hero-section flex flex-col items-center px-8 pt-8 pb-6" :class="backgroundClass"
       :style="backgroundImage ? `background-image: url(${backgroundImage}); background-size: cover; background-position: center;` : ''">
       <div class="text-center max-w-4xl mx-auto">
         <h1 class="text-4xl md:text-5xl font-bold mb-4">{{ heroTitle }}</h1>
-        <p v-if="heroSubtitle" class="text-xl md:text-2xl mb-8 text-gray-600">
+        <p v-if="heroSubtitle" class="text-xl md:text-2xl mb-6 text-gray-600">
           {{ heroSubtitle }}
         </p>
 
@@ -61,11 +61,11 @@ const handleSearch = () => {
             </template>
           </el-input>
         </div>
-
-        <div v-if="contentHtml" class="content-section mt-8 max-w-3xl mx-auto" v-html="contentHtml"></div>
       </div>
     </section>
 
     <HomeMap v-if="showMap" />
+
+    <section v-if="contentHtml" class="content-section max-w-3xl mx-auto px-8 py-6 text-center" v-html="contentHtml"></section>
   </div>
 </template>

@@ -167,11 +167,11 @@ fetchdata();
 <template>
   <div v-if="isLoading && !entity" v-loading="true" class="min-h-[400px] w-full" />
   <div v-if="entity" class="px-10 pt-10 pb-7 bg-white">
-    <el-row :align="'middle'" class="mb-2 heading-page font-medium">
-      <h5>
+    <el-row :align="'middle'" class="mb-2">
+      <h1 class="heading-page font-medium">
         <MemberOfLink :entity="entity" />
         {{ name }}
-      </h5>
+      </h1>
     </el-row>
     <hr class="divider divider-gray pt-2" />
   </div>
@@ -232,18 +232,18 @@ fetchdata();
       <el-row v-if="metadata" :gutter="20" class="pb-5">
         <el-col>
           <el-card :body-style="{ padding: '0px' }" class="mx-10 p-5">
-            <h5 class="heading-section font-medium">{{ t('object.retrieveMetadata') }}</h5>
+            <h2 class="heading-section font-medium">{{ t('object.retrieveMetadata') }}</h2>
             <hr class="divider divider-gray pt-2" />
             <RetrieveDataMetadata :id="String(route.query.id ?? '')" :identifier="metadata.identifier" />
             <template v-if="metadata.metadataLicense?.length">
               <hr class="divider divider-gray mt-4 pb-2" />
-              <h4 class="font-medium">
+              <p class="font-medium">
                 {{ t('object.metadataLicensedAs') }}
                 <el-link underline="always" type="primary" :href="metadata.metadataLicense[0]['@id']" target="_blank"
                   class="mx-1">
                   {{ joinAll(metadata.metadataLicense[0].name) || metadata.metadataLicense[0]['@id'] }}
                 </el-link>
-              </h4>
+              </p>
             </template>
           </el-card>
         </el-col>
@@ -264,7 +264,7 @@ fetchdata();
       <el-row v-if="totalMembers > 0">
         <el-col>
           <el-card :body-style="{ padding: '0px' }" class="mx-10 p-5">
-            <h5 class="heading-section font-medium">{{ t('object.otherObjectsInCollection') }} ({{ totalMembers }})</h5>
+            <h2 class="heading-section font-medium">{{ t('object.otherObjectsInCollection') }} ({{ totalMembers }})</h2>
             <hr class="divider divider-gray pt-2" />
             <div v-if="allMembers.length > 1" class="flex justify-between items-center mt-4">
               <router-link v-if="previousObject" :to="`/object?id=${encodeURIComponent(previousObject.id)}`">

@@ -35,59 +35,61 @@ const hiddenSegmentCount = computed(() => segments.value.length - VISIBLE_SEGMEN
           <p class="text-sm text-gray-500">{{ entity.identifiers.shortIdentifier }}</p>
         </el-row>
         <el-row :align="'middle'">
-          <h5 class="heading-item font-medium">
+          <h3 class="heading-item font-medium">
             <router-link :to="getEntityUrl(entity)"
               class="text-blue-600 hover:text-blue-800 visited:text-purple-600 wrap-break-word">
               {{ entity.name || entity.id }}
             </router-link>
-          </h5>
+          </h3>
         </el-row>
 
-        <el-row :align="'middle'">
-          <p class="font-normal text-sm text-gray-700">
-            {{ t('entity.type') }}
-            <span class="m-2">{{ getEntityTypeLabel(entity.entityType, t) }}</span>
-          </p>
-        </el-row>
-
-        <template v-for="special of searchDetails">
-          <el-row v-if="entity[special.field as keyof EntityType]" class="text-sm">
-            <p class="font-normal text-sm text-gray-700">
-              {{ special.label }}:&nbsp;
+        <div class="text-sm">
+          <el-row :align="'middle'">
+            <p class="font-normal text-gray-700">
+              {{ t('entity.type') }}
+              <span class="m-2">{{ getEntityTypeLabel(entity.entityType, t) }}</span>
             </p>
-            <TruncatedList :items="entity[special.field as keyof EntityType] as string[]" />
           </el-row>
-        </template>
 
-        <el-row align="middle" v-if="entity.memberOf">
-          <p class="font-normal text-sm text-gray-700">
-            {{ t('entity.memberOf') }}&nbsp;
-          </p>
-          <router-link class="text-sm m-2 text-gray-700 underline"
-            :to="'/collection?id=' + encodeURIComponent(entity.memberOf.id)">
-            {{ entity.memberOf.name || entity.memberOf.id }}
-          </router-link>
-        </el-row>
+          <template v-for="special of searchDetails">
+            <el-row v-if="entity[special.field as keyof EntityType]">
+              <p class="font-normal text-gray-700">
+                {{ special.label }}:&nbsp;
+              </p>
+              <TruncatedList :items="entity[special.field as keyof EntityType] as string[]" />
+            </el-row>
+          </template>
 
-        <el-row align="middle"
-          v-if="entity.rootCollection && entity.rootCollection?.id !== entity.memberOf?.id && entity.rootCollection?.id !== entity.id"
-          class="pt-2">
-          <p class="font-normal text-sm text-gray-700">
-            {{ t('entity.in') }}&nbsp;
-          </p>
-          <router-link :to="'/collection?id=' + encodeURIComponent(entity.rootCollection.id)">
-            <el-button>{{ entity.rootCollection.name || entity.rootCollection.id }}</el-button>
-          </router-link>
-        </el-row>
+          <el-row align="middle" v-if="entity.memberOf">
+            <p class="font-normal text-gray-700">
+              {{ t('entity.memberOf') }}&nbsp;
+            </p>
+            <router-link class="m-2 text-gray-700 underline"
+              :to="'/collection?id=' + encodeURIComponent(entity.memberOf.id)">
+              {{ entity.memberOf.name || entity.memberOf.id }}
+            </router-link>
+          </el-row>
 
-        <el-row align="middle">
-          <p class="font-normal text-sm text-gray-700">
-            ID: &nbsp;
-          </p>
-          <p class="font-normal text-sm text-gray-700">
-            {{ entity.id }}
-          </p>
-        </el-row>
+          <el-row align="middle"
+            v-if="entity.rootCollection && entity.rootCollection?.id !== entity.memberOf?.id && entity.rootCollection?.id !== entity.id"
+            class="pt-2">
+            <p class="font-normal text-gray-700">
+              {{ t('entity.in') }}&nbsp;
+            </p>
+            <router-link :to="'/collection?id=' + encodeURIComponent(entity.rootCollection.id)">
+              <el-button>{{ entity.rootCollection.name || entity.rootCollection.id }}</el-button>
+            </router-link>
+          </el-row>
+
+          <el-row align="middle">
+            <p class="font-normal text-gray-700">
+              ID: &nbsp;
+            </p>
+            <p class="font-normal text-gray-700">
+              {{ entity.id }}
+            </p>
+          </el-row>
+        </div>
 
         <el-row class="py-4 pr-4" v-if="entity.description">
           <p class="line-clamp-3">{{ entity.description }}</p>

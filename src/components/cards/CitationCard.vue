@@ -65,11 +65,11 @@ const bibliography = () => {
 
 <template>
   <el-card class="mx-10">
-    <h5 class="heading-section font-medium">{{ t('citation.title') }}
+    <h2 class="heading-section font-medium">{{ t('citation.title') }}
       <el-tooltip class="box-item" effect="light" trigger="hover" :content="t('citation.tooltip')" placement="top">
         <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
       </el-tooltip>
-    </h5>
+    </h2>
 
     <hr class="divider divider-gray pt-2" />
 
@@ -83,24 +83,24 @@ const bibliography = () => {
 
     <el-dialog v-model="dialogVisible" :title="t('citation.title')" width="40%" body-class="flex flex-col gap-4">
       <div v-if="metadata.creditText?.length" class="flex flex-col gap-4">
-        <h4 class="font-medium">
+        <h3 class="font-medium">
           {{ t('citation.suggestedCitation') }}
-        </h4>
+        </h3>
         <div v-html="suggestedCitation()" />
         <hr class="divider divider-gray " />
       </div>
 
-      <h4 class="font-medium">
+      <h3 class="font-medium">
         {{ t('citation.bibliographicElements') }}
-      </h4>
+      </h3>
 
       <div v-html="bibliography()"></div>
 
       <hr class="divider divider-gray" />
 
-      <h4 class="font-medium">
+      <h3 class="font-medium">
         {{ t('citation.furtherInformation') }}
-      </h4>
+      </h3>
 
       <p>
         {{ t('citation.formatExplanation') }}

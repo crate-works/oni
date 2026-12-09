@@ -23,9 +23,9 @@ const { message, go } = defineProps<{
       <el-col :xs="15" :sm="8" :md="8" :lg="8" :xl="8" class="flex items-center justify-center">
         <div class="flex items-center justify-center">
           <div class="text-center text-sm">
-            <p class="heading-page">{{
+            <h1 class="heading-section">{{
               message || 'Oni is down for maintenance, please come back later'
-            }}</p>
+            }}</h1>
             <p class="text-lg">
               <el-link @click="router.replace('/')">{{ go || 'or try again' }}</el-link>
             </p>

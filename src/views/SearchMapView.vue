@@ -181,7 +181,7 @@ const getInnerHTMLTooltip = (entity: EntityType) => {
       <h3 class="mb-2 mt-1 heading-item">
         <a href="${clickableHref}" data-route="${href}">${name}</a>
       </h3>
-      <h4 class="text-sm text-gray-700">${type}</h4>
+      <p class="text-sm text-gray-700">${type}</p>
   `;
 
   if (entity.memberOf) {

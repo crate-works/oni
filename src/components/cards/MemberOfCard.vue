@@ -17,11 +17,11 @@ const rootLink = computed(() =>
 
 <template>
   <el-card v-if="entity.memberOf" :body-style="{ padding: '0px' }" class="mx-10 p-5">
-    <h5 class="heading-section font-medium">{{ t('memberOf.title') }}
+    <h2 class="heading-section font-medium">{{ t('memberOf.title') }}
       <el-tooltip class="box-item" effect="light" trigger="hover" :content="t('memberOf.tooltip')" placement="top">
         <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
       </el-tooltip>
-    </h5>
+    </h2>
     <hr class="divider divider-gray pt-2" />
     <ul>
       <li class="font-semibold">

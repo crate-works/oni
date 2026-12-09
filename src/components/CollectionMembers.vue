@@ -80,7 +80,7 @@ onMounted(setMembers);
 <template>
   <template v-if="total">
     <div class="mt-4 pt-3 border-0 border-t-2 border-solid border-red-700">
-      <h5 class="text-2xl tracking-tight">
+      <h5 class="heading-section tracking-tight">
         {{ title }}: {{ total }}
       </h5>
     </div>

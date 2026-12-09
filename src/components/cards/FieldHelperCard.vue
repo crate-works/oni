@@ -23,7 +23,7 @@ const definition = (vocabs as unknown as Record<string, string>)[id];
 
     <template #default>
       <div :body-style="{ padding: '0px' }" class="grid">
-        <h4 class="text-3xl font-normal leading-normal mt-0">{{ meta?.display || meta?.name }}</h4>
+        <h4 class="heading-page font-normal leading-normal mt-0">{{ meta?.display || meta?.name }}</h4>
         <el-divider />
         <div>
           <p>{{ definition }}</p>

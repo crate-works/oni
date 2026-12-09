@@ -73,7 +73,7 @@ const restrictions = computed(() => parts.value.filter(({ isAllowed }) => !isAll
 
 <template>
   <section class="@container mx-10 mb-5 rounded-lg border border-gray-200 bg-white shadow-sm">
-    <h5 class="px-5 pt-4 pb-3 text-2xl font-medium">{{ t('common.access') }}</h5>
+    <h5 class="px-5 pt-4 pb-3 heading-section font-medium">{{ t('common.access') }}</h5>
     <div class="@2xl:grid @2xl:grid-cols-2">
       <div v-for="{ part, title, hint, isAllowed, openLabel, licence } of parts" :key="part"
         class="flex gap-3 border-t border-gray-200 px-5 py-3">

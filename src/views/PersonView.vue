@@ -262,7 +262,7 @@ fetchData();
 <template>
   <div v-if="isLoading && !entity" v-loading="true" class="min-h-[400px] w-full" />
   <div v-if="entity" class="px-10 pt-10 pb-7 bg-white">
-    <el-row :align="'middle'" class="mb-2 text-3xl font-medium">
+    <el-row :align="'middle'" class="mb-2 heading-page font-medium">
       <h5>{{ name }}</h5>
     </el-row>
     <hr class="divider divider-gray pt-2" />

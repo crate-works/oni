@@ -17,3 +17,19 @@
     border-color: var(--color-gray-200, currentColor);
   }
 }
+
+@utility heading-page {
+  @apply text-2xl;
+}
+
+@utility heading-section {
+  @apply text-xl;
+}
+
+@utility heading-item {
+  @apply text-lg;
+}
+
+@utility heading-facet {
+  @apply text-base font-semibold;
+}

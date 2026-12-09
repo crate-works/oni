@@ -104,7 +104,7 @@ onMounted(fetchData);
 <template>
   <div v-if="isLoading && !entity" v-loading="true" class="min-h-[400px] w-full" />
   <div v-if="entity" class="px-10 pt-10 pb-7 bg-white z-10">
-    <el-row :align="'middle'" class="mb-2 text-3xl font-medium">
+    <el-row :align="'middle'" class="mb-2 heading-page font-medium">
       <h5>
         <MemberOfLink :entity="entity" />
         {{ name }}
@@ -154,7 +154,7 @@ onMounted(fetchData);
       <el-row :gutter="20" class="pb-5">
         <el-col>
           <el-card class="mx-10">
-            <h5 class="text-2xl font-medium">
+            <h5 class="heading-section font-medium">
               {{ t('collection.content') }}
               <el-tooltip class="box-item" effect="light" trigger="hover" :content="t('collection.contentTooltip')"
                 placement="top">
@@ -170,7 +170,7 @@ onMounted(fetchData);
       <el-row :gutter="20" class="pb-5" v-if="features?.hasZipDownload && name != undefined">
         <el-col>
           <el-card class="mx-10">
-            <h5 class="text-2xl font-medium">{{ t('collection.downloads') }}
+            <h5 class="heading-section font-medium">{{ t('collection.downloads') }}
               <el-tooltip class="box-item" effect="light" trigger="hover" :content="t('collection.downloadsTooltip')"
                 placement="top">
                 <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
@@ -192,7 +192,7 @@ onMounted(fetchData);
       <el-row v-if="metadata" :gutter="20" class="pb-5">
         <el-col>
           <el-card class="mx-10">
-            <h5 class="text-2xl font-medium">{{ t('collection.retrieveMetadata') }}
+            <h5 class="heading-section font-medium">{{ t('collection.retrieveMetadata') }}
               <el-tooltip class="box-item" effect="light" trigger="hover"
                 :content="t('collection.retrieveMetadataTooltip')" placement="top">
                 <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
@@ -202,7 +202,7 @@ onMounted(fetchData);
             <RetrieveDataMetadata :id="id" :identifier="metadata.identifier" />
             <template v-if="metadata.metadataLicense?.length">
               <hr class="divider divider-gray mt-4 pb-2" />
-              <h4 class="text-1xl font-medium">
+              <h4 class="font-medium">
                 {{ t('collection.metadataLicensedAs') }}
                 <el-link underline="always" type="primary" :href="metadata.metadataLicense[0]['@id']" target="_blank"
                   class="mx-1">

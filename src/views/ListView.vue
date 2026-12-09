@@ -105,7 +105,7 @@ fetchEntities();
   <el-row :gutter="0" :offset="0" style="" class="pb-4 pt-0 p-2 px-3">
     <div class="pr-0 w-full">
       <div class="top-20 z-10 bg-white pb-3">
-        <el-row :align="'middle'" class="mt-4 pb-2 border-0 border-b-2 border-solid border-red-700 text-2xl">
+        <el-row :align="'middle'" class="mt-4 pb-2 border-0 border-b-2 border-solid border-red-700 heading-section">
           <el-col>
             <span id="total_results" class="my-1 mr-2" v-show="total">Total:
               <span>{{ total }} entries</span></span>
@@ -147,7 +147,7 @@ fetchEntities();
 
       <div v-loading="loading" v-if="!entities.length">
         <el-row class="pb-4 items-center">
-          <h5 class="mb-2 text-2xl tracking-tight">
+          <h5 class="mb-2 heading-item tracking-tight">
             <span v-if="!loading">No entities found</span>
           </h5>
         </el-row>

@@ -112,7 +112,7 @@ const filterValueLabel = (filterKey: string, value: string) =>
       <div class="flex-1 w-full min-w-full bg-white mt-4 mb-4 border-b-2">
         <div class="py-3 px-2">
           <div class="">
-            <p class="text-xl text-gray-600 font-semibold py-1 px-2">
+            <p class="heading-section text-gray-600 font-semibold py-1 px-2">
               {{ t('search.filters') }}
             </p>
           </div>
@@ -133,7 +133,7 @@ const filterValueLabel = (filterKey: string, value: string) =>
             :key="filterKey">
             <el-button plain>{{ clean(filterKey) }}</el-button>
             <el-button v-if="filter && filter.length > 0" v-for="f of filter" :key="f" color="#626aef" plain
-              @click="clearFilter(f, filterKey)" class="text-2xl">
+              @click="clearFilter(f, filterKey)">
               {{ filterValueLabel(filterKey, f) }}
               <el-icon class="el-icon--right">
                 <CloseBold />
@@ -153,7 +153,7 @@ const filterValueLabel = (filterKey: string, value: string) =>
             class="flex-1 w-full min-w-full bg-white rounded-sm p-2 mb-4 shadow-md border">
             <li @click="facet.active = !facet.active"
               class="hover:cursor-pointer py-3 flex md:flex md:grow flex-row justify-between space-x-1">
-              <span class="text-xl text-gray-600 font-semibold py-1 px-2">
+              <span class="heading-facet text-gray-600 py-1 px-2">
                 {{ facet.display }}
                 <el-tooltip v-if="facet.help" class="box-item" effect="light" trigger="hover" :content="facet.help"
                   placement="top">
@@ -203,7 +203,7 @@ const filterValueLabel = (filterKey: string, value: string) =>
             :setSearchParams="setSearchParams" />
         </div>
         <div class="top-20 z-10 bg-white pb-3">
-          <el-row :align="'middle'" class="mt-4 pb-2 border-0 border-b-2 border-solid border-red-700 text-2xl">
+          <el-row :align="'middle'" class="mt-4 pb-2 border-0 border-b-2 border-solid border-red-700 heading-section">
             <el-col :xs="24" :sm="24" :md="18" :lg="18" :xl="16">
               <span id="total_results" class="my-1 mr-2" v-show="totals !== undefined">
                 {{ t('search.total') }}
@@ -260,7 +260,7 @@ const filterValueLabel = (filterKey: string, value: string) =>
 
         <div v-loading="isLoading" v-if="!entities.length">
           <el-row class="pb-4 items-center">
-            <h5 class="mb-2 text-2xl tracking-tight">
+            <h5 class="mb-2 heading-item tracking-tight">
               <span v-if="!isLoading">{{ t('search.noItemsFound') }}</span>
             </h5>
           </el-row>

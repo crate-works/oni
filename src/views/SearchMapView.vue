@@ -9,13 +9,14 @@ import 'leaflet-editable';
 import 'leaflet-gesture-handling/dist/leaflet-gesture-handling.css';
 
 import Geohash from 'latlon-geohash';
+import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { toRequestFilters, windowedLimit } from '@/capabilities';
 import SearchLayout from '@/components/SearchLayout.vue';
 import { useSearch } from '@/composables/search';
 import { addOsmTiles, configuredBounds } from '@/lib/base-map';
 import { drawGeohashGrid } from '@/lib/geohash-layer';
-import { getBasePathUrl, getEntityUrl } from '@/lib/tools';
+import { escapeHtml, getBasePathUrl, getEntityTypeLabel, getEntityUrl } from '@/lib/tools';
 import type { ApiService, EntityType, SearchParams } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
 
@@ -59,6 +60,7 @@ if (!api) {
 }
 
 const router = useRouter();
+const { t } = useI18n();
 const capabilitiesStore = useCapabilitiesStore();
 
 L.Icon.Default.mergeOptions({
@@ -166,42 +168,41 @@ const searchGeoHash = async ({ geohash, pageSize }: { geohash: string; pageSize:
 };
 
 const getInnerHTMLTooltip = (entity: EntityType) => {
-  const name = entity.name || entity.id;
+  const name = escapeHtml(entity.name || entity.id);
   const shortIdentifier = entity.identifiers?.shortIdentifier;
-  const type = entity.entityType;
-  const href = getEntityUrl(entity);
-  const clickableHref = getBasePathUrl(href);
+  const type = escapeHtml(`${t('entity.type')} ${getEntityTypeLabel(entity.entityType, t)}`);
+  const route = getEntityUrl(entity);
+  const href = escapeHtml(route);
+  const clickableHref = escapeHtml(getBasePathUrl(route));
 
   let innerHTML = `
     <div>
-      ${shortIdentifier ? `<p class="text-sm text-gray-500">${shortIdentifier}</p>` : ''}
+      ${shortIdentifier ? `<p class="text-sm text-gray-500">${escapeHtml(shortIdentifier)}</p>` : ''}
       <h3 class="mb-2 mt-1 text-2xl">
         <a href="${clickableHref}" data-route="${href}">${name}</a>
       </h3>
-      <h4>Type: ${type}</h4>
+      <h4>${type}</h4>
   `;
 
   if (entity.memberOf) {
     const memberOfRoute = `/collection?id=${encodeURIComponent(entity.memberOf.id)}`;
-    const memberOfHref = getBasePathUrl(memberOfRoute);
-    const innerHTMLMemberOf = `
-      <a
-        class="text-sm m-1 text-gray-700 underline"
-        href="${memberOfHref}"
-        data-route="${memberOfRoute}"
-      >
-        ${entity.memberOf.name || entity.memberOf.id}
-      </a>
-    `;
+    const memberOfHref = escapeHtml(getBasePathUrl(memberOfRoute));
 
     innerHTML += `
-      <div :align="'middle'" v-if="" class="">
+      <div>
         <span class="font-normal text-gray-700">
            Member of:&nbsp;
            <span class="inline-flex flex-wrap">
-             ${innerHTMLMemberOf}
+             <a
+               class="text-sm m-1 text-gray-700 underline"
+               href="${memberOfHref}"
+               data-route="${escapeHtml(memberOfRoute)}"
+             >
+               ${escapeHtml(entity.memberOf.name || entity.memberOf.id)}
+             </a>
            </span>
         </span>
+      </div>
     `;
   }
 
@@ -209,7 +210,6 @@ const getInnerHTMLTooltip = (entity: EntityType) => {
         <p class="justify-self-end">
           <a href="${clickableHref}" data-route="${href}">See more</a>
         </p>
-      </div>
     </div>
 
     <hr class="divide-y divide-gray-500"/>

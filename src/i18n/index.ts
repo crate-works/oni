@@ -25,8 +25,7 @@ const localeMerge = (target: Messages, source: Messages): Messages => {
     for (const inner in source[outer]) {
       const value = source[outer][inner];
       if (value) {
-        result[outer] ||= {};
-        result[outer][inner] = value;
+        result[outer] = { ...result[outer], [inner]: value };
       }
     }
   }

@@ -99,22 +99,30 @@ export const getBasePathUrl = (path: string) => {
   return `${normalizedBase}${normalizedPath}`;
 };
 
-export const getEntityUrl = (entity: EntityType) => {
-  const { entityType } = entity;
-  const id = encodeURIComponent(entity.id);
-  switch (entityType) {
-    case 'http://pcdm.org/models#Collection':
-      return `/collection?id=${id}`;
-    case 'http://pcdm.org/models#Object':
-      return `/object?id=${id}`;
-    case 'http://schema.org/Person':
-      return `/person?id=${id}`;
-    case 'http://schema.org/MediaObject':
-      return `/file?id=${id}`;
-    default:
-      return `/entity?id=${id}`;
+// Each name is both the entity's route and the prefix of its `<name>.title` locale key.
+const entityTypeNames = new Map([
+  ['http://pcdm.org/models#Collection', 'collection'],
+  ['http://pcdm.org/models#Object', 'object'],
+  ['http://schema.org/MediaObject', 'file'],
+  ['http://schema.org/Person', 'person'],
+]);
+
+export const getEntityUrl = (entity: EntityType) =>
+  `/${entityTypeNames.get(entity.entityType) ?? 'entity'}?id=${encodeURIComponent(entity.id)}`;
+
+export const getEntityTypeLabel = (entityType: string | undefined, t: (key: string) => string) => {
+  if (!entityType) {
+    return '';
   }
+
+  const name = entityTypeNames.get(entityType);
+
+  return name ? t(`${name}.title`) : entityType.split(/[#/]/).pop() || entityType;
 };
+
+const htmlEntities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+export const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => htmlEntities[char] as string);
 
 // NOTE: This assumes the array is never empty from a type perspective
 export const first = <T>(arr: T | T[]) => {

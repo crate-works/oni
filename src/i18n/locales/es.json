@@ -232,7 +232,11 @@
     "type": "Tipo:"
   },
   "file": {
+    "title": "Archivo",
     "play": "Reproducir en {name}",
     "playFrom": "Reproducir en {name} desde {time}"
+  },
+  "person": {
+    "title": "Persona"
   }
 }

@@ -21,6 +21,8 @@ type FakeApi = {
   capabilities?: object;
   search?: Responder<Record<string, unknown>>;
   entities?: Responder<URLSearchParams>;
+  // A site's runtime locale overrides, served at /i18n/<locale>.json.
+  locales?: Record<string, object>;
 };
 
 const respond = async <T>(responder: Responder<T>, request: T) =>
@@ -35,9 +37,17 @@ export const fakeApi = ({
   capabilities = validPayload,
   search = { total: 0, searchTime: 0, entities: [], facets: {}, geohashGrid: {} },
   entities = { total: 0, entities: [] },
+  locales = {},
 }: FakeApi = {}) =>
   vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), 'http://localhost');
+    const localeMatch = url.pathname.match(/^\/i18n\/(.+)\.json$/);
+    if (localeMatch) {
+      const overrides = locales[localeMatch[1] as string];
+
+      return overrides ? json(overrides) : json({}, 404);
+    }
+
     if (!url.href.startsWith(API_ENDPOINT)) {
       return json({}, 404);
     }
@@ -105,7 +115,7 @@ export const searchUrl = ({ f, a }: { f?: Record<string, string[]>; a?: object[]
   return `/search?${query}`;
 };
 
-type Wrapper = VueWrapper | DOMWrapper<Element>;
+export type Wrapper = VueWrapper | DOMWrapper<Element>;
 
 export const findButton = (wrapper: Wrapper, text: string) =>
   wrapper.findAll('button').find((button) => button.text().startsWith(text));

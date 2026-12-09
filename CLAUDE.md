@@ -6,7 +6,7 @@ oni-ui is a Vue 3 + TypeScript discovery portal for browsing research metadata i
 
 ## Commands
 
-- `pnpm dev` — start dev server (Vite, port 5173) against PARADISEC staging; `pnpm dev:<target>` for `paradisec-stage`, `paradisec`, `ldaca-dev`, `local` (a local config file)
+- `pnpm dev` — start dev server (Vite, port 5173) against PARADISEC staging; `pnpm dev:<target>` for `paradisec-stage`, `paradisec`, `ldaca`, `local` (a local config file)
 - `pnpm build` — production build (type-check + vite build in parallel)
 - `pnpm test:unit` — run tests (Vitest with jsdom)
 - `pnpm lint:biome` — lint and format check (Biome)

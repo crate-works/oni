@@ -106,8 +106,7 @@
     "objectsInCollection": "Objects in Collection",
     "showAllDownloads": "Show All Related Downloads",
     "subCollections": "Sub Collections",
-    "retrieveMetadata": "Retrieve Metadata",
-    "retrieveMetadataTooltip": "Download or view metadata for this collection.",
+    "retrieveMetadata": "Retrieve Metadata (JSON)",
     "metadataLicensedAs": "Metadata licensed as:"
   },
   "object": {
@@ -119,7 +118,7 @@
     "files": "Files:",
     "metadataLicensedAs": "Metadata licensed as:",
     "otherObjectsInCollection": "Other Objects in this Collection",
-    "retrieveMetadata": "Retrieve Metadata"
+    "retrieveMetadata": "Retrieve Metadata (JSON)"
   },
   "metadata": {
     "name": "Name",
@@ -133,7 +132,8 @@
     "type": "Type",
     "format": "Format",
     "downloadMetadata": "Download metadata",
-    "openMetadataNewWindow": "Open metadata in a new window"
+    "openMetadataNewWindow": "Open metadata in a new window",
+    "retrieveMetadataTooltip": "Download or view the metadata as an RO-Crate JSON file (ro-crate-metadata.json)."
   },
   "auth": {
     "login": "Login",

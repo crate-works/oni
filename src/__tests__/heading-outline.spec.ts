@@ -33,7 +33,7 @@ const entityViews = [
     view: ObjectView,
     entityType: 'http://pcdm.org/models#Object',
     crateType: 'RepositoryObject',
-    cards: ['Access', 'Retrieve Metadata', 'Citation', 'Member Of', 'Takedown Request'],
+    cards: ['Access', 'Retrieve Metadata (JSON)', 'Citation', 'Member Of', 'Takedown Request'],
   },
   {
     name: 'collection',

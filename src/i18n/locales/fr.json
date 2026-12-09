@@ -106,8 +106,7 @@
     "objectsInCollection": "Objets dans la collection",
     "showAllDownloads": "Afficher tous les téléchargements associés",
     "subCollections": "Sous-collections",
-    "retrieveMetadata": "Récupérer les métadonnées",
-    "retrieveMetadataTooltip": "Télécharger ou afficher les métadonnées pour cette collection.",
+    "retrieveMetadata": "Récupérer les métadonnées (JSON)",
     "metadataLicensedAs": "Métadonnées sous licence :"
   },
   "object": {
@@ -119,7 +118,7 @@
     "files": "Fichiers :",
     "metadataLicensedAs": "Métadonnées sous licence :",
     "otherObjectsInCollection": "Autres objets dans cette collection",
-    "retrieveMetadata": "Récupérer les métadonnées"
+    "retrieveMetadata": "Récupérer les métadonnées (JSON)"
   },
   "metadata": {
     "name": "Nom",
@@ -133,7 +132,8 @@
     "type": "Type",
     "format": "Format",
     "downloadMetadata": "Télécharger les métadonnées",
-    "openMetadataNewWindow": "Ouvrir les métadonnées dans une nouvelle fenêtre"
+    "openMetadataNewWindow": "Ouvrir les métadonnées dans une nouvelle fenêtre",
+    "retrieveMetadataTooltip": "Télécharger ou afficher les métadonnées sous forme de fichier JSON RO-Crate (ro-crate-metadata.json)."
   },
   "auth": {
     "login": "Se connecter",

@@ -12,7 +12,7 @@ const { terms } = ui;
       <div class="p-4">
         <div class="text-gray-600">
           <div class="p-2">
-            <p class="font-medium text-2xl">{{ terms?.title || 'No T&C Configured' }}</p>
+            <h1 class="font-medium heading-section">{{ terms?.title || 'No T&C Configured' }}</h1>
           </div>
           <div class="p-2" v-html="terms?.text"></div>
         </div>

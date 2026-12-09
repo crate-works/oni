@@ -14,7 +14,7 @@ const { help } = ui;
         <div class="text-sm grid-cols-1 lg:grid-cols-3">
           <div class="text-gray-600">
             <div class="p-2">
-              <p class="font-medium text-2xl">About</p>
+              <h1 class="font-medium heading-section">About</h1>
             </div>
             <div class="p-2">
               <p class="font-medium text-lg" v-html="help.aboutText"></p>

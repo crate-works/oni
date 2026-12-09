@@ -153,6 +153,6 @@ describe('page title', () => {
     await flushPromises();
 
     expect(document.title).toBe('Child');
-    expect(wrapper.find('h5').text()).toContain('Child');
+    expect(wrapper.find('h1').text()).toContain('Child');
   });
 });

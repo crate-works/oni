@@ -178,10 +178,10 @@ const getInnerHTMLTooltip = (entity: EntityType) => {
   let innerHTML = `
     <div>
       ${shortIdentifier ? `<p class="text-sm text-gray-500">${escapeHtml(shortIdentifier)}</p>` : ''}
-      <h3 class="mb-2 mt-1 text-2xl">
+      <h3 class="mb-2 mt-1 heading-item">
         <a href="${clickableHref}" data-route="${href}">${name}</a>
       </h3>
-      <h4>${type}</h4>
+      <p class="text-sm text-gray-700">${type}</p>
   `;
 
   if (entity.memberOf) {

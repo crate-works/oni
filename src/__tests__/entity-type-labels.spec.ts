@@ -74,7 +74,7 @@ describe('entity type labels', () => {
   it('shows the type by its name in a map cell pop-up', async () => {
     const popup = await openMapPopup(entityOfType('http://pcdm.org/models#Object'));
 
-    expect(popup?.querySelector('h4')?.textContent).toBe('Type: Object');
+    expect(popup?.querySelector('h3 + p')?.textContent).toBe('Type: Object');
   });
 
   it('shows markup in a map cell pop-up as text', async () => {
@@ -85,7 +85,7 @@ describe('entity type labels', () => {
     });
 
     expect(popup?.querySelector('h3')?.textContent?.trim()).toBe('<img src=x>');
-    expect(popup?.querySelector('h4')?.textContent).toBe('Type: <b>Thing');
+    expect(popup?.querySelector('h3 + p')?.textContent).toBe('Type: <b>Thing');
     expect(popup?.textContent).toContain('<i>Collection</i>');
     expect(popup?.querySelectorAll('img, b, i')).toHaveLength(0);
   });

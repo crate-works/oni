@@ -19,9 +19,9 @@ const editLink = computed(() => (editUrl ? editUrl.replace('{id}', entity.id) : 
 
 <template>
   <el-card v-if="isLoggedIn" :body-style="{ padding: '0px' }" class="mx-10 p-5">
-    <h5 class="text-2xl font-medium">
+    <h2 class="heading-section font-medium">
       Management
-    </h5>
+    </h2>
     <hr class="divider divider-gray pt-2" />
     <ul>
       <li class="font-semibold">

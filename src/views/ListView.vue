@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import * as Sentry from '@sentry/vue';
 import { computed, inject, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
 import { pageableTotal, windowedLimit } from '@/capabilities';
@@ -12,6 +13,7 @@ import { defaultPageSize, ui } from '@/configuration';
 import type { ApiService, GetEntitiesParams, GetEntitiesResponse } from '@/services/api';
 import { useCapabilitiesStore } from '@/stores/capabilities';
 
+const { t } = useI18n();
 const router = useRouter();
 
 const route = useRoute();
@@ -102,13 +104,14 @@ fetchEntities();
 </script>
 
 <template>
+  <h1 class="sr-only">{{ t('common.list') }}</h1>
   <el-row :gutter="0" :offset="0" style="" class="pb-4 pt-0 p-2 px-3">
     <div class="pr-0 w-full">
       <div class="top-20 z-10 bg-white pb-3">
-        <el-row :align="'middle'" class="mt-4 pb-2 border-0 border-b-2 border-solid border-red-700 text-2xl">
+        <el-row :align="'middle'" class="mt-4 pb-2 border-0 border-b-2 border-solid border-red-700">
           <el-col>
-            <span id="total_results" class="my-1 mr-2" v-show="total">Total:
-              <span>{{ total }} entries</span></span>
+            <h2 id="total_results" class="mr-2 heading-section" v-show="total">Total:
+              <span>{{ total }} entries</span></h2>
           </el-col>
           <el-col v-if="capabilitiesStore.mapAvailable">
             <el-button size="large" @click="showMap()">
@@ -147,9 +150,9 @@ fetchEntities();
 
       <div v-loading="loading" v-if="!entities.length">
         <el-row class="pb-4 items-center">
-          <h5 class="mb-2 text-2xl tracking-tight">
+          <p class="mb-2 text-lg tracking-tight">
             <span v-if="!loading">No entities found</span>
-          </h5>
+          </p>
         </el-row>
       </div>
       <div class="py-2 w-full">

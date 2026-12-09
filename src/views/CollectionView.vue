@@ -104,11 +104,11 @@ onMounted(fetchData);
 <template>
   <div v-if="isLoading && !entity" v-loading="true" class="min-h-[400px] w-full" />
   <div v-if="entity" class="px-10 pt-10 pb-7 bg-white z-10">
-    <el-row :align="'middle'" class="mb-2 text-3xl font-medium">
-      <h5>
+    <el-row :align="'middle'" class="mb-2">
+      <h1 class="heading-page font-medium">
         <MemberOfLink :entity="entity" />
         {{ name }}
-      </h5>
+      </h1>
     </el-row>
     <hr class="divider divider-gray pt-2" />
   </div>
@@ -154,13 +154,13 @@ onMounted(fetchData);
       <el-row :gutter="20" class="pb-5">
         <el-col>
           <el-card class="mx-10">
-            <h5 class="text-2xl font-medium">
+            <h2 class="heading-section font-medium">
               {{ t('collection.content') }}
               <el-tooltip class="box-item" effect="light" trigger="hover" :content="t('collection.contentTooltip')"
                 placement="top">
                 <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
               </el-tooltip>
-            </h5>
+            </h2>
             <hr class="divider divider-gray pt-2" />
             <SummariesCard :entity="entity" />
           </el-card>
@@ -170,12 +170,12 @@ onMounted(fetchData);
       <el-row :gutter="20" class="pb-5" v-if="features?.hasZipDownload && name != undefined">
         <el-col>
           <el-card class="mx-10">
-            <h5 class="text-2xl font-medium">{{ t('collection.downloads') }}
+            <h2 class="heading-section font-medium">{{ t('collection.downloads') }}
               <el-tooltip class="box-item" effect="light" trigger="hover" :content="t('collection.downloadsTooltip')"
                 placement="top">
                 <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
               </el-tooltip>
-            </h5>
+            </h2>
             <hr class="divider divider-gray pt-2" />
 
             <DownloadsModal :simpleView="true" :id="id" idFieldName="@id" />
@@ -192,24 +192,24 @@ onMounted(fetchData);
       <el-row v-if="metadata" :gutter="20" class="pb-5">
         <el-col>
           <el-card class="mx-10">
-            <h5 class="text-2xl font-medium">{{ t('collection.retrieveMetadata') }}
+            <h2 class="heading-section font-medium">{{ t('collection.retrieveMetadata') }}
               <el-tooltip class="box-item" effect="light" trigger="hover"
                 :content="t('collection.retrieveMetadataTooltip')" placement="top">
                 <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
               </el-tooltip>
-            </h5>
+            </h2>
             <hr class="divider divider-gray pt-2" />
             <RetrieveDataMetadata :id="id" :identifier="metadata.identifier" />
             <template v-if="metadata.metadataLicense?.length">
               <hr class="divider divider-gray mt-4 pb-2" />
-              <h4 class="text-1xl font-medium">
+              <p class="font-medium">
                 {{ t('collection.metadataLicensedAs') }}
                 <el-link underline="always" type="primary" :href="metadata.metadataLicense[0]['@id']" target="_blank"
                   class="mx-1">
                   {{ joinAll(metadata.metadataLicense[0].name) ||
                     metadata.metadataLicense[0]['@id'] }}
                 </el-link>
-              </h4>
+              </p>
             </template>
           </el-card>
         </el-col>

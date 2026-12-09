@@ -23,9 +23,9 @@ const textColSpan = showImage ? 12 : 20;
     </el-col>
     <el-col :xs="showImage ? 15 : 22" :sm="textColSpan" :md="textColSpan" :lg="textColSpan" :xl="textColSpan" class="flex items-center justify-center">
       <div class="text-center text-sm">
-        <p class="text-2xl">{{ t('errors.pageNotFound') }}</p>
-        <p class="text-2xl">{{ t('errors.pageNotFoundMessage') }}</p>
-        <p class="text-2xl"><el-link @click="router.push('/')">{{ t('errors.goHome') }}</el-link></p>
+        <h1 class="heading-section">{{ t('errors.pageNotFound') }}</h1>
+        <p class="text-lg">{{ t('errors.pageNotFoundMessage') }}</p>
+        <p class="text-lg"><el-link @click="router.push('/')">{{ t('errors.goHome') }}</el-link></p>
       </div>
     </el-col>
     <el-col :xs="1" :sm="2" :md="2" :lg="2" :xl="2"></el-col>

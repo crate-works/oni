@@ -123,7 +123,7 @@ A landing page at `/` with a hero, a quick search box and optional HTML. When `u
 | `ui.home.hero.subtitle`        | string  | No       | Line under the heading                                                                   |
 | `ui.home.hero.backgroundImage` | string  | No       | Background image filename in the assets directory                                        |
 | `ui.home.hero.backgroundClass` | string  | No       | CSS classes for the hero background. Defaults to `bg-gray-100`                           |
-| `ui.home.content`              | string  | No       | HTML shown under the search box                                                          |
+| `ui.home.content`              | string  | No       | HTML shown below the hero and map preview                                                |
 | `ui.home.map.enabled`          | boolean | Yes      | Show a map preview below the hero, linking to the map search                             |
 | `ui.home.map.caption`          | string  | No       | Text under the map preview. Defaults to a translated "Explore the collection on the map" |
 

@@ -96,6 +96,12 @@ const homeSchema = z.strictObject({
     backgroundClass: z.string().optional(),
   }),
   content: z.string().optional(),
+  map: z
+    .strictObject({
+      enabled: z.boolean(),
+      caption: z.string().optional(),
+    })
+    .optional(),
 });
 
 // Sensible fallbacks covering Australia and the near Pacific, applied when a

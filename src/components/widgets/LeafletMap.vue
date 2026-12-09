@@ -13,6 +13,7 @@ import iconUrl from 'leaflet/dist/images/marker-icon.png';
 import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
 import transformer from '@/components/widgets/geo';
+import { addOsmTiles } from '@/lib/base-map';
 import type { GeoEntity } from './geo_types';
 
 L.Icon.Default.mergeOptions({
@@ -47,9 +48,7 @@ const initMap = async () => {
 
   map.setView([-27, 140], 3);
 
-  L.tileLayer('//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: 'Map data &copy; <a href="http://openstreetmap.org">OpenStreetMap</a> contributors',
-  }).addTo(map);
+  addOsmTiles(map);
 
   L.control.scale().addTo(map);
 

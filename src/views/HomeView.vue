@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
+import HomeMap from '@/components/HomeMap.vue';
 import { ui } from '@/configuration';
+import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -24,6 +26,9 @@ const backgroundClass = home?.hero?.backgroundClass ?? 'bg-gray-100';
 
 const searchPlaceholder = t('search.placeholder');
 const contentHtml = home?.content ?? '';
+
+const capabilitiesStore = useCapabilitiesStore();
+const showMap = computed(() => homeEnabled && !!home?.map?.enabled && capabilitiesStore.mapAvailable);
 
 const searchQuery = ref('');
 
@@ -60,5 +65,7 @@ const handleSearch = () => {
         <div v-if="contentHtml" class="content-section mt-8 max-w-3xl mx-auto" v-html="contentHtml"></div>
       </div>
     </section>
+
+    <HomeMap v-if="showMap" />
   </div>
 </template>

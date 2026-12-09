@@ -15,6 +15,7 @@ at the repo root.
     - [Branding and Identity](#branding-and-identity)
     - [Management](#management)
     - [Splash Screen](#splash-screen)
+    - [Home Page](#home-page)
     - [Navigation](#navigation)
       - [Available Routes](#available-routes)
     - [Help and Information](#help-and-information)
@@ -106,6 +107,43 @@ The splash screen appears when users first visit the portal.
       "textClass": "text-5xl text-[#F4EDE4] pb-10",
       "image": "splash-background-1.png",
       "launcher": "Acknowledgement of Country"
+    }
+  }
+}
+```
+
+### Home Page
+
+A landing page at `/` with a hero, a quick search box and optional HTML. When `ui.home` is omitted or disabled, `/` redirects to the first `ui.topNavItems` route (or `/search`).
+
+| Field                          | Type    | Required | Description                                                                              |
+| ------------------------------ | ------- | -------- | ---------------------------------------------------------------------------------------- |
+| `ui.home.enabled`              | boolean | No       | Whether to show the home page. Defaults to `true`                                        |
+| `ui.home.hero.title`           | string  | Yes      | Hero heading                                                                             |
+| `ui.home.hero.subtitle`        | string  | No       | Line under the heading                                                                   |
+| `ui.home.hero.backgroundImage` | string  | No       | Background image filename in the assets directory                                        |
+| `ui.home.hero.backgroundClass` | string  | No       | CSS classes for the hero background. Defaults to `bg-gray-100`                           |
+| `ui.home.content`              | string  | No       | HTML shown under the search box                                                          |
+| `ui.home.map.enabled`          | boolean | Yes      | Show a map preview below the hero, linking to the map search                             |
+| `ui.home.map.caption`          | string  | No       | Text under the map preview. Defaults to a translated "Explore the collection on the map" |
+
+The map preview fits [`ui.mapConfig.boundingBox`](#map-configuration) and shows the whole catalogue's clusters, sized for the zoom it is shown at. It can't be panned or zoomed: the whole preview links to `/map`. It is shown only when the map search is available, so it is hidden when [`ui.features.disableMaps`](#features-optional) is set or the archive doesn't declare `search.geo.supported`.
+
+**Example:**
+
+```json
+{
+  "ui": {
+    "home": {
+      "enabled": true,
+      "hero": {
+        "title": "Welcome to the Discovery Portal",
+        "subtitle": "Explore language data collections from across the Pacific and Australia"
+      },
+      "map": {
+        "enabled": true,
+        "caption": "See where our recordings come from"
+      }
     }
   }
 }

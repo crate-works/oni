@@ -117,7 +117,7 @@ getFileMetadata();
         </section>
 
         <h1 class="mb-6 text-3xl font-semibold wrap-break-word">{{ name || id }}</h1>
-        <AccessCard :entity="entity" :metadata="metadata" />
+        <AccessCard v-if="ui.file.showAccessCard" :entity="entity" :metadata="metadata" />
 
         <template v-if="metadata">
           <section class="mt-6 bg-white p-4">

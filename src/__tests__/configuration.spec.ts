@@ -108,6 +108,69 @@ describe('ui.searchFields', () => {
   });
 });
 
+describe('ui.person', () => {
+  const loadWithPerson = (person: unknown) => {
+    vi.resetModules();
+
+    return loadSampleConfiguration(
+      () => import('@/configuration'),
+      (sample) => {
+        Object.assign(sample.ui, { person });
+      },
+    );
+  };
+
+  it('rejects configurations without person settings', async () => {
+    await expect(loadWithPerson(undefined)).rejects.toThrow();
+  });
+
+  it.each([
+    { meta: { mode: 'explicit', show: ['description', 'name'] } },
+    { meta: { mode: 'filter', top: [{ name: 'name', display: 'Name' }], hide: ['@type'] } },
+  ])('accepts person metadata configuration %#', async (person) => {
+    const { ui } = await loadWithPerson(person);
+
+    expect(ui.person).toEqual({ ...person, showAccessCard: true });
+  });
+
+  it('accepts an option to hide the person access card', async () => {
+    const { ui } = await loadWithPerson({ meta: { mode: 'explicit', show: [] }, showAccessCard: false });
+
+    expect(ui.person.showAccessCard).toBe(false);
+  });
+
+  it('rejects a non-boolean access card setting', async () => {
+    await expect(loadWithPerson({ meta: { mode: 'explicit', show: [] }, showAccessCard: 'false' })).rejects.toThrow();
+  });
+
+  it('rejects invalid person metadata configuration', async () => {
+    await expect(loadWithPerson({ meta: { mode: 'explicit', show: 'name' } })).rejects.toThrow();
+  });
+});
+
+describe.each(['file', 'object', 'collection'] as const)('ui.%s.showAccessCard', (section) => {
+  const loadWithAccessCard = (showAccessCard: unknown) => {
+    vi.resetModules();
+
+    return loadSampleConfiguration(
+      () => import('@/configuration'),
+      (sample) => {
+        Object.assign(sample.ui[section], { showAccessCard });
+      },
+    );
+  };
+
+  it.each([undefined, true, false])('accepts %s and defaults to true', async (setting) => {
+    const { ui } = await loadWithAccessCard(setting);
+
+    expect(ui[section].showAccessCard).toBe(setting ?? true);
+  });
+
+  it('rejects a non-boolean value', async () => {
+    await expect(loadWithAccessCard('false')).rejects.toThrow();
+  });
+});
+
 describe('ui.home.map', () => {
   const loadWithHomeMap = (map: unknown) => {
     vi.resetModules();

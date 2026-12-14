@@ -143,7 +143,7 @@ onMounted(fetchData);
         </el-col>
       </el-row>
 
-      <AccessCard :entity="entity" :metadata="metadata" />
+      <AccessCard v-if="config.showAccessCard" :entity="entity" :metadata="metadata" />
 
       <el-row :gutter="20" class="pb-5">
         <el-col>

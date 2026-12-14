@@ -424,7 +424,13 @@ The mapping file should be a valid RO-Crate (containing an `@graph` array), and 
 
 ### Metadata Display Configuration
 
-The metadata display for collections, objects, and files can be configured in two modes: `filter` or `explicit`.
+The metadata display for collections, objects, people, and files can be configured in two modes: `filter` or `explicit`.
+Person pages use the required `ui.person.meta` settings independently of `ui.object.meta`.
+Existing configurations must add `ui.person` or configuration validation will fail at startup.
+Set `showAccessCard` to `false` under `ui.collection`, `ui.object`, `ui.person`, or `ui.file`
+to hide the access card on that page (default: `true`).
+When hidden, the card's restriction, licence, login, and access-request information is not shown;
+server-side access checks still apply.
 
 #### Filter Mode
 
@@ -455,6 +461,22 @@ In explicit mode, you explicitly list all fields to show.
       "meta": {
         "mode": "explicit",
         "show": ["name", "description", "creator", "datePublished"]
+      }
+    }
+  }
+}
+```
+
+For people, use the same metadata modes independently of objects:
+
+```json
+{
+  "ui": {
+    "person": {
+      "showAccessCard": true,
+      "meta": {
+        "mode": "explicit",
+        "show": ["name", "description", "affiliation"]
       }
     }
   }

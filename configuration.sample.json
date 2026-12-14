@@ -91,6 +91,7 @@
       "paginatedMeta": ["inLanguage", "ldac:subjectLanguage"]
     },
     "collection": {
+      "showAccessCard": true,
       "meta": {
         "mode": "filter",
         "top": [
@@ -135,6 +136,7 @@
       }
     },
     "object": {
+      "showAccessCard": true,
       "meta": {
         "mode": "filter",
         "top": [
@@ -180,7 +182,46 @@
         ]
       }
     },
+    "person": {
+      "showAccessCard": true,
+      "meta": {
+        "mode": "filter",
+        "top": [
+          { "display": "Name", "name": "name" },
+          { "display": "Description", "name": "description" },
+          { "display": "Date Published", "name": "datePublished" }
+        ],
+        "hide": [
+          "_memberOf",
+          "name",
+          "description",
+          "datePublished",
+          "identifier",
+          "license",
+          "@type",
+          "_containsTypes",
+          "id",
+          "_isRoot",
+          "_isTopLevel",
+          "_root",
+          "hasPart",
+          "hasMember",
+          "error",
+          "_parent",
+          "_access",
+          "indexableText",
+          "_access",
+          "_collectionStack",
+          "_metadataIsPublic",
+          "_metadataLicense",
+          "_mainCollection",
+          "_subCollection",
+          "_isOCFL"
+        ]
+      }
+    },
     "file": {
+      "showAccessCard": true,
       "meta": {
         "mode": "filter",
         "top": [

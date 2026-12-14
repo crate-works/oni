@@ -93,11 +93,18 @@ const metaSchema = z.union([filterMetaSchema, explicitMetaSchema]);
 const collectionSchema = z.strictObject({
   meta: metaSchema,
   memberSort: z.string().optional().default('name'),
+  showAccessCard: z.boolean().default(true),
 });
 
 const objectSchema = z.object({
   meta: metaSchema,
   memberSort: z.string().optional().default('name'),
+  showAccessCard: z.boolean().default(true),
+});
+
+const personSchema = z.strictObject({
+  meta: metaSchema,
+  showAccessCard: z.boolean().default(true),
 });
 
 export type CollectionConfig = z.infer<typeof collectionSchema>;
@@ -106,6 +113,7 @@ export type ObjectConfig = z.infer<typeof objectSchema>;
 const fileSchema = z.strictObject({
   meta: metaSchema,
   memberSort: z.string().optional().default('name'),
+  showAccessCard: z.boolean().default(true),
 });
 
 export type FileConfig = z.infer<typeof fileSchema>;
@@ -233,6 +241,7 @@ const uiSchema = z.strictObject({
   }),
   collection: collectionSchema,
   object: objectSchema,
+  person: personSchema,
   file: fileSchema,
   // Omitted entirely means "show every facet the API declares in GET
   // /capabilities"; an empty array means "show no facets". Configure only to

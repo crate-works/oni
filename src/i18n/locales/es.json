@@ -239,6 +239,9 @@
   },
   "file": {
     "title": "Archivo",
+    "details": "Detalles",
+    "relationships": "Relaciones",
+    "collection": "Colección",
     "play": "Reproducir en {name}",
     "playFrom": "Reproducir en {name} desde {time}"
   },

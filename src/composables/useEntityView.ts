@@ -2,11 +2,11 @@ import type { VueHeadClient } from '@unhead/vue';
 import { onScopeDispose, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useHead, useRecordHead } from '@/composables/head';
-import type { CollectionConfig, FileConfig, ObjectConfig } from '@/configuration';
+import type { ObjectConfig } from '@/configuration';
 import { first } from '@/lib/tools';
 import type { EntityType, RoCrate } from '@/services/api';
 
-export function useEntityView(config: CollectionConfig | ObjectConfig | FileConfig, head?: VueHeadClient) {
+export function useEntityView(config: Pick<ObjectConfig, 'meta'>, head?: VueHeadClient) {
   const router = useRouter();
   const route = useRoute();
 

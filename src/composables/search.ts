@@ -1,7 +1,7 @@
 import { useGtm } from '@gtm-support/vue-gtm';
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { type LocationQueryRaw, useRoute, useRouter } from 'vue-router';
+import { isNavigationFailure, type LocationQueryRaw, NavigationFailureType, useRoute, useRouter } from 'vue-router';
 import { RELEVANCE, type SortOrder, toRequestFilters, windowedLimit, yearFromFilterValue } from '@/capabilities';
 import { useIsCurrentView } from '@/composables/current-view';
 import { useRoutePagination } from '@/composables/route-pagination';

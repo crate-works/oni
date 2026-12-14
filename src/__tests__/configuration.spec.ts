@@ -117,6 +117,50 @@ describe('ui.logoTitle', () => {
   });
 });
 
+describe('ui.footer.images', () => {
+  const loadWithImages = (images: unknown) => {
+    vi.resetModules();
+
+    return loadSampleConfiguration(
+      () => import('@/configuration'),
+      (sample) => {
+        Object.assign(sample.ui.footer, { images });
+      },
+    );
+  };
+
+  it('defaults to no images', async () => {
+    const { ui } = await loadWithImages(undefined);
+
+    expect(ui.footer.images).toEqual([]);
+  });
+
+  it('accepts a bundled image', async () => {
+    const image = {
+      src: '/src/assets/footer/example-partner.svg',
+      alt: 'Partner',
+      href: 'https://example.com',
+    };
+    const { ui } = await loadWithImages([image]);
+
+    expect(ui.footer.images).toEqual([image]);
+  });
+
+  it('rejects a bundled image that does not exist', async () => {
+    await expect(
+      loadWithImages([{ src: '/src/assets/footer/missing.svg', alt: 'Partner', href: 'https://example.com' }]),
+    ).rejects.toThrow('Footer image is not bundled');
+  });
+
+  it.each([
+    { src: '/footer/logo.svg', alt: '', href: 'https://example.com' },
+    { src: '//example.com/logo.svg', alt: 'Partner', href: 'https://example.com' },
+    { src: '/footer/logo.svg', alt: 'Partner', href: 'javascript:alert(1)' },
+  ])('rejects invalid image %#', async (image) => {
+    await expect(loadWithImages([image])).rejects.toThrow();
+  });
+});
+
 describe('logo title styling', () => {
   const loadWithStyle = (logoTitleClass: unknown, logoTitleSize: unknown) => {
     vi.resetModules();

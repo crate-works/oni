@@ -53,6 +53,32 @@ COPY logo.jpg /usr/share/nginx/html/logo.jpg
 COPY i18n /usr/share/nginx/html/i18n
 ```
 
+### Bundled Footer Images
+
+To bundle footer images with the application:
+
+1. Add image files to `src/assets/footer/` before building. Supported formats are
+   SVG, PNG, JPG, JPEG, WebP, GIF, and AVIF (use lowercase extensions).
+2. Add each image to `ui.footer.images` in the configuration file:
+
+   ```json
+   {
+     "src": "/src/assets/footer/partner.svg",
+     "alt": "Partner name",
+     "href": "https://example.org"
+   }
+   ```
+
+3. Build the application or Docker image from the modified source. Restart the
+   container after updating its configuration. Adding or changing bundled images
+   requires another build; a prebuilt image cannot bundle files added afterward.
+
+The configured path must match a bundled filename or configuration validation
+fails at startup. HTTP(S) image URLs and public asset paths are also supported;
+these do not need to be bundled. For example, copy a public image to
+`/usr/share/nginx/html/footer/partner.svg` in a derived image and configure
+`"src": "/footer/partner.svg"`.
+
 ### Custom nginx Configuration
 
 Files in `/etc/nginx/oni.d/*.conf` are included in the server block, e.g. for

@@ -297,15 +297,19 @@ The following routes are available for use in navigation items:
 
 ### Terms, Privacy, and Footer
 
-| Field                 | Type   | Required | Description                                            |
-| --------------------- | ------ | -------- | ------------------------------------------------------ |
-| `ui.terms.text`       | string | No       | Link text for terms of service                         |
-| `ui.terms.href`       | string | No       | URL or path to terms of service                        |
-| `ui.terms.title`      | string | No       | Title attribute for terms link                         |
-| `ui.privacy`          | object | No       | Privacy notice configuration (same structure as terms) |
-| `ui.footer.copyright` | string | Yes      | Copyright text for the footer                          |
-| `ui.footer.link.href` | URL    | Yes      | URL for the footer link                                |
-| `ui.footer.link.text` | string | Yes      | Display text for the footer link                       |
+| Field                     | Type   | Required | Description                                                  |
+| ------------------------- | ------ | -------- | ------------------------------------------------------------ |
+| `ui.terms.text`           | string | No       | Link text for terms of service                               |
+| `ui.terms.href`           | string | No       | URL or path to terms of service                              |
+| `ui.terms.title`          | string | No       | Title attribute for terms link                               |
+| `ui.privacy`              | object | No       | Privacy notice configuration (same structure as terms)       |
+| `ui.footer.copyright`     | string | Yes      | Copyright text for the footer                                |
+| `ui.footer.link.href`     | URL    | Yes      | URL for the footer link                                      |
+| `ui.footer.link.text`     | string | Yes      | Display text for the footer link                             |
+| `ui.footer.images`        | array  | No       | Linked images, displayed left to right and wrapped as needed |
+| `ui.footer.images[].src`  | string | Yes      | Bundled image path, HTTP(S) URL, or `/`-prefixed public path |
+| `ui.footer.images[].alt`  | string | Yes      | Descriptive alternative text for the linked image            |
+| `ui.footer.images[].href` | URL    | Yes      | HTTP(S) destination for the image link                       |
 
 **Example:**
 
@@ -327,11 +331,19 @@ The following routes are available for use in navigation items:
       "link": {
         "href": "https://example.com",
         "text": "Oni"
-      }
+      },
+      "images": [
+        { "src": "/src/assets/footer/example-partner.svg", "alt": "Example partner", "href": "https://example.com" },
+        { "src": "/src/assets/footer/example-community.svg", "alt": "Example community", "href": "https://example.org" }
+      ]
     }
   }
 }
 ```
+
+The images are optional. Files in `src/assets/footer` are bundled at build time; see
+[deployment instructions](deployment.md#bundled-footer-images). Other local paths are resolved
+relative to the app's base URL.
 
 ### Search Configuration
 

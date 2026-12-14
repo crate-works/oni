@@ -2,6 +2,12 @@ import { z } from 'zod/v4';
 
 import { ConfigurationError } from './configuration-error.ts';
 
+export const footerAssets = import.meta.glob<string>('/src/assets/footer/*.{svg,png,jpg,jpeg,webp,gif,avif}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
 const helpSchema = z.strictObject({
   aboutText: z.string(),
   citationText: z.string(),
@@ -25,6 +31,19 @@ const footerSchema = z.strictObject({
     href: z.url(),
     text: z.string(),
   }),
+  images: z
+    .array(
+      z.strictObject({
+        src: z
+          .union([z.string().regex(/^\/(?!\/)\S*$/), z.url({ protocol: /^https?$/ })])
+          .refine((src) => !src.startsWith('/src/assets/footer/') || !!footerAssets[src], {
+            message: 'Footer image is not bundled; add it to src/assets/footer before building',
+          }),
+        alt: z.string().trim().min(1),
+        href: z.url({ protocol: /^https?$/ }),
+      }),
+    )
+    .default([]),
 });
 
 const topNavItemSchema = z.strictObject({

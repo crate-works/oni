@@ -8,7 +8,7 @@ const { privacy } = ui;
   <div class="min-w-full pb-4 pt-0 px-2 pl-4">
     <div class="bg-white">
     </div>
-    <el-row :gutter="40" :offset="1" class="flex flex-row h-[calc(100vh-220px)] overflow-auto ">
+    <el-row :gutter="40" :offset="1" class="flex flex-row">
       <div class="p-4">
         <div class="text-gray-600">
           <div class="p-2">

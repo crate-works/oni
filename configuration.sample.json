@@ -49,7 +49,11 @@
       "link": {
         "href": "https://example.com",
         "text": "Oni"
-      }
+      },
+      "images": [
+        { "src": "/src/assets/footer/example-partner.svg", "alt": "Example partner", "href": "https://example.com" },
+        { "src": "/src/assets/footer/example-community.svg", "alt": "Example community", "href": "https://example.org" }
+      ]
     },
     "login": {
       "enabled": true,

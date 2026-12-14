@@ -18,7 +18,6 @@ import type { ApiService, EntityType } from '@/services/api';
 
 const { t } = useI18n();
 const { entity } = defineProps<{ entity: EntityType }>();
-console.log('EntitySummary entity:', entity);
 const api = inject<ApiService>('api');
 if (!api) {
   throw new Error('API instance not provided');

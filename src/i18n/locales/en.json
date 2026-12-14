@@ -56,6 +56,11 @@
     "browse": "Browse all"
   },
   "search": {
+    "searchForMaterials": "Search for materials",
+    "typeFilter": "Filter by type",
+    "typeFieldsRestricted": "Select types from one filter field at a time.",
+    "showAll": "Show all",
+    "typeFiltersUnavailable": "Some type filters are unavailable because their fields could not be verified against the archive.",
     "placeholder": "Search...",
     "advanced": "Advanced Search",
     "results": "Search Results",
@@ -229,10 +234,14 @@
     "memberOf": "Member of:",
     "moreMatches": "+{n} more matches",
     "objects": "Objects:",
-    "type": "Type:"
+    "type": "Type:",
+    "viewMore": "View more"
   },
   "file": {
     "title": "File",
+    "details": "Details",
+    "relationships": "Relationships",
+    "collection": "Collection",
     "play": "Play in {name}",
     "playFrom": "Play in {name} from {time}"
   },

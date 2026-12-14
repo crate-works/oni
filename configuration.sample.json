@@ -2,6 +2,9 @@
   "ui": {
     "title": "Oni Discovery Portal",
     "shortTitle": "Oni",
+    "logoTitle": "Oni",
+    "logoTitleClass": "font-semibold",
+    "logoTitleSize": "1.5rem",
     "splash": {
       "text": "Oni acknowledges all Aboriginal and Torres Strait Islander Traditional Custodians of Country and recognises their continuing connection to land, sea, culture and community. We pay our respects to Elders past and present.",
       "textClass": "text-5xl text-[#F4EDE4] pb-10",
@@ -46,11 +49,19 @@
       "link": {
         "href": "https://example.com",
         "text": "Oni"
-      }
+      },
+      "images": [
+        { "src": "/src/assets/footer/example-partner.svg", "alt": "Example partner", "href": "https://example.com" },
+        { "src": "/src/assets/footer/example-community.svg", "alt": "Example community", "href": "https://example.org" }
+      ]
     },
     "login": {
       "enabled": true,
       "manageTermsAndConditions": false
+    },
+    "secondaryNavLink": {
+      "label": "Link Somewhere",
+      "href": "https://example.com"
     },
     "topNavItems": [
       {
@@ -76,6 +87,12 @@
           "field": "language",
           "label": "Language"
         }
+      ],
+      "typeFilters": [
+        { "label": "Images", "field": "encodingFormat", "values": ["image/jpeg"] },
+        { "label": "Videos", "field": "encodingFormat", "values": ["video/mpeg"] },
+        { "label": "PDFs", "field": "encodingFormat", "values": ["application/pdf"] },
+        { "label": "Audio", "field": "encodingFormat", "values": ["audio/mpeg", "audio/x-wav"] }
       ]
     },
     "main": {
@@ -85,6 +102,7 @@
       "paginatedMeta": ["inLanguage", "ldac:subjectLanguage"]
     },
     "collection": {
+      "showAccessCard": true,
       "meta": {
         "mode": "filter",
         "top": [
@@ -129,6 +147,7 @@
       }
     },
     "object": {
+      "showAccessCard": true,
       "meta": {
         "mode": "filter",
         "top": [
@@ -174,7 +193,46 @@
         ]
       }
     },
+    "person": {
+      "showAccessCard": true,
+      "meta": {
+        "mode": "filter",
+        "top": [
+          { "display": "Name", "name": "name" },
+          { "display": "Description", "name": "description" },
+          { "display": "Date Published", "name": "datePublished" }
+        ],
+        "hide": [
+          "_memberOf",
+          "name",
+          "description",
+          "datePublished",
+          "identifier",
+          "license",
+          "@type",
+          "_containsTypes",
+          "id",
+          "_isRoot",
+          "_isTopLevel",
+          "_root",
+          "hasPart",
+          "hasMember",
+          "error",
+          "_parent",
+          "_access",
+          "indexableText",
+          "_access",
+          "_collectionStack",
+          "_metadataIsPublic",
+          "_metadataLicense",
+          "_mainCollection",
+          "_subCollection",
+          "_isOCFL"
+        ]
+      }
+    },
     "file": {
+      "showAccessCard": true,
       "meta": {
         "mode": "filter",
         "top": [
@@ -295,7 +353,7 @@
     "aggregations": [
       {
         "display": "Collection",
-        "name": "root"
+        "name": "rootCollection"
       },
       {
         "display": "Member Of",
@@ -307,7 +365,7 @@
       },
       {
         "display": "Record Type",
-        "name": "@type"
+        "name": "recordType"
       },
       {
         "display": "Language",

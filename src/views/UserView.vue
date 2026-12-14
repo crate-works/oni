@@ -3,7 +3,7 @@ import UserDetails from '@/components/UserDetails.vue';
 </script>
 
 <template>
-  <div class="min-h-screen p-6flex justify-center">
+  <div class="p-6flex justify-center">
     <div class="container max-w-(--breakpoint-lg) mx-auto">
       <div>
         <h1 class="font-semibold heading-section text-gray-600">User Information</h1>

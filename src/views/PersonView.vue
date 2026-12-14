@@ -22,7 +22,7 @@ if (!api) {
 const route = useRoute();
 const head = injectHead();
 const gtm = useGtm();
-const { object: config } = ui;
+const config = ui.person;
 const fileVisibility = resolveFileVisibilityConfig(ui.presentation?.fileVisibilityField);
 const preferredPhotoField = resolvePreferredPhotoField(ui.presentation?.preferredPhotoField);
 
@@ -332,7 +332,7 @@ fetchData();
         </el-col>
 
         <el-col :xs="24" :sm="24" :md="24" :lg="16" :xl="16">
-          <AccessCard :entity="entity" :metadata="metadata" />
+          <AccessCard v-if="config.showAccessCard" :entity="entity" :metadata="metadata" />
 
           <el-row>
             <el-col v-for="item of meta" :key="item.name">

@@ -56,6 +56,11 @@
     "browse": "Alles durchstöbern"
   },
   "search": {
+    "searchForMaterials": "Nach Materialien suchen",
+    "typeFilter": "Nach Typ filtern",
+    "typeFieldsRestricted": "Wählen Sie jeweils Typen aus nur einem Filterfeld.",
+    "showAll": "Alle anzeigen",
+    "typeFiltersUnavailable": "Einige Typfilter sind nicht verfügbar, da ihre Felder nicht beim Archiv überprüft werden konnten.",
     "placeholder": "Suchen...",
     "advanced": "Erweiterte Suche",
     "results": "Suchergebnisse",
@@ -229,10 +234,14 @@
     "memberOf": "Mitglied von:",
     "moreMatches": "+{n} weitere Treffer",
     "objects": "Objekte:",
-    "type": "Typ:"
+    "type": "Typ:",
+    "viewMore": "Mehr anzeigen"
   },
   "file": {
     "title": "Datei",
+    "details": "Details",
+    "relationships": "Beziehungen",
+    "collection": "Sammlung",
     "play": "In {name} abspielen",
     "playFrom": "In {name} ab {time} abspielen"
   },

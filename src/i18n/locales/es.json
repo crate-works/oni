@@ -56,6 +56,11 @@
     "browse": "Explorar todo"
   },
   "search": {
+    "searchForMaterials": "Buscar materiales",
+    "typeFilter": "Filtrar por tipo",
+    "typeFieldsRestricted": "Selecciona tipos de un solo campo de filtro a la vez.",
+    "showAll": "Mostrar todo",
+    "typeFiltersUnavailable": "Algunos filtros de tipo no están disponibles porque no se pudieron verificar sus campos con el archivo.",
     "placeholder": "Buscar...",
     "advanced": "Búsqueda avanzada",
     "results": "Resultados de búsqueda",
@@ -229,10 +234,14 @@
     "memberOf": "Miembro de:",
     "moreMatches": "+{n} coincidencias más",
     "objects": "Objetos:",
-    "type": "Tipo:"
+    "type": "Tipo:",
+    "viewMore": "Ver más"
   },
   "file": {
     "title": "Archivo",
+    "details": "Detalles",
+    "relationships": "Relaciones",
+    "collection": "Colección",
     "play": "Reproducir en {name}",
     "playFrom": "Reproducir en {name} desde {time}"
   },

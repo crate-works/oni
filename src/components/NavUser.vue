@@ -39,10 +39,14 @@ const onCommand = (command: 'user' | 'logout') => (command === 'logout' ? logout
 <style scoped>
 .el-dropdown,
 button {
-  height: 100%;
+  align-self: stretch;
   display: flex;
   align-items: center;
   color: var(--el-menu-text-color);
   font-size: var(--el-menu-item-font-size);
+}
+
+.el-dropdown {
+  align-items: stretch;
 }
 </style>

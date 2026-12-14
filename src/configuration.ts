@@ -2,6 +2,12 @@ import { z } from 'zod/v4';
 
 import { ConfigurationError } from './configuration-error.ts';
 
+export const footerAssets = import.meta.glob<string>('/src/assets/footer/*.{svg,png,jpg,jpeg,webp,gif,avif}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
 const helpSchema = z.strictObject({
   aboutText: z.string(),
   citationText: z.string(),
@@ -25,6 +31,19 @@ const footerSchema = z.strictObject({
     href: z.url(),
     text: z.string(),
   }),
+  images: z
+    .array(
+      z.strictObject({
+        src: z
+          .union([z.string().regex(/^\/(?!\/)\S*$/), z.url({ protocol: /^https?$/ })])
+          .refine((src) => !src.startsWith('/src/assets/footer/') || !!footerAssets[src], {
+            message: 'Footer image is not bundled; add it to src/assets/footer before building',
+          }),
+        alt: z.string().trim().min(1),
+        href: z.url({ protocol: /^https?$/ }),
+      }),
+    )
+    .default([]),
 });
 
 const topNavItemSchema = z.strictObject({
@@ -40,6 +59,35 @@ const fieldLabelSchema = z.strictObject({
 const searchSchema = z
   .strictObject({
     searchDetails: z.array(fieldLabelSchema),
+    typeFilters: z
+      .array(
+        z.strictObject({
+          label: z.string().min(1),
+          field: z.string().min(1),
+          values: z
+            .array(z.string().min(1))
+            .nonempty()
+            .refine((values) => new Set(values).size === values.length, 'Type filter values must be unique'),
+        }),
+      )
+      .superRefine((options, ctx) => {
+        const valuesByField = new Map<string, Set<string>>();
+        for (const [index, option] of options.entries()) {
+          const seen = valuesByField.get(option.field) ?? new Set<string>();
+          if (option.values.some((value) => seen.has(value))) {
+            ctx.addIssue({
+              code: 'custom',
+              path: [index, 'values'],
+              message: 'Type filter options for the same field must not share values',
+            });
+          }
+          for (const value of option.values) {
+            seen.add(value);
+          }
+          valuesByField.set(option.field, seen);
+        }
+      })
+      .optional(),
   })
   .optional();
 
@@ -64,11 +112,18 @@ const metaSchema = z.union([filterMetaSchema, explicitMetaSchema]);
 const collectionSchema = z.strictObject({
   meta: metaSchema,
   memberSort: z.string().optional().default('name'),
+  showAccessCard: z.boolean().default(true),
 });
 
 const objectSchema = z.object({
   meta: metaSchema,
   memberSort: z.string().optional().default('name'),
+  showAccessCard: z.boolean().default(true),
+});
+
+const personSchema = z.strictObject({
+  meta: metaSchema,
+  showAccessCard: z.boolean().default(true),
 });
 
 export type CollectionConfig = z.infer<typeof collectionSchema>;
@@ -77,6 +132,7 @@ export type ObjectConfig = z.infer<typeof objectSchema>;
 const fileSchema = z.strictObject({
   meta: metaSchema,
   memberSort: z.string().optional().default('name'),
+  showAccessCard: z.boolean().default(true),
 });
 
 export type FileConfig = z.infer<typeof fileSchema>;
@@ -170,6 +226,9 @@ const uiSchema = z.strictObject({
   home: homeSchema.optional(),
   logoFilename: z.string().optional(),
   logoLink: z.url().optional(),
+  logoTitle: z.string().optional(),
+  logoTitleClass: z.string().optional(),
+  logoTitleSize: z.string().optional(),
   showEllipsis: z.boolean().optional(),
   navHeight: z.string().optional(),
   help: helpSchema,
@@ -185,6 +244,12 @@ const uiSchema = z.strictObject({
   }),
   topNavItems: z.array(topNavItemSchema).optional(),
   topNavHome: z.string().optional(),
+  secondaryNavLink: z
+    .strictObject({
+      label: z.string().trim().min(1),
+      href: z.union([z.string().regex(/^\/(?!\/)\S*$/), z.url({ protocol: /^https?$/ })]),
+    })
+    .optional(),
   search: searchSchema,
   main: z.strictObject({
     byteFields: z.array(z.string()).optional(),
@@ -204,6 +269,7 @@ const uiSchema = z.strictObject({
   }),
   collection: collectionSchema,
   object: objectSchema,
+  person: personSchema,
   file: fileSchema,
   // Omitted entirely means "show every facet the API declares in GET
   // /capabilities"; an empty array means "show no facets". Configure only to

@@ -56,14 +56,17 @@ The configuration file has two main sections:
 
 ### Branding and Identity
 
-| Field             | Type    | Required | Description                                                                                                       |
-| ----------------- | ------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
-| `ui.title`        | string  | Yes      | Full title of the portal displayed in headers and page titles                                                     |
-| `ui.shortTitle`   | string  | No       | Abbreviated title for compact displays                                                                            |
-| `ui.logoFilename` | string  | No       | Filename of the logo image in the public assets directory                                                         |
-| `ui.logoLink`     | string  | No       | External URL for the logo. If set, Home becomes a separate menu item; otherwise the logo links to `ui.topNavHome` |
-| `ui.showEllipsis` | boolean | No       | Whether to show ellipsis for truncated text                                                                       |
-| `ui.navHeight`    | string  | No       | CSS height value for the navigation bar (e.g., "80px")                                                            |
+| Field               | Type    | Required | Description                                                      |
+| ------------------- | ------- | -------- | ---------------------------------------------------------------- |
+| `ui.title`          | string  | Yes      | Full title of the portal displayed in headers and page titles    |
+| `ui.shortTitle`     | string  | No       | Abbreviated title for compact displays                           |
+| `ui.logoFilename`   | string  | No       | Filename of the logo image in the public assets directory        |
+| `ui.logoLink`       | string  | No       | External URL for the logo; otherwise it links to `ui.topNavHome` |
+| `ui.logoTitle`      | string  | No       | Title displayed below the centered logo                          |
+| `ui.logoTitleClass` | string  | No       | CSS classes applied to the logo title                            |
+| `ui.logoTitleSize`  | string  | No       | CSS font size (e.g., `1.5rem`); overrides a class font size      |
+| `ui.showEllipsis`   | boolean | No       | Whether to show ellipsis for truncated text                      |
+| `ui.navHeight`      | string  | No       | CSS height for the logo row (e.g., `80px`)                       |
 
 ### Management
 
@@ -80,11 +83,16 @@ The configuration file has two main sections:
     "shortTitle": "Oni",
     "logoFilename": "logo.jpg",
     "logoLink": "https://example.org",
+    "logoTitle": "Oni",
+    "logoTitleClass": "font-semibold",
+    "logoTitleSize": "1.5rem",
     "navHeight": "80px",
     "showEllipsis": true
   }
 }
 ```
+
+Configured classes must exist in the compiled or supplied CSS; arbitrary runtime Tailwind classes are not generated.
 
 ### Splash Screen
 
@@ -154,18 +162,27 @@ The map preview fits [`ui.mapConfig.boundingBox`](#map-configuration) and shows 
 
 ### Navigation
 
-| Field                      | Type   | Required | Description                                        |
-| -------------------------- | ------ | -------- | -------------------------------------------------- |
-| `ui.topNavItems`           | array  | No       | Navigation menu items for the top navigation bar   |
-| `ui.topNavItems[].route`   | string | Yes      | Route path or query string for the navigation item |
-| `ui.topNavItems[].display` | string | Yes      | Display text for the navigation item               |
-| `ui.topNavHome`            | string | No       | Custom home route override                         |
+| Field                       | Type   | Required | Description                                        |
+| --------------------------- | ------ | -------- | -------------------------------------------------- |
+| `ui.topNavItems`            | array  | No       | Navigation menu items for the top navigation bar   |
+| `ui.topNavItems[].route`    | string | Yes      | Route path or query string for the navigation item |
+| `ui.topNavItems[].display`  | string | Yes      | Display text for the navigation item               |
+| `ui.topNavHome`             | string | No       | Custom home route override                         |
+| `ui.secondaryNavLink`       | object | No       | Link shown in the bar below the main menu          |
+| `ui.secondaryNavLink.label` | string | Yes      | Link text                                          |
+| `ui.secondaryNavLink.href`  | string | Yes      | App route starting with `/`, or HTTP(S) URL        |
+
+The bar is shown even when `ui.secondaryNavLink` is omitted.
 
 **Example:**
 
 ```json
 {
   "ui": {
+    "secondaryNavLink": {
+      "label": "Link Somewhere",
+      "href": "https://example.com"
+    },
     "topNavItems": [
       {
         "route": "search",
@@ -280,15 +297,19 @@ The following routes are available for use in navigation items:
 
 ### Terms, Privacy, and Footer
 
-| Field                 | Type   | Required | Description                                            |
-| --------------------- | ------ | -------- | ------------------------------------------------------ |
-| `ui.terms.text`       | string | No       | Link text for terms of service                         |
-| `ui.terms.href`       | string | No       | URL or path to terms of service                        |
-| `ui.terms.title`      | string | No       | Title attribute for terms link                         |
-| `ui.privacy`          | object | No       | Privacy notice configuration (same structure as terms) |
-| `ui.footer.copyright` | string | Yes      | Copyright text for the footer                          |
-| `ui.footer.link.href` | URL    | Yes      | URL for the footer link                                |
-| `ui.footer.link.text` | string | Yes      | Display text for the footer link                       |
+| Field                     | Type   | Required | Description                                                  |
+| ------------------------- | ------ | -------- | ------------------------------------------------------------ |
+| `ui.terms.text`           | string | No       | Link text for terms of service                               |
+| `ui.terms.href`           | string | No       | URL or path to terms of service                              |
+| `ui.terms.title`          | string | No       | Title attribute for terms link                               |
+| `ui.privacy`              | object | No       | Privacy notice configuration (same structure as terms)       |
+| `ui.footer.copyright`     | string | Yes      | Copyright text for the footer                                |
+| `ui.footer.link.href`     | URL    | Yes      | URL for the footer link                                      |
+| `ui.footer.link.text`     | string | Yes      | Display text for the footer link                             |
+| `ui.footer.images`        | array  | No       | Linked images, displayed left to right and wrapped as needed |
+| `ui.footer.images[].src`  | string | Yes      | Bundled image path, HTTP(S) URL, or `/`-prefixed public path |
+| `ui.footer.images[].alt`  | string | Yes      | Descriptive alternative text for the linked image            |
+| `ui.footer.images[].href` | URL    | Yes      | HTTP(S) destination for the image link                       |
 
 **Example:**
 
@@ -310,11 +331,19 @@ The following routes are available for use in navigation items:
       "link": {
         "href": "https://example.com",
         "text": "Oni"
-      }
+      },
+      "images": [
+        { "src": "/src/assets/footer/example-partner.svg", "alt": "Example partner", "href": "https://example.com" },
+        { "src": "/src/assets/footer/example-community.svg", "alt": "Example community", "href": "https://example.org" }
+      ]
     }
   }
 }
 ```
+
+The images are optional. Files in `src/assets/footer` are bundled at build time; see
+[deployment instructions](deployment.md#bundled-footer-images). Other local paths are resolved
+relative to the app's base URL.
 
 ### Search Configuration
 
@@ -325,18 +354,23 @@ offers `search.sorts` plus Relevance, and defaults to Relevance, descending. `/l
 Advanced search, and the fields its field picker offers, come from `search.searchTypes` in the
 archive's `GET /capabilities`. Advanced search is offered only when the archive declares it.
 
-| Field                             | Type   | Required | Description                                                       |
-| --------------------------------- | ------ | -------- | ----------------------------------------------------------------- |
-| `ui.search.searchDetails`         | array  | Yes      | Extra fields to show on each search result's summary, in order    |
-| `ui.search.searchDetails[].field` | string | Yes      | Top-level property of each search hit (case-sensitive), see below |
-| `ui.search.searchDetails[].label` | string | Yes      | Display label for the field                                       |
+| Field                             | Type             | Required | Description                                                             |
+| --------------------------------- | ---------------- | -------- | ----------------------------------------------------------------------- |
+| `ui.search.searchDetails`         | array            | Yes      | Extra fields to show on each search result's summary                    |
+| `ui.search.searchDetails[].field` | string           | Yes      | Field name from the data                                                |
+| `ui.search.searchDetails[].label` | string           | Yes      | Display label for the field                                             |
+| `ui.search.typeFilters`           | array            | No       | Quick type filter options; omitted or empty hides the selector          |
+| `ui.search.typeFilters[].label`   | string           | Yes      | Option label                                                            |
+| `ui.search.typeFilters[].field`   | string           | Yes      | String filter declared by the archive's `GET /capabilities`             |
+| `ui.search.typeFilters[].values`  | array of strings | Yes      | Non-empty list of distinct exact filter values, matched as alternatives |
 
-Each `field` names a top-level property of the entities in the `POST /search` response, and its
-value must be an array of strings, which are shown comma-separated. A result without the property
-doesn't show that line, but an empty array still shows the label, so leave the property off when
-there are no values. `language` is one such property; an archive may add its own (for example
-`collector`) to its search hits for this purpose. The RO-Crate API's entity schema allows extra
-properties, though it doesn't specify them.
+Selecting options immediately combines their values as alternatives, preserving other filters.
+Multiple options can be selected only when they use the same field; options using another field are
+disabled until the selection is cleared. Options for the same field must not share values.
+**Show all** clears all fields used by the type selector. The selector shares state with the facet
+panel and search URL. Unsupported options are disabled. Enumerate the actual MIME types supported
+by the archive; wildcard MIME types are not expanded. Changing a selection also applies any pending
+facet changes.
 
 **Example:**
 
@@ -344,7 +378,13 @@ properties, though it doesn't specify them.
 {
   "ui": {
     "search": {
-      "searchDetails": [{ "field": "language", "label": "Language" }]
+      "searchDetails": [{ "field": "Language", "label": "Language" }],
+      "typeFilters": [
+        { "label": "Collections", "field": "@type", "values": ["RepositoryCollection"] },
+        { "label": "Images", "field": "encodingFormat", "values": ["image/jpeg", "image/png"] },
+        { "label": "Videos", "field": "encodingFormat", "values": ["video/mp4"] },
+        { "label": "PDFs", "field": "encodingFormat", "values": ["application/pdf"] }
+      ]
     }
   }
 }
@@ -413,7 +453,13 @@ The mapping file should be a valid RO-Crate (containing an `@graph` array), and 
 
 ### Metadata Display Configuration
 
-The metadata display for collections, objects, and files can be configured in two modes: `filter` or `explicit`.
+The metadata display for collections, objects, people, and files can be configured in two modes: `filter` or `explicit`.
+Person pages use the required `ui.person.meta` settings independently of `ui.object.meta`.
+Existing configurations must add `ui.person` or configuration validation will fail at startup.
+Set `showAccessCard` to `false` under `ui.collection`, `ui.object`, `ui.person`, or `ui.file`
+to hide the access card on that page (default: `true`).
+When hidden, the card's restriction, licence, login, and access-request information is not shown;
+server-side access checks still apply.
 
 #### Filter Mode
 
@@ -444,6 +490,22 @@ In explicit mode, you explicitly list all fields to show.
       "meta": {
         "mode": "explicit",
         "show": ["name", "description", "creator", "datePublished"]
+      }
+    }
+  }
+}
+```
+
+For people, use the same metadata modes independently of objects:
+
+```json
+{
+  "ui": {
+    "person": {
+      "showAccessCard": true,
+      "meta": {
+        "mode": "explicit",
+        "show": ["name", "description", "affiliation"]
       }
     }
   }

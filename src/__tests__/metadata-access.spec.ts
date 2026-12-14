@@ -7,6 +7,10 @@ vi.mock('@/configuration', async () => {
   return loadSampleConfiguration(() => vi.importActual('@/configuration'));
 });
 
+import AccessCard from '@/components/cards/AccessCard.vue';
+import FileResolve from '@/components/FileResolve.vue';
+import MetaField from '@/components/MetaField.vue';
+import { ui } from '@/configuration';
 import CollectionView from '@/views/CollectionView.vue';
 import FileView from '@/views/FileView.vue';
 import ObjectView from '@/views/ObjectView.vue';
@@ -31,7 +35,7 @@ const views = [
   },
   { name: 'person', view: PersonView, entityType: 'http://schema.org/Person', crateType: 'Person' },
   { name: 'file', view: FileView, entityType: 'http://schema.org/MediaObject', crateType: 'File' },
-];
+] as const;
 
 const realFetch = globalThis.fetch;
 
@@ -107,6 +111,104 @@ describe.each(views)('$name view', ({ name, view, entityType, crateType }) => {
   });
 });
 
+describe.each([views[0], views[1], views[3]])(
+  '$name access card configuration',
+  ({ name, view, entityType, crateType }) => {
+    const id = `arcp://name,corpus/${name}/access-card`;
+    const url = `/${name}?id=${encodeURIComponent(id)}`;
+    const original = ui[name].showAccessCard;
+
+    afterEach(() => {
+      ui[name].showAccessCard = original;
+    });
+
+    it.each([true, false])('sets access card visibility to %s', async (showAccessCard) => {
+      ui[name].showAccessCard = showAccessCard;
+      globalThis.fetch = fakeApi({
+        records: { [id]: record(id, entityType, granted) },
+        crates: { [id]: crate(id, crateType) },
+      });
+
+      const { wrapper } = await mountView(view, url);
+
+      expect(wrapper.findComponent(AccessCard).exists()).toBe(showAccessCard);
+      expect(wrapper.text()).toContain('Crate-only description');
+    });
+
+    it('does not request restricted metadata when the access card is hidden', async () => {
+      ui[name].showAccessCard = false;
+      const fetchMock = fakeApi({ records: { [id]: record(id, entityType, denied) } });
+      globalThis.fetch = fetchMock;
+
+      const { wrapper } = await mountView(view, url);
+
+      expect(wrapper.findComponent(AccessCard).exists()).toBe(false);
+      expect(requestedPaths(fetchMock)).not.toContain(`/entity/${id}/metadata`);
+    });
+  },
+);
+
+describe('person metadata configuration', () => {
+  const originalPerson = ui.person;
+  const originalObjectMeta = ui.object.meta;
+  const id = 'arcp://name,corpus/person/configured';
+  const url = `/person?id=${encodeURIComponent(id)}`;
+
+  beforeEach(() => {
+    globalThis.fetch = fakeApi({
+      records: { [id]: record(id, 'http://schema.org/Person', granted) },
+      crates: { [id]: crate(id, 'Person') },
+    });
+  });
+
+  afterEach(() => {
+    ui.person = originalPerson;
+    ui.object.meta = originalObjectMeta;
+  });
+
+  it('uses the person explicit fields independently of the object configuration', async () => {
+    ui.person = { ...originalPerson, meta: { mode: 'explicit', show: ['description'] } };
+    ui.object.meta = { mode: 'explicit', show: ['name'] };
+
+    const { wrapper } = await mountView(PersonView, url);
+
+    expect(wrapper.findAllComponents(MetaField).map((field) => field.props('meta').name)).toEqual(['description']);
+  });
+
+  it('honours the person filter mode and ordering', async () => {
+    ui.person = {
+      ...originalPerson,
+      meta: { mode: 'filter', top: [{ name: 'description', display: 'Description' }], hide: ['name'] },
+    };
+
+    const { wrapper } = await mountView(PersonView, url);
+    const names = wrapper.findAllComponents(MetaField).map((field) => field.props('meta').name);
+
+    expect(names[0]).toBe('description');
+    expect(names).not.toContain('name');
+  });
+
+  it.each([true, false])('sets access card visibility to %s', async (showAccessCard) => {
+    ui.person = { ...originalPerson, showAccessCard };
+
+    const { wrapper } = await mountView(PersonView, url);
+
+    expect(wrapper.findComponent(AccessCard).exists()).toBe(showAccessCard);
+    expect(wrapper.findAllComponents(MetaField).length).toBeGreaterThan(0);
+  });
+
+  it('does not request restricted metadata when the access card is hidden', async () => {
+    ui.person = { ...originalPerson, showAccessCard: false };
+    const fetchMock = fakeApi({ records: { [id]: record(id, 'http://schema.org/Person', denied) } });
+    globalThis.fetch = fetchMock;
+
+    const { wrapper } = await mountView(PersonView, url);
+
+    expect(wrapper.findComponent(AccessCard).exists()).toBe(false);
+    expect(requestedPaths(fetchMock)).not.toContain(`/entity/${id}/metadata`);
+  });
+});
+
 describe('page title', () => {
   it('uses the Record name on a restricted page', async () => {
     const id = 'arcp://name,corpus/object';
@@ -114,6 +216,48 @@ describe('page title', () => {
     await mountView(ObjectView, `/object?id=${encodeURIComponent(id)}`);
 
     expect(document.title).toBe('Record name');
+  });
+
+  describe('file view layout', () => {
+    it('shows translated file details and relationship labels', async () => {
+      const id = 'arcp://name,corpus/file-labels';
+      globalThis.fetch = fakeApi({
+        records: { [id]: record(id, 'http://schema.org/MediaObject', granted) },
+        crates: { [id]: crate(id, 'File') },
+      });
+      const { wrapper } = await mountView(FileView, `/file?id=${encodeURIComponent(id)}`);
+
+      const headings = wrapper.findAll('h2').map((heading) => heading.text());
+      expect(headings).toContain('Details');
+      expect(headings).toContain('Relationships');
+      expect(wrapper.text()).toContain('Collection');
+    });
+
+    it('places the file preview above the title and metadata inside Details', async () => {
+      const id = 'arcp://name,corpus/file-layout';
+      globalThis.fetch = fakeApi({
+        records: { [id]: record(id, 'http://schema.org/MediaObject', granted) },
+        crates: { [id]: crate(id, 'File') },
+      });
+      const { wrapper } = await mountView(FileView, `/file?id=${encodeURIComponent(id)}`);
+
+      expect(wrapper.findComponent(FileResolve).exists()).toBe(true);
+      expect(wrapper.findComponent(FileResolve).element.compareDocumentPosition(wrapper.find('h1').element)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      expect(wrapper.find('h1').text()).toBe('Crate name');
+      const findSection = (title: string) =>
+        wrapper.findAll('section').find((section) => {
+          const heading = section.find('h2');
+          return heading.exists() && heading.text() === title;
+        });
+      const detailsSection = findSection('Details');
+      const relationshipsSection = findSection('Relationships');
+
+      expect(detailsSection?.find('ul').exists()).toBe(true);
+      expect(relationshipsSection?.text()).toContain('Collection');
+      expect(relationshipsSection?.text()).toContain('Parent collection');
+    });
   });
 
   it('drops crate meta tags from the previous page when navigating to a restricted page', async () => {

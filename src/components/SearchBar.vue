@@ -9,7 +9,6 @@ const emit = defineEmits(['updateSearchInput', 'doSearch', 'setSearchParams', 'r
 
 const { searchInput } = defineProps<{
   searchInput: string;
-  isMap: boolean;
 }>();
 
 // You can't bind to a prop
@@ -53,9 +52,8 @@ watch(
         </label>
       </el-row>
 
-      <el-row v-if="!isMap || capabilitiesStore.hasAdvancedSearch" :justify="isMap ? 'end' : 'space-between'" :gutter="0" align="middle"
-        class="pt-2 pr-2">
-        <el-button v-if="!isMap" link @click="emit('resetSearch')">{{ t('search.resetSearch') }}</el-button>
+      <el-row justify="space-between" :gutter="0" align="middle" class="pt-2 pr-2">
+        <el-button link @click="emit('resetSearch')">{{ t('search.resetSearch') }}</el-button>
         <el-button v-if="capabilitiesStore.hasAdvancedSearch" link
           @click="emit('setSearchParams', { advancedSearchEnabled: true })" class="cursor-pointer">
           {{ t('search.advanced') }}

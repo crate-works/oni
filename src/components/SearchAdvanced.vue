@@ -14,6 +14,7 @@ import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const { t } = useI18n();
 const capabilitiesStore = useCapabilitiesStore();
+const emit = defineEmits(['resetSearch']);
 
 const { setSearchParams, advancedSearchLines } = defineProps<{
   advancedSearchLines: AdvancedSearchLine[];
@@ -52,6 +53,13 @@ const clearSearch = () => {
   localAdvancedSearchLines.value = [{ ...blankAdvancedSearchLine }];
   advancedSearchQuery.value = generateQueryString(localAdvancedSearchLines.value);
 };
+
+watch(
+  () => advancedSearchLines,
+  (lines) => {
+    localAdvancedSearchLines.value = lines.map((line) => ({ ...line }));
+  },
+);
 
 watch(
   localAdvancedSearchLines,
@@ -127,7 +135,8 @@ watch(
           <span class="text-xl">{{ t('common.search') }} &nbsp;<font-awesome-icon icon="fa fa-search" /></span>
         </el-button>
       </el-row>
-      <el-row class="p-2" :justify="'end'" :gutter="10" :align="'middle'">
+      <el-row class="p-2" :justify="'space-between'" :gutter="10" :align="'middle'">
+        <el-button link @click="emit('resetSearch')">{{ t('search.resetSearch') }}</el-button>
         <el-button @click="setSearchParams({ advancedSearchEnabled: false })" class="cursor-pointer">
           {{ t('searchAdvanced.switchToBasic') }}
         </el-button>

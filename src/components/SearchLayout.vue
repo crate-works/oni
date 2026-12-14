@@ -168,13 +168,13 @@ const toggleType = (option: TypeFilter) => {
         </div>
       </div>
       <div v-show="!advancedSearchEnabled" class="mx-auto my-4 w-2/3">
-        <SearchBar ref="searchBar" :searchInput="searchInput" :isMap="isMap" class="grow justify-items-center items-center m-4"
+        <SearchBar ref="searchBar" :searchInput="searchInput" class="grow justify-items-center items-center m-4"
           @set-search-params="setSearchParams" @update-search-input="onInputChange" @do-search="updateRoutes"
           @reset-search="resetSearch" searchPath="search" />
       </div>
       <div v-show="advancedSearchEnabled" class="mx-auto my-4 w-2/3">
         <SearchAdvanced :advancedSearch="advancedSearchEnabled" :advancedSearchLines="advancedSearchLines"
-          :setSearchParams="setSearchParams" />
+          :setSearchParams="setSearchParams" @reset-search="resetSearch" />
       </div>
       <div v-if="typeFilters.length" class="mx-auto my-4 w-2/3">
         <div role="group" :aria-label="t('search.typeFilter')" class="flex flex-wrap justify-center gap-x-4 gap-y-2">
@@ -336,12 +336,6 @@ const toggleType = (option: TypeFilter) => {
             </el-col>
           </el-row>
         </div>
-
-        <el-row :span="24" class="pt-2 flex gap-4 pb-2" v-if="!isMap && advancedSearchEnabled">
-          <el-button-group class="my-1">
-            <el-button type="default" v-on:click="resetSearch">{{ t('search.resetSearch') }}</el-button>
-          </el-button-group>
-        </el-row>
 
         <div class="py-0 w-full pb-2" v-if="!isMap">
           <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="pagedTotal"

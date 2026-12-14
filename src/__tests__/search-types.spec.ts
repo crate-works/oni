@@ -1,4 +1,5 @@
 import { flushPromises, type VueWrapper } from '@vue/test-utils';
+import * as L from 'leaflet';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type RouteLocationNormalized, RouterView } from 'vue-router';
@@ -10,6 +11,7 @@ vi.mock('@/configuration', async () => {
 });
 
 import SearchAdvanced from '@/components/SearchAdvanced.vue';
+import SearchBar from '@/components/SearchBar.vue';
 import SearchLayout from '@/components/SearchLayout.vue';
 import { ui } from '@/configuration';
 import { requireGeo } from '@/router/map-guard';
@@ -64,6 +66,35 @@ describe('advanced search', () => {
     const { fetchMock } = await mount(SearchView, searchUrl({ a: [line('all_fields', '')] }));
 
     expect(lastRequestBody(fetchMock, '/search')?.query).toBe('');
+  });
+
+  it('resets the advanced search and filters from the advanced controls', async () => {
+    const { wrapper, fetchMock, router } = await mount(
+      SearchView,
+      searchUrl({ a: [line('name', 'West Alor')], f: { inLanguage: ['English'] } }),
+    );
+    const advanced = wrapper.findComponent(SearchAdvanced);
+    const reset = findButton(advanced, 'RESET SEARCH');
+
+    expect(reset?.isVisible()).toBe(true);
+    await reset?.trigger('click');
+    await flushPromises();
+
+    expect(router.currentRoute.value.query).toEqual({});
+    expect(lastRequestBody(fetchMock, '/search')).toMatchObject({ query: '', filters: {} });
+    expect(advanced.get<HTMLInputElement>('input:not([role="combobox"])').element.value).toBe('');
+
+    await advanced.get('input:not([role="combobox"])').setValue('fish');
+    await advanced
+      .findAll('button')
+      .find((button) => button.text().trim() === 'Search')
+      ?.trigger('click');
+    await flushPromises();
+    expect(lastRequestBody(fetchMock, '/search')?.query).toBe('(fish)');
+
+    await reset?.trigger('click');
+    await flushPromises();
+    expect(advanced.get<HTMLInputElement>('input:not([role="combobox"])').element.value).toBe('');
   });
 
   it('sends advanced lines in the query grammar, leaving out empty ones', async () => {
@@ -258,6 +289,33 @@ describe('configured type filters', () => {
 });
 
 describe('map search', () => {
+  it.each([
+    ['basic', '/map?q=fish', SearchBar],
+    ['advanced', searchUrl({ a: [line('name', 'fish')] }).replace('search', 'map'), SearchAdvanced],
+  ])('resets the %s search and map from the search controls', async (_, url, component) => {
+    const flyToBounds = vi.spyOn(L.Map.prototype, 'flyToBounds').mockReturnThis();
+    try {
+      const { wrapper, router, fetchMock } = await mountView(SearchMapView, url, {
+        capabilities: true,
+        attachTo: document.body,
+        api: {},
+      });
+      const controls = wrapper.findComponent(component);
+      const reset = findButton(controls, 'RESET SEARCH');
+
+      expect(reset?.isVisible()).toBe(true);
+      await reset?.trigger('click');
+      await flushPromises();
+
+      expect(router.currentRoute.value.path).toBe('/map');
+      expect(router.currentRoute.value.query).toEqual({});
+      expect(lastRequestBody(fetchMock, '/search')).toMatchObject({ query: '', filters: {} });
+      expect(flyToBounds).toHaveBeenCalledOnce();
+    } finally {
+      flyToBounds.mockRestore();
+    }
+  });
+
   it.each([
     ['search', SearchView, '/search'],
     ['list', ListView, '/list'],

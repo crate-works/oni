@@ -2,6 +2,9 @@
   "ui": {
     "title": "Oni Discovery Portal",
     "shortTitle": "Oni",
+    "logoTitle": "Oni",
+    "logoTitleClass": "font-semibold",
+    "logoTitleSize": "1.5rem",
     "splash": {
       "text": "Oni acknowledges all Aboriginal and Torres Strait Islander Traditional Custodians of Country and recognises their continuing connection to land, sea, culture and community. We pay our respects to Elders past and present.",
       "textClass": "text-5xl text-[#F4EDE4] pb-10",
@@ -51,6 +54,10 @@
     "login": {
       "enabled": true,
       "manageTermsAndConditions": false
+    },
+    "secondaryNavLink": {
+      "label": "Link Somewhere",
+      "href": "https://example.com"
     },
     "topNavItems": [
       {

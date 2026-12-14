@@ -170,6 +170,9 @@ const uiSchema = z.strictObject({
   home: homeSchema.optional(),
   logoFilename: z.string().optional(),
   logoLink: z.url().optional(),
+  logoTitle: z.string().optional(),
+  logoTitleClass: z.string().optional(),
+  logoTitleSize: z.string().optional(),
   showEllipsis: z.boolean().optional(),
   navHeight: z.string().optional(),
   help: helpSchema,
@@ -185,6 +188,12 @@ const uiSchema = z.strictObject({
   }),
   topNavItems: z.array(topNavItemSchema).optional(),
   topNavHome: z.string().optional(),
+  secondaryNavLink: z
+    .strictObject({
+      label: z.string().trim().min(1),
+      href: z.union([z.string().regex(/^\/(?!\/)\S*$/), z.url({ protocol: /^https?$/ })]),
+    })
+    .optional(),
   search: searchSchema,
   main: z.strictObject({
     byteFields: z.array(z.string()).optional(),

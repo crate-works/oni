@@ -64,6 +64,83 @@ describe('ui.search', () => {
   });
 });
 
+describe('ui.logoTitle', () => {
+  const loadWithTitle = (logoTitle: unknown) => {
+    vi.resetModules();
+
+    return loadSampleConfiguration(
+      () => import('@/configuration'),
+      (sample) => {
+        Object.assign(sample.ui, { logoTitle });
+      },
+    );
+  };
+
+  it('accepts an optional title', async () => {
+    const { ui } = await loadWithTitle('Oni');
+
+    expect(ui.logoTitle).toBe('Oni');
+  });
+
+  it('rejects a non-string title', async () => {
+    await expect(loadWithTitle(42)).rejects.toThrow();
+  });
+});
+
+describe('logo title styling', () => {
+  const loadWithStyle = (logoTitleClass: unknown, logoTitleSize: unknown) => {
+    vi.resetModules();
+
+    return loadSampleConfiguration(
+      () => import('@/configuration'),
+      (sample) => {
+        Object.assign(sample.ui, { logoTitleClass, logoTitleSize });
+      },
+    );
+  };
+
+  it('accepts a class and CSS font size', async () => {
+    const { ui } = await loadWithStyle('custom-title', '1.5rem');
+
+    expect(ui.logoTitleClass).toBe('custom-title');
+    expect(ui.logoTitleSize).toBe('1.5rem');
+  });
+
+  it.each([
+    [42, '1rem'],
+    ['custom-title', 42],
+  ])('rejects non-string styling %#', async (titleClass, titleSize) => {
+    await expect(loadWithStyle(titleClass, titleSize)).rejects.toThrow();
+  });
+});
+
+describe('ui.secondaryNavLink', () => {
+  const loadWithLink = (secondaryNavLink: unknown) => {
+    vi.resetModules();
+
+    return loadSampleConfiguration(
+      () => import('@/configuration'),
+      (sample) => {
+        Object.assign(sample.ui, { secondaryNavLink });
+      },
+    );
+  };
+
+  it.each(['/about', 'https://example.org/help'])('accepts a link to %s', async (href) => {
+    const { ui } = await loadWithLink({ label: 'Help', href });
+
+    expect(ui.secondaryNavLink).toEqual({ label: 'Help', href });
+  });
+
+  it.each([
+    { label: '', href: '/about' },
+    { label: 'Help', href: '//example.org' },
+    { label: 'Help', href: 'javascript:alert(1)' },
+  ])('rejects invalid link %#', async (link) => {
+    await expect(loadWithLink(link)).rejects.toThrow();
+  });
+});
+
 describe('ui.searchFields', () => {
   it('is rejected, as advanced search fields come from the API', async () => {
     vi.resetModules();

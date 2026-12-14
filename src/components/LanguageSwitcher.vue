@@ -45,8 +45,8 @@ const handleLocaleChange = (l: Locale) => {
 
 <style scoped>
 .el-dropdown {
-  height: 100%;
+  align-self: stretch;
   display: flex;
-  align-items: center;
+  align-items: stretch;
 }
 </style>

@@ -148,7 +148,7 @@ const toggleType = (option: TypeFilter) => {
 <template>
   <h1 class="sr-only">{{ t(isMap ? 'common.map' : 'common.search') }}</h1>
   <el-row :gutter="0" :offset="0" style="" class="pb-4 pt-0">
-    <el-col :span="24" :offset="0" class="bg-gray-100 px-3 py-4" data-scroll-to-top>
+    <el-col :span="24" :offset="0" class="relative mb-6 bg-gray-100 px-3 py-4" data-scroll-to-top>
       <div class="mx-auto w-2/3">
         <h2 class="pb-2 border-0 border-b-2 border-solid border-red-700 text-2xl uppercase">
           {{ t('search.searchForMaterials') }}
@@ -196,6 +196,10 @@ const toggleType = (option: TypeFilter) => {
           {{ t('search.typeFiltersUnavailable') }}
         </p>
       </div>
+      <svg class="pointer-events-none absolute left-0 top-full h-6 w-full fill-current text-gray-100"
+        viewBox="0 376 1440 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M6.21997 377.869C13 380.091 17.75 381.661 24.9301 380.19C37.9301 377.548 49.98 376.52 63.16 378.046C76.3401 379.571 90.2799 382.833 103.71 385.972C171.48 401.815 240.33 394.386 309.92 392.893C381.17 391.357 450.17 391.412 521.1 386.713C588.23 382.269 658.41 394.297 725.14 402.888C762.26 407.664 804.44 398.145 841.92 396.575C882.24 394.883 922.59 394.065 962.95 394.109C1017.93 394.176 1072.91 395.867 1127.8 399.306C1185.79 402.932 1243.96 408.515 1302.07 404.745C1358.52 401.075 1416.05 389.035 1471.68 377.924L1471.68 376.995L1472 376.995L1472 0L0 0L0 376.995C0.0100124 376.089 2.96997 376.807 6.21997 377.88L6.21997 377.869Z" />
+      </svg>
     </el-col>
 
     <el-col :xs="24" :sm="9" :md="9" :lg="7" :xl="7" :offset="0"

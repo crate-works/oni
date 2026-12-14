@@ -17,9 +17,13 @@ const {
   shortTitle = 'Oni',
   logoFilename,
   logoLink,
+  logoTitle,
+  logoTitleClass,
+  logoTitleSize,
   navHeight = '50px',
   topNavHome = '/',
   topNavItems = [],
+  secondaryNavLink,
   subHelpLinks,
   showEllipsis = false,
 } = ui;
@@ -33,19 +37,20 @@ const showLanguageSwitcher = computed(() => {
 </script>
 
 <template>
-  <el-menu id="top_menu" mode="horizontal" :ellipsis="showEllipsis" :default-active="route.name" :router="true"
-    :style="{ height: navHeight }">
-    <template v-if="logoLink">
-      <a :href="logoLink" class="flex items-center px-5" :style="{ height: navHeight }">
-        <img class="h-full object-cover py-2" :src="logoSrc" :alt="shortTitle || 'Oni'" />
-      </a>
-      <el-menu-item index="home" :route="topNavHome">
-        <span>{{ t('nav.home') }}</span>
-      </el-menu-item>
-    </template>
-    <el-menu-item v-else index="home" :route="topNavHome" class="gap-8">
-      <img class="h-full object-cover py-2" :src="logoSrc" :alt="shortTitle || 'Oni'" />
-      <span class="hidden md:inline">{{ t('nav.home') }}</span>
+  <div class="flex flex-col items-center bg-white pt-3">
+    <a v-if="logoLink" :href="logoLink" class="max-w-full" :style="{ height: navHeight }">
+      <img class="h-full max-w-full object-contain py-2" :src="logoSrc" :alt="shortTitle || 'Oni'" />
+    </a>
+    <RouterLink v-else :to="topNavHome" class="max-w-full" :style="{ height: navHeight }">
+      <img class="h-full max-w-full object-contain py-2" :src="logoSrc" :alt="shortTitle || 'Oni'" />
+    </RouterLink>
+    <p v-if="logoTitle" class="pb-2 text-center" :class="logoTitleClass" :style="{ fontSize: logoTitleSize }">
+      {{ logoTitle }}
+    </p>
+  </div>
+  <el-menu id="top_menu" mode="horizontal" :ellipsis="showEllipsis" :default-active="route.name" :router="true">
+    <el-menu-item index="home" :route="topNavHome">
+      <span>{{ t('nav.home') }}</span>
     </el-menu-item>
 
     <div class="flex-auto" />
@@ -68,9 +73,29 @@ const showLanguageSwitcher = computed(() => {
 
     <LanguageSwitcher v-if="showLanguageSwitcher" />
   </el-menu>
+  <div class="min-h-8 bg-gray-200 px-5 py-1 text-gray-800">
+    <template v-if="secondaryNavLink">
+      <RouterLink v-if="secondaryNavLink.href.startsWith('/')" :to="secondaryNavLink.href"
+        class="hover:text-gray-600">
+        {{ secondaryNavLink.label }}
+      </RouterLink>
+      <a v-else :href="secondaryNavLink.href" class="hover:text-gray-600">{{ secondaryNavLink.label }}</a>
+    </template>
+  </div>
 </template>
 
 <style>
+#top_menu {
+  height: auto;
+}
+
+#top_menu > .el-menu-item,
+#top_menu > .el-sub-menu > .el-sub-menu__title {
+  height: auto;
+  line-height: normal;
+  padding-block: 0.25rem;
+}
+
 .el-menu-item a {
   display: block;
 }

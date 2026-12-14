@@ -150,9 +150,9 @@ const toggleType = (option: TypeFilter) => {
   <el-row :gutter="0" :offset="0" style="" class="pb-4 pt-0">
     <el-col :span="24" :offset="0" class="bg-gray-100 px-3 py-4" data-scroll-to-top>
       <div class="mx-auto w-2/3">
-        <h1 class="pb-2 border-0 border-b-2 border-solid border-red-700 text-2xl uppercase">
+        <h2 class="pb-2 border-0 border-b-2 border-solid border-red-700 text-2xl uppercase">
           {{ t('search.searchForMaterials') }}
-        </h1>
+        </h2>
         <div v-if="Object.keys(filters || {}).length > 0" v-show="!filtersChanged" class="py-2">
           <span class="my-1 mr-1">{{ t('search.filteringBy') }}</span>
           <el-button-group class="my-1 mr-2" v-for="(filter, filterKey) of filters" :key="filterKey">

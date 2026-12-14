@@ -149,6 +149,7 @@ describe('configured type filters', () => {
   });
 
   it('hides the selector without configured options', async () => {
+    ui.search = { searchDetails: [] };
     const { wrapper } = await mount(SearchView, '/search');
 
     expect(wrapper.find('[aria-label="Filter by type"]').exists()).toBe(false);

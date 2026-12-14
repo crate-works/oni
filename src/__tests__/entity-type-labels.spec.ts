@@ -1,4 +1,4 @@
-import { flushPromises } from '@vue/test-utils';
+import { flushPromises, type VueWrapper } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/configuration', async () => {
@@ -7,9 +7,10 @@ vi.mock('@/configuration', async () => {
   return loadSampleConfiguration(() => vi.importActual('@/configuration'));
 });
 
+import EntitySummary from '@/components/EntitySummary.vue';
 import SearchMapView from '@/views/SearchMapView.vue';
 import SearchView from '@/views/SearchView.vue';
-import { mountView, type Wrapper } from './view-harness';
+import { mountView } from './view-harness';
 
 const entityOfType = (entityType: string) => ({
   id: `https://example.test/${encodeURIComponent(entityType)}`,
@@ -31,12 +32,8 @@ const searchResponse = (entityTypes: string[], geohashGrid = {}) => ({
 const searchFor = (entityTypes: string[], locales?: Record<string, object>) =>
   mountView(SearchView, '/search', { capabilities: true, api: { search: searchResponse(entityTypes), locales } });
 
-const resultTypes = (wrapper: Wrapper) =>
-  wrapper
-    .findAll('p')
-    .map((p) => p.text())
-    .filter((text) => text.startsWith('Type:'))
-    .map((text) => text.replace(/^Type:\s*/, ''));
+const resultTypes = (wrapper: VueWrapper) =>
+  wrapper.findAllComponents(EntitySummary).map((summary) => summary.get('p').text());
 
 describe('entity type labels', () => {
   it('shows a known type by its name rather than its URI', async () => {

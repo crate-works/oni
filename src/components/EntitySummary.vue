@@ -40,11 +40,7 @@ const entityTypeIcons: Record<string, string> = {
 
 const entityTypeIcon = computed(() => entityTypeIcons[entity.entityType] ?? 'fa-cube');
 const previewImageUrl = ref<string>();
-const entityTypeLabel = computed(() => {
-  const parts = entity.entityType.split(/[/#]/).filter(Boolean);
-
-  return (parts[parts.length - 1] || entity.entityType).toUpperCase();
-});
+const entityTypeLabel = computed(() => getEntityTypeLabel(entity.entityType, t));
 const extractPaths = (value: unknown): string[] => {
   if (typeof value === 'string') {
     return [value];
@@ -155,15 +151,15 @@ const hiddenSegmentCount = computed(() => segments.value.length - VISIBLE_SEGMEN
           </div>
           <div class="min-w-0 flex-1">
             <el-row :align="'middle'">
-              <p class="font-normal text-gray-700">{{ entityTypeLabel }}</p>
+              <p class="font-normal text-gray-700 uppercase">{{ entityTypeLabel }}</p>
             </el-row>
             <el-row :align="'middle'">
-              <h5 class="text-2xl font-medium">
+              <h3 class="text-2xl font-medium">
                 <router-link :to="getEntityUrl(entity)"
                   class="text-blue-600 hover:text-blue-800 wrap-break-word">
                   {{ entity.name || entity.id }}
                 </router-link>
-              </h5>
+              </h3>
             </el-row>
 
             <el-row align="middle" v-if="entity.author?.length">

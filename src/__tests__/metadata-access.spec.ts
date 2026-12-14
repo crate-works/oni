@@ -246,10 +246,13 @@ describe('page title', () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
       );
       expect(wrapper.find('h1').text()).toBe('Crate name');
-      const detailsSection = wrapper.findAll('section').find((section) => section.find('h2').text() === 'Details');
-      const relationshipsSection = wrapper
-        .findAll('section')
-        .find((section) => section.find('h2').text() === 'Relationships');
+      const findSection = (title: string) =>
+        wrapper.findAll('section').find((section) => {
+          const heading = section.find('h2');
+          return heading.exists() && heading.text() === title;
+        });
+      const detailsSection = findSection('Details');
+      const relationshipsSection = findSection('Relationships');
 
       expect(detailsSection?.find('ul').exists()).toBe(true);
       expect(relationshipsSection?.text()).toContain('Collection');

@@ -1,7 +1,7 @@
 import { useGtm } from '@gtm-support/vue-gtm';
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { type LocationQueryRaw, useRoute, useRouter } from 'vue-router';
+import { isNavigationFailure, type LocationQueryRaw, NavigationFailureType, useRoute, useRouter } from 'vue-router';
 import { RELEVANCE, type SortOrder, toRequestFilters, windowedLimit, yearFromFilterValue } from '@/capabilities';
 import { useIsCurrentView } from '@/composables/current-view';
 import { useRoutePagination } from '@/composables/route-pagination';
@@ -208,7 +208,10 @@ export const useSearch = (searchType: 'list' | 'map') => {
       query.bb = encodeURIComponent(JSON.stringify(boundingBox.value));
     }
 
-    await router.push({ path: isMap ? 'map' : 'search', query, replace: true });
+    const failure = await router.push({ path: isMap ? 'map' : 'search', query, replace: true });
+    if (filtersChanged.value && isNavigationFailure(failure, NavigationFailureType.duplicated)) {
+      await search();
+    }
   };
 
   const setSearchParams = (options: SetSearchParamsOptions) => {

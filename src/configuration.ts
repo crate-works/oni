@@ -229,9 +229,9 @@ const uiSchema = z.strictObject({
       preferredPhotoField: z.string().optional(),
     })
     .optional(),
+  downloader: z.strictObject({ url: z.httpUrl() }).optional(),
   features: z
     .strictObject({
-      hasZipDownload: z.boolean().optional(),
       hasAnnouncements: z.boolean().optional(),
       disableMaps: z.boolean().optional(),
     })

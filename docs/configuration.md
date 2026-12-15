@@ -37,6 +37,7 @@ at the repo root.
     - [Analytics (Optional)](#analytics-optional)
     - [Sentry Error Tracking (Optional)](#sentry-error-tracking-optional)
     - [Presentation (Optional)](#presentation-optional)
+    - [Downloader (Optional)](#downloader-optional)
     - [Features (Optional)](#features-optional)
     - [Pagination (Optional)](#pagination-optional)
   - [API Configuration](#api-configuration)
@@ -791,13 +792,36 @@ Configure display and rendering behavior for specific views.
 }
 ```
 
+### Downloader (Optional)
+
+Links collection and object pages to a
+[CrateWorks Downloader](https://github.com/crate-works/downloader), where
+visitors choose many files and receive them as an emailed zip.
+
+| Field               | Type   | Required | Description                                                                                                                                                                                             |
+| ------------------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui.downloader.url` | string | No       | The Downloader's root URL. When set, collection and object pages show a Downloads card linking to `<url>?id=<entity id>`. When unset, there is no Downloads card. Can be set with `ONI_DOWNLOADER_URL`. |
+
+**Example:**
+
+```json
+{
+  "ui": {
+    "downloader": {
+      "url": "https://downloader.example.com/"
+    }
+  }
+}
+```
+
+This replaces `ui.features.hasZipDownload`, which is no longer accepted.
+
 ### Features (Optional)
 
 Enable or disable specific features.
 
 | Field                          | Type    | Required | Description                                                                                                                                                                                                                                 |
 | ------------------------------ | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ui.features.hasZipDownload`   | boolean | No       | Whether to enable ZIP download functionality                                                                                                                                                                                                |
 | `ui.features.hasAnnouncements` | boolean | No       | Whether to fetch and display site-wide announcements (e.g. downtime warnings) on app boot. Requires the backend to implement [`GET /announcements`](./api-extensions.md#get-announcements).                                                 |
 | `ui.features.disableMaps`      | boolean | No       | Disable all map features (the `/map` route, the list/map view toggle, and embedded location maps). Use for offline deployments (e.g. local-network Raspberry Pis) where OpenStreetMap tiles cannot be reached. Maps are enabled by default. |
 
@@ -807,7 +831,6 @@ Enable or disable specific features.
 {
   "ui": {
     "features": {
-      "hasZipDownload": true,
       "hasAnnouncements": true,
       "disableMaps": false
     }
@@ -938,6 +961,7 @@ sections they target are created if missing.
 | `ONI_SENTRY_DSN`         | `ui.sentry.dsn`                |
 | `ONI_SENTRY_ENVIRONMENT` | `ui.sentry.environment`        |
 | `ONI_GA_MEASUREMENT_ID`  | `ui.analytics.gaMeasurementId` |
+| `ONI_DOWNLOADER_URL`     | `ui.downloader.url`            |
 
 The mapping lives in [`docker/overrides.json`](../docker/overrides.json).
 

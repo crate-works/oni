@@ -8,12 +8,12 @@ import { useRoute } from 'vue-router';
 import CollectionMembers from '@/components/CollectionMembers.vue';
 import AccessCard from '@/components/cards/AccessCard.vue';
 import CitationCard from '@/components/cards/CitationCard.vue';
+import DownloaderCard from '@/components/cards/DownloaderCard.vue';
 import ManagementCard from '@/components/cards/ManagementCard.vue';
 import MemberOfCard from '@/components/cards/MemberOfCard.vue';
 import RetrieveDataMetadata from '@/components/cards/RetrieveDataMetadata.vue';
 import SummariesCard from '@/components/cards/SummariesCard.vue';
 import TakedownCard from '@/components/cards/TakedownCard.vue';
-import DownloadsModal from '@/components/DownloadsModal.vue';
 import MetaField from '@/components/MetaField.vue';
 import MemberOfLink from '@/components/widgets/MemberOfLink.vue';
 import { useEntityView } from '@/composables/useEntityView';
@@ -31,7 +31,7 @@ if (!api) {
   throw new Error('API instance not provided');
 }
 
-const { collection: config, features } = ui;
+const { collection: config } = ui;
 
 // vue-tsc 3.3.12+ mistypes the template when a static attribute contains "//"
 const pcdmCollection = 'http://pcdm.org/models#Collection';
@@ -41,7 +41,6 @@ const id = computed(() => route.query.id?.toString() ?? '');
 
 const errorDialogText = ref('');
 const errorDialogVisible = ref(false);
-const openDownloads = ref(false);
 const isLoading = ref(true);
 
 const metadata = ref<RoCrate | undefined>();
@@ -167,25 +166,9 @@ onMounted(fetchData);
         </el-col>
       </el-row>
 
-      <el-row :gutter="20" class="pb-5" v-if="features?.hasZipDownload && name != undefined">
+      <el-row v-if="ui.downloader" :gutter="20" class="pb-5">
         <el-col>
-          <el-card class="mx-10">
-            <h2 class="heading-section font-medium">{{ t('collection.downloads') }}
-              <el-tooltip class="box-item" effect="light" trigger="hover" :content="t('collection.downloadsTooltip')"
-                placement="top">
-                <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
-              </el-tooltip>
-            </h2>
-            <hr class="divider divider-gray pt-2" />
-
-            <DownloadsModal :simpleView="true" :id="id" idFieldName="@id" />
-
-            <el-link @click="openDownloads = !openDownloads" type="primary">
-              {{ t('collection.showAllDownloads') }}
-            </el-link>
-
-            <DownloadsModal :id="id" :idFieldName="'root'" v-model="openDownloads" />
-          </el-card>
+          <DownloaderCard :entity="entity" :downloaderUrl="ui.downloader.url" />
         </el-col>
       </el-row>
 

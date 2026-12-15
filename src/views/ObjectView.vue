@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import AccessCard from '@/components/cards/AccessCard.vue';
 import CitationCard from '@/components/cards/CitationCard.vue';
+import DownloaderCard from '@/components/cards/DownloaderCard.vue';
 import ManagementCard from '@/components/cards/ManagementCard.vue';
 import MemberOfCard from '@/components/cards/MemberOfCard.vue';
 import RetrieveDataMetadata from '@/components/cards/RetrieveDataMetadata.vue';
@@ -228,6 +229,12 @@ fetchdata();
       </el-row>
 
       <AccessCard :entity="entity" :metadata="metadata" />
+
+      <el-row v-if="ui.downloader" :gutter="20" class="pb-5">
+        <el-col>
+          <DownloaderCard :entity="entity" :downloaderUrl="ui.downloader.url" />
+        </el-col>
+      </el-row>
 
       <el-row v-if="metadata" :gutter="20" class="pb-5">
         <el-col>

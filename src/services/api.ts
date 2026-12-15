@@ -2,7 +2,6 @@ import { ROCrate } from 'ro-crate';
 
 import type { Filters } from '@/capabilities';
 import { api } from '@/configuration';
-import { parseContentSize } from '@/lib/tools';
 import type { SearchSegment } from '@/segments';
 import { forceRenewToken, getValidAccessToken } from '@/services/auth';
 import { useAuthStore } from '@/stores/auth';
@@ -146,20 +145,6 @@ type GetAnnouncementsResponse = {
 type AcceptTermsResponse = {
   accept: boolean;
 };
-
-export type GetZipMetaResponse =
-  | {
-      status: 'ok';
-      expandedSize: number | null;
-      numberOfFiles: number;
-      url: string;
-    }
-  | {
-      status: 'noAccess';
-    }
-  | {
-      status: 'notFound';
-    };
 
 type ROCratePerson = {
   '@type': string[];
@@ -342,33 +327,6 @@ export class ApiService {
     return terms;
   }
 
-  async getZipMeta(id: string): Promise<GetZipMetaResponse> {
-    const response = await this.#head(`/zip/${encodeURIComponent(id)}`);
-
-    if (response.status === 403) {
-      return { status: 'noAccess' };
-    }
-
-    if (response.status === 404) {
-      return { status: 'notFound' };
-    }
-
-    if (response.status !== 200) {
-      throw new Error(`Error fetching zip metadata: ${response.statusText}`);
-    }
-
-    const size = response.headers.get('Content-Length-Estimate') || '0';
-    const expandedSize = parseContentSize(Number.parseInt(size, 10));
-    const numberOfFiles = response.headers.get('Archive-File-Count') || '0';
-
-    return {
-      status: 'ok',
-      expandedSize,
-      numberOfFiles: Number.parseInt(numberOfFiles, 10),
-      url: response.url,
-    };
-  }
-
   async #getHeaders() {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
@@ -474,15 +432,5 @@ export class ApiService {
     }
 
     return data as T;
-  }
-
-  // NOTE: This is a bit different, consider refactoring if anything other than zip uses it
-  async #head(path: string) {
-    const headers = await this.#getHeaders();
-
-    const url = `${this.#apiUri}${path}`;
-    const response = await this.#fetchWithRetry(url, { method: 'HEAD', headers });
-
-    return response;
   }
 }

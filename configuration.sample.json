@@ -343,8 +343,10 @@
       },
       "zoom": 8
     },
+    "downloader": {
+      "url": "https://downloader.example.com/"
+    },
     "features": {
-      "hasZipDownload": true,
       "hasAnnouncements": false
     },
     "presentation": {

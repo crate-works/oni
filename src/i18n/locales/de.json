@@ -101,10 +101,7 @@
     "files": "Dateien",
     "content": "Inhalt",
     "contentTooltip": "Fasst einige der wichtigsten Metadaten der aktuellen Sammlung zusammen.",
-    "downloads": "Downloads",
-    "downloadsTooltip": "Downloads, die mit der aktuellen Sammlung verbunden sind. Wählen Sie Alle zugehörigen Downloads anzeigen, um die vollständige Liste der verfügbaren Downloads für die angegebene Sammlung anzuzeigen.",
     "objectsInCollection": "Objekte in der Sammlung",
-    "showAllDownloads": "Alle zugehörigen Downloads anzeigen",
     "subCollections": "Untersammlungen",
     "retrieveMetadata": "Metadaten abrufen (JSON)",
     "metadataLicensedAs": "Metadaten lizenziert als:"
@@ -121,7 +118,6 @@
     "retrieveMetadata": "Metadaten abrufen (JSON)"
   },
   "metadata": {
-    "name": "Name",
     "description": "Beschreibung",
     "datePublished": "Veröffentlichungsdatum",
     "dateCreated": "Erstellungsdatum",
@@ -163,13 +159,11 @@
     "openAccess": "Offener Zugang",
     "restricted": "Eingeschränkt"
   },
-  "downloads": {
-    "clickToDownload": "Klicken Sie hier, um das Element herunterzuladen.",
-    "files": "Dateien:",
-    "modalTitle": "Downloads für diese Sammlung",
-    "noDirectDownloads": "Keine direkten Downloads mit diesem Element verbunden.",
-    "noDownloadLink": "Dieses Element hat keinen direkten Download-Link.",
-    "zipNotFound": "Zip-Datei {name} nicht gefunden."
+  "downloader": {
+    "title": "Downloads",
+    "collectionLink": "Dateien aus dieser Sammlung herunterladen",
+    "objectLink": "Dateien aus diesem Objekt herunterladen",
+    "note": "Das Download-Tool bittet Sie, sich anzumelden, und sendet Ihnen dann eine ZIP-Datei mit den ausgewählten Dateien per E-Mail."
   },
   "citation": {
     "accessDate": "Zugriffsdatum:",

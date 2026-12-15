@@ -1,14 +1,5 @@
 import type { EntityType } from '@/services/api';
 
-const unitMultipliers = {
-  bytes: 1,
-  b: 1,
-  kb: 1024,
-  mb: 1024 ** 2,
-  gb: 1024 ** 3,
-  tb: 1024 ** 4,
-};
-
 export const formatFileSize = (bytes: number, locales = 'en') => {
   if (!bytes || bytes === 0) {
     return 'N/A';
@@ -53,32 +44,6 @@ export const shortenText = (input: string, { minLength = 0, maxLength = 24 } = {
   return input.length > maxLength ? `${input.slice(0, maxLength)}...` : input;
 };
 
-export const parseContentSize = (value: string | number) => {
-  if (typeof value === 'number' && !Number.isNaN(value)) {
-    return value; // Already in bytes
-  }
-
-  const regex = /^(\d+(?:\.\d+)?)(\s*)(bytes|b|kb|mb|gb|tb)$/i;
-
-  if (typeof value !== 'string') {
-    return null;
-  }
-
-  const match = value.trim().match(regex);
-  if (!match) {
-    return null;
-  }
-
-  if (!match[1] || !match[3]) {
-    return null;
-  }
-
-  const number = parseFloat(match[1]);
-  const unit = match[3].toLowerCase();
-
-  return number * (unitMultipliers[unit as keyof typeof unitMultipliers] || 1);
-};
-
 export const isAbsoluteUrl = (value: unknown) => {
   if (typeof value !== 'string' || /\s/.test(value)) {
     return false;
@@ -107,15 +72,17 @@ const entityTypeNames = new Map([
   ['http://schema.org/Person', 'person'],
 ]);
 
+export const getEntityTypeName = (entityType: string) => entityTypeNames.get(entityType);
+
 export const getEntityUrl = (entity: EntityType) =>
-  `/${entityTypeNames.get(entity.entityType) ?? 'entity'}?id=${encodeURIComponent(entity.id)}`;
+  `/${getEntityTypeName(entity.entityType) ?? 'entity'}?id=${encodeURIComponent(entity.id)}`;
 
 export const getEntityTypeLabel = (entityType: string | undefined, t: (key: string) => string) => {
   if (!entityType) {
     return '';
   }
 
-  const name = entityTypeNames.get(entityType);
+  const name = getEntityTypeName(entityType);
 
   return name ? t(`${name}.title`) : entityType.split(/[#/]/).pop() || entityType;
 };

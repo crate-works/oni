@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { groupMediaTypesByIcon, isAbsoluteUrl } from '@/lib/tools';
+import { getTermName, groupMediaTypesByIcon, isAbsoluteUrl } from '@/lib/tools';
 
 describe('groupMediaTypesByIcon', () => {
   it('should collapse media types sharing an icon into one group', () => {
@@ -55,5 +55,22 @@ describe('isAbsoluteUrl', () => {
     expect(isAbsoluteUrl(undefined)).toBe(false);
     expect(isAbsoluteUrl(42)).toBe(false);
     expect(isAbsoluteUrl({ '@id': 'https://example.org' })).toBe(false);
+  });
+});
+
+describe('getTermName', () => {
+  it('is the fragment of a term URL, as written', () => {
+    expect(getTermName('https://w3id.org/ldac/terms#SpokenLanguage')).toBe('SpokenLanguage');
+    expect(getTermName('https://example.test/terms#Gälpu')).toBe('Gälpu');
+  });
+
+  it.each([
+    'https://www.nationalarchives.gov.uk/PRONOM/fmt/141',
+    'https://example.test/vocab#',
+    'arcp://name,corpus/#lang1',
+    'C# notes',
+    'SpokenLanguage',
+  ])('is the whole value for %s', (value) => {
+    expect(getTermName(value)).toBe(value);
   });
 });

@@ -11,7 +11,7 @@ import { mountView } from './view-harness';
 
 const id = 'https://catalog.example.test/repository/AA1/sub';
 
-const collection = (rootCollection: object | null) => ({
+const collection = (rootCollection: object | null, communicationMode = 'Song') => ({
   id,
   name: 'Collection name',
   entityType: 'http://pcdm.org/models#Collection',
@@ -19,7 +19,7 @@ const collection = (rootCollection: object | null) => ({
   rootCollection,
   access: { metadata: true, content: true },
   counts: { collections: 0, objects: 0, subCollections: 0, files: 0 },
-  communicationMode: ['Song'],
+  communicationMode: [communicationMode],
   mediaType: ['audio/x-wav'],
 });
 
@@ -31,19 +31,21 @@ const crate = {
   ],
 };
 
-const summaryFilters = async (rootCollection: object | null) => {
+const summaryLinks = async (record: object) => {
   const { wrapper } = await mountView(CollectionView, `/collection?id=${encodeURIComponent(id)}`, {
-    api: { records: { [id]: collection(rootCollection) }, crates: { [id]: crate } },
+    api: { records: { [id]: record }, crates: { [id]: crate } },
   });
 
-  return wrapper
-    .findAll('a[href^="/search?f="]')
-    .map((link) =>
-      JSON.parse(
-        decodeURIComponent(new URL(String(link.attributes('href')), 'http://localhost').searchParams.get('f') ?? ''),
-      ),
-    );
+  return wrapper.findAll('a[href^="/search?f="]').map((link) => ({
+    text: link.text(),
+    filters: JSON.parse(
+      decodeURIComponent(new URL(String(link.attributes('href')), 'http://localhost').searchParams.get('f') ?? ''),
+    ),
+  }));
 };
+
+const summaryFilters = async (rootCollection: object | null) =>
+  (await summaryLinks(collection(rootCollection))).map(({ filters }) => filters);
 
 describe('collection summary links', () => {
   it('filter by the root collection ID', async () => {
@@ -59,5 +61,14 @@ describe('collection summary links', () => {
     const filters = await summaryFilters(null);
 
     expect(filters).toEqual([{ communicationMode: ['Song'] }, { encodingFormat: ['audio/x-wav'] }]);
+  });
+
+  it('show a communication mode by its short name and filter by its URL', async () => {
+    const spoken = 'https://w3id.org/ldac/terms#SpokenLanguage';
+
+    expect(await summaryLinks(collection(null, spoken))).toContainEqual({
+      text: 'SpokenLanguage',
+      filters: { communicationMode: [spoken] },
+    });
   });
 });

@@ -56,6 +56,9 @@ export const isAbsoluteUrl = (value: unknown) => {
   }
 };
 
+// Only a fragment is a term's name: the last path segment of a licence or PRONOM URL means nothing alone.
+export const getTermName = (value: string) => (isAbsoluteUrl(value) && value.slice(value.indexOf('#') + 1)) || value;
+
 export const getBasePathUrl = (path: string) => {
   const base = import.meta.env.BASE_URL || '/';
   const normalizedBase = base === '/' ? '' : base.replace(/\/+$/, '');

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import PaginatedList from '@/components/PaginatedList.vue';
+import { getTermName } from '@/lib/tools';
 import type { EntityType } from '@/services/api';
 
 const { t } = useI18n();
@@ -32,7 +33,7 @@ const getSearchUrl = (filterName: string, filterValue: string) => {
       <li v-for="communicationMode in entity.communicationMode" class="ml-4 pl-2">
         <el-link underline="always" type="primary">
           <router-link :to="getSearchUrl('communicationMode', communicationMode)">
-            {{ communicationMode }}
+            {{ getTermName(communicationMode) }}
           </router-link>
         </el-link>
       </li>

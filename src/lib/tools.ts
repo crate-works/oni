@@ -94,6 +94,9 @@ const htmlEntities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '
 
 export const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => htmlEntities[char] as string);
 
+// The result can still contain markup characters, so render it as text, never as HTML.
+export const htmlToText = (html: string) => new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '';
+
 // NOTE: This assumes the array is never empty from a type perspective
 export const first = <T>(arr: T | T[]) => {
   if (!Array.isArray(arr)) {

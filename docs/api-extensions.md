@@ -223,9 +223,9 @@ omitted. The TypeScript types live in
 
 ### `communicationMode` — on every entity
 
-| Field               | Type                 | Description                                |
-| ------------------- | -------------------- | ------------------------------------------ |
-| `communicationMode` | `"Song" \| "Spoken"` | Communication mode of the entity's content |
+| Field               | Type     | Description                                                                                                                                                        |
+| ------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `communicationMode` | string[] | Communication modes of the entity's content, as names or term URLs (e.g. `"https://w3id.org/ldac/terms#SpokenLanguage"`, shown as `SpokenLanguage`). May be empty. |
 
 ### `mediaType` — on every entity
 

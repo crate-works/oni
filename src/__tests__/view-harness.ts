@@ -276,7 +276,7 @@ const mountWith = async (
     global: {
       plugins: [pinia, router, head, i18n, ElementPlus],
       provide: { api },
-      stubs: { 'font-awesome-icon': true },
+      stubs: { 'font-awesome-icon': true, 'manku-icon': true },
     },
   });
   await flushPromises();

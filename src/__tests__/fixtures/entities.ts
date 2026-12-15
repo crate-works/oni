@@ -9,7 +9,7 @@ export const record = (id: string, entityType: string, access: object) => ({
   access,
   counts: { collections: 0, objects: 0, subCollections: 0, files: 0 },
   language: ['English'],
-  communicationMode: 'Spoken',
+  communicationMode: ['Spoken'],
   mediaType: [],
   accessControl: 'Restricted',
 });

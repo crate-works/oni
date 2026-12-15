@@ -71,7 +71,7 @@ export type EntityType = {
     files: number;
   };
   language: Array<string>;
-  communicationMode: 'Song' | 'Spoken';
+  communicationMode: Array<string>;
   mediaType: Array<string>;
   accessControl: 'Public' | 'Restricted';
   searchExtra?: { score: number; highlight: Record<string, string[]>; segments?: SearchSegment[] };

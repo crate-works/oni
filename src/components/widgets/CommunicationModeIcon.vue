@@ -1,37 +1,29 @@
 <script setup lang="ts">
-const { communicationMode } = defineProps<{ communicationMode?: string }>();
+import { computed } from 'vue';
+import { getTermName } from '@/lib/tools';
 
-let iconName: string | undefined;
-let useMankuIcon = false;
+const { communicationMode } = defineProps<{ communicationMode: string }>();
 
-switch (communicationMode) {
-  case 'SpokenLanguage':
-  case 'WrittenLanguage':
-    useMankuIcon = true;
-    iconName = communicationMode;
-    break;
-  case 'SignedLanguage':
-    iconName = 'fa-hands-asl-interpreting';
-    break;
-  case 'Gesture':
-    iconName = 'fa-hand';
-    break;
-  case 'Song':
-    iconName = 'fa-music';
-    break;
-  case 'WhistledLanguage':
-    iconName = 'fa-face-kiss';
-    break;
-}
+const icons = new Map<string, { name: string; manku?: boolean }>([
+  ['SpokenLanguage', { name: 'SpokenLanguage', manku: true }],
+  ['WrittenLanguage', { name: 'WrittenLanguage', manku: true }],
+  ['SignedLanguage', { name: 'fa-hands-asl-interpreting' }],
+  ['Gesture', { name: 'fa-hand' }],
+  ['Song', { name: 'fa-music' }],
+  ['WhistledLanguage', { name: 'fa-face-kiss' }],
+]);
+
+const mode = computed(() => getTermName(communicationMode));
+const icon = computed(() => icons.get(mode.value));
 </script>
 
 <template>
-  <span v-if="iconName" class="p-1 m-1">
+  <span v-if="icon" class="p-1 m-1">
     <span class="justify-center">
-      <el-tooltip class="box-item" effect="light" :content="`CommunicationMode: ${communicationMode}`"
+      <el-tooltip class="box-item" effect="light" :content="`CommunicationMode: ${mode}`"
         placement="bottom">
-        <manku-icon v-if="useMankuIcon" :name="iconName" size="40" fill="grey" />
-        <font-awesome-icon v-else :icon="['fa-solid', iconName]" size="2x" style="color: rgba(0,0,0,0.55);" />
+        <manku-icon v-if="icon.manku" :name="icon.name" size="40" fill="grey" />
+        <font-awesome-icon v-else :icon="['fa-solid', icon.name]" size="2x" style="color: rgba(0,0,0,0.55);" />
       </el-tooltip>
     </span>
   </span>

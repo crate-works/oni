@@ -101,10 +101,7 @@
     "files": "Files",
     "content": "Content",
     "contentTooltip": "Summarises some of the key metadata of the current collection.",
-    "downloads": "Downloads",
-    "downloadsTooltip": "Downloads associated with the current collection. Select Show All Related Downloads to view the complete list of downloads available for the given collection.",
     "objectsInCollection": "Objects in Collection",
-    "showAllDownloads": "Show All Related Downloads",
     "subCollections": "Sub Collections",
     "retrieveMetadata": "Retrieve Metadata (JSON)",
     "metadataLicensedAs": "Metadata licensed as:"
@@ -121,7 +118,6 @@
     "retrieveMetadata": "Retrieve Metadata (JSON)"
   },
   "metadata": {
-    "name": "Name",
     "description": "Description",
     "datePublished": "Date Published",
     "dateCreated": "Date Created",
@@ -163,13 +159,11 @@
     "openAccess": "Open access",
     "restricted": "Restricted"
   },
-  "downloads": {
-    "clickToDownload": "Click to download item.",
-    "files": "Files:",
-    "modalTitle": "Downloads for this Collection",
-    "noDirectDownloads": "No direct downloads associated with this item.",
-    "noDownloadLink": "This item does not have a direct download link.",
-    "zipNotFound": "Zip file {name} not found."
+  "downloader": {
+    "title": "Downloads",
+    "collectionLink": "Download files from this collection",
+    "objectLink": "Download files from this object",
+    "note": "The Downloader asks you to sign in, then emails you a zip of the files you choose."
   },
   "citation": {
     "accessDate": "Access Date:",

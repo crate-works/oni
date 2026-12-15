@@ -23,6 +23,7 @@ describe('applyOverrides', () => {
       ONI_SENTRY_DSN: 'https://other@sentry.example.test/2',
       ONI_SENTRY_ENVIRONMENT: 'staging',
       ONI_GA_MEASUREMENT_ID: 'G-TEST',
+      ONI_DOWNLOADER_URL: 'https://downloader.example.test/',
     });
 
     expect(merged).toEqual({
@@ -34,6 +35,7 @@ describe('applyOverrides', () => {
         title: 'Oni',
         sentry: { dsn: 'https://other@sentry.example.test/2', tracesSampleRate: 0.1, environment: 'staging' },
         analytics: { gaMeasurementId: 'G-TEST' },
+        downloader: { url: 'https://downloader.example.test/' },
       },
     });
   });

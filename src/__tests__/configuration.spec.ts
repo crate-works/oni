@@ -107,6 +107,39 @@ describe('ui.home.map', () => {
   });
 });
 
+describe('ui.downloader', () => {
+  const loadWithUi = (ui: Record<string, unknown>) => {
+    vi.resetModules();
+
+    return loadSampleConfiguration(
+      () => import('@/configuration'),
+      (sample) => {
+        Object.assign(sample.ui, ui);
+      },
+    );
+  };
+
+  it('is optional', async () => {
+    const { ui } = await loadWithUi({ downloader: undefined });
+
+    expect(ui.downloader).toBeUndefined();
+  });
+
+  it('accepts a URL', async () => {
+    const { ui } = await loadWithUi({ downloader: { url: 'https://downloader.example.test/' } });
+
+    expect(ui.downloader?.url).toBe('https://downloader.example.test/');
+  });
+
+  it.each(['', 'not a url', 'downloader.example.test', 'javascript:alert(1)'])('rejects the URL %j', async (url) => {
+    await expect(loadWithUi({ downloader: { url } })).rejects.toThrow();
+  });
+
+  it('rejects features.hasZipDownload, which it replaces', async () => {
+    await expect(loadWithUi({ features: { hasZipDownload: true } })).rejects.toThrow();
+  });
+});
+
 describe('load failures', () => {
   it('names each invalid field', async () => {
     vi.resetModules();

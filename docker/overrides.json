@@ -4,5 +4,6 @@
   "ONI_OIDC_CLIENT_ID": ["api", "oidc", "clientId"],
   "ONI_SENTRY_DSN": ["ui", "sentry", "dsn"],
   "ONI_SENTRY_ENVIRONMENT": ["ui", "sentry", "environment"],
-  "ONI_GA_MEASUREMENT_ID": ["ui", "analytics", "gaMeasurementId"]
+  "ONI_GA_MEASUREMENT_ID": ["ui", "analytics", "gaMeasurementId"],
+  "ONI_DOWNLOADER_URL": ["ui", "downloader", "url"]
 }

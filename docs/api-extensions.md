@@ -35,7 +35,6 @@ this project's extensions — they are documented in full in
 
 - [Which extensions you need](#which-extensions-you-need)
 - [Endpoint reference](#endpoint-reference)
-  - [`HEAD /zip/{id}`](#head-zipid)
   - [`GET /user/terms`](#get-userterms)
   - [`POST /user/terms/accept`](#post-usertermsaccept)
   - [`GET /announcements`](#get-announcements)
@@ -55,51 +54,12 @@ Which extensions a backend must implement depends on the frontend's
 
 | If `configuration.json` has…                                               | You must implement                                                                      |
 | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `ui.features.hasZipDownload: true`                                         | [`HEAD /zip/{id}`](#head-zipid)                                                         |
 | `ui.features.hasAnnouncements: true`                                       | [`GET /announcements`](#get-announcements)                                              |
 | `ui.login.enabled: true` **and** `ui.login.manageTermsAndConditions: true` | [`GET /user/terms`](#get-userterms), [`POST /user/terms/accept`](#post-usertermsaccept) |
 | `api.rocrate.clientId` set                                                 | OIDC discovery on `api.rocrate.endpoint` — covered upstream                             |
 | _always_                                                                   | The [response shape additions](#response-shape-additions)                               |
 
 ## Endpoint reference
-
-### `HEAD /zip/{id}`
-
-Returns metadata for a downloadable ZIP archive of an object's files. The
-archive itself is fetched separately by following the response URL.
-
-**Gated by:** `ui.features.hasZipDownload`
-**Called from:** [`src/components/ZipLink.vue`](../src/components/ZipLink.vue)
-via `ApiService.getZipMeta()`
-([`src/services/api.ts:293`](../src/services/api.ts)).
-
-**Request**
-
-| Item            | Value                                                |
-| --------------- | ---------------------------------------------------- |
-| Method          | `HEAD`                                               |
-| Path            | `/zip/{id}` (`{id}` is URL-encoded)                  |
-| `Authorization` | `Bearer <token>` if the user is signed in (optional) |
-
-**Responses**
-
-| Status | Required headers / body                                                                                                                                                                 | Mapped client status |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `200`  | `Content-Length-Estimate: <bytes>` (integer, estimated unzipped size); `Archive-File-Count: <count>` (integer); the response `url` (after any redirects) is treated as the download URL | `ok`                 |
-| `403`  | empty                                                                                                                                                                                   | `noAccess`           |
-| `404`  | empty                                                                                                                                                                                   | `notFound`           |
-
-**Example**
-
-```http
-HEAD /zip/arcp%3A%2F%2Fname%2Ccorpus%2Fobject%2F123 HTTP/1.1
-Authorization: Bearer eyJhbGciOi...
-
-HTTP/1.1 200 OK
-Content-Length-Estimate: 482910733
-Archive-File-Count: 47
-Access-Control-Expose-Headers: Content-Length-Estimate, Archive-File-Count
-```
 
 ### `GET /user/terms`
 

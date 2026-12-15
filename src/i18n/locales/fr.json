@@ -101,10 +101,7 @@
     "files": "Fichiers",
     "content": "Contenu",
     "contentTooltip": "Résume certaines des métadonnées clés de la collection actuelle.",
-    "downloads": "Téléchargements",
-    "downloadsTooltip": "Téléchargements associés à la collection actuelle. Sélectionnez Afficher tous les téléchargements associés pour voir la liste complète des téléchargements disponibles pour la collection donnée.",
     "objectsInCollection": "Objets dans la collection",
-    "showAllDownloads": "Afficher tous les téléchargements associés",
     "subCollections": "Sous-collections",
     "retrieveMetadata": "Récupérer les métadonnées (JSON)",
     "metadataLicensedAs": "Métadonnées sous licence :"
@@ -121,7 +118,6 @@
     "retrieveMetadata": "Récupérer les métadonnées (JSON)"
   },
   "metadata": {
-    "name": "Nom",
     "description": "Description",
     "datePublished": "Date de publication",
     "dateCreated": "Date de création",
@@ -163,13 +159,11 @@
     "openAccess": "Accès ouvert",
     "restricted": "Restreint"
   },
-  "downloads": {
-    "clickToDownload": "Cliquez pour télécharger l'élément.",
-    "files": "Fichiers :",
-    "modalTitle": "Téléchargements pour cette collection",
-    "noDirectDownloads": "Aucun téléchargement direct associé à cet élément.",
-    "noDownloadLink": "Cet élément n'a pas de lien de téléchargement direct.",
-    "zipNotFound": "Fichier zip {name} introuvable."
+  "downloader": {
+    "title": "Téléchargements",
+    "collectionLink": "Télécharger les fichiers de cette collection",
+    "objectLink": "Télécharger les fichiers de cet objet",
+    "note": "L'outil de téléchargement vous demande de vous connecter, puis vous envoie par e-mail un zip des fichiers choisis."
   },
   "citation": {
     "accessDate": "Date d'accès :",

@@ -18,18 +18,16 @@ const editLink = computed(() => (editUrl ? editUrl.replace('{id}', entity.id) : 
 </script>
 
 <template>
-  <el-card v-if="isLoggedIn" :body-style="{ padding: '0px' }" class="mx-10 p-5">
+  <el-card v-if="isLoggedIn && editLink" :body-style="{ padding: '0px' }" class="mx-10 mb-5 p-5">
     <h2 class="heading-section font-medium">
       Management
     </h2>
     <hr class="divider divider-gray pt-2" />
     <ul>
       <li class="font-semibold">
-        <template v-if="editLink">
-          <el-link type="primary" :href="editLink" target="_blank" rel="noopener">
-            Edit
-          </el-link>
-        </template>
+        <el-link type="primary" :href="editLink" target="_blank" rel="noopener">
+          Edit
+        </el-link>
       </li>
     </ul>
   </el-card>

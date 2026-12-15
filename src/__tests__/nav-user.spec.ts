@@ -12,8 +12,8 @@ vi.mock('@/configuration', async () => {
 });
 
 import AppNav from '@/components/AppNav.vue';
-import { useAuthStore } from '@/stores/auth';
 import { ui } from '@/configuration';
+import { useAuthStore } from '@/stores/auth';
 import { mountView } from './view-harness';
 
 const page = (name: string) => ({ render: () => h('div', name) });
@@ -103,37 +103,37 @@ describe('navigation branding', () => {
   });
 });
 
-describe('secondary navigation', () => {
-  const originalLink = ui.secondaryNavLink;
+describe('top navigation link', () => {
+  const originalLink = ui.topNavLink;
 
   afterEach(() => {
-    ui.secondaryNavLink = originalLink;
+    ui.topNavLink = originalLink;
   });
 
-  it('shows the bar without a link when none is configured', async () => {
-    ui.secondaryNavLink = undefined;
-    const { wrapper } = await mountNav('/');
-
-    expect(wrapper.find('.bg-gray-200').exists()).toBe(true);
-    expect(wrapper.find('.bg-gray-200 a').exists()).toBe(false);
-  });
-
-  it('navigates to a configured app route', async () => {
-    ui.secondaryNavLink = { label: 'Objects', href: '/object?id=abc' };
+  it('is shown before Home and navigates to an app route', async () => {
+    ui.topNavLink = { label: 'Objects', href: '/object?id=abc' };
     const { wrapper, router } = await mountNav('/');
-    const link = wrapper.get('.bg-gray-200 a');
+    const items = wrapper.findAll('#top_menu > li');
 
-    expect(link.text()).toBe('Objects');
-    await link.trigger('click');
+    expect(items[0]?.text()).toBe('Objects');
+    expect(items[1]?.text()).toBe('Home');
+    await items[0]?.trigger('click');
     await flushPromises();
     expect(router.currentRoute.value.fullPath).toBe('/object?id=abc');
   });
 
-  it('renders a configured external link', async () => {
-    ui.secondaryNavLink = { label: 'Help', href: 'https://example.org/help' };
+  it('links to an external URL', async () => {
+    ui.topNavLink = { label: 'Help', href: 'https://example.org/help' };
     const { wrapper } = await mountNav('/');
 
-    expect(wrapper.get('.bg-gray-200 a').attributes('href')).toBe('https://example.org/help');
+    expect(wrapper.get('#top_menu > li:first-child a').attributes('href')).toBe('https://example.org/help');
+  });
+
+  it('is absent when not configured', async () => {
+    ui.topNavLink = undefined;
+    const { wrapper } = await mountNav('/');
+
+    expect(wrapper.get('#top_menu > li:first-child').text()).toBe('Home');
   });
 });
 

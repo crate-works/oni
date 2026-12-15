@@ -114,14 +114,14 @@ describe('logo title styling', () => {
   });
 });
 
-describe('ui.secondaryNavLink', () => {
-  const loadWithLink = (secondaryNavLink: unknown) => {
+describe('ui.topNavLink', () => {
+  const loadWithLink = (topNavLink: unknown) => {
     vi.resetModules();
 
     return loadSampleConfiguration(
       () => import('@/configuration'),
       (sample) => {
-        Object.assign(sample.ui, { secondaryNavLink });
+        Object.assign(sample.ui, { topNavLink });
       },
     );
   };
@@ -129,7 +129,7 @@ describe('ui.secondaryNavLink', () => {
   it.each(['/about', 'https://example.org/help'])('accepts a link to %s', async (href) => {
     const { ui } = await loadWithLink({ label: 'Help', href });
 
-    expect(ui.secondaryNavLink).toEqual({ label: 'Help', href });
+    expect(ui.topNavLink).toEqual({ label: 'Help', href });
   });
 
   it.each([

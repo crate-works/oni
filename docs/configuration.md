@@ -166,24 +166,22 @@ The map preview fits [`ui.mapConfig.boundingBox`](#map-configuration) and shows 
 
 ### Navigation
 
-| Field                       | Type   | Required | Description                                        |
-| --------------------------- | ------ | -------- | -------------------------------------------------- |
-| `ui.topNavItems`            | array  | No       | Navigation menu items for the top navigation bar   |
-| `ui.topNavItems[].route`    | string | Yes      | Route path or query string for the navigation item |
-| `ui.topNavItems[].display`  | string | Yes      | Display text for the navigation item               |
-| `ui.topNavHome`             | string | No       | Custom home route override                         |
-| `ui.secondaryNavLink`       | object | No       | Link shown in the bar below the main menu          |
-| `ui.secondaryNavLink.label` | string | Yes      | Link text                                          |
-| `ui.secondaryNavLink.href`  | string | Yes      | App route starting with `/`, or HTTP(S) URL        |
-
-The bar is shown even when `ui.secondaryNavLink` is omitted.
+| Field                      | Type   | Required | Description                                        |
+| -------------------------- | ------ | -------- | -------------------------------------------------- |
+| `ui.topNavItems`           | array  | No       | Navigation menu items for the top navigation bar   |
+| `ui.topNavItems[].route`   | string | Yes      | Route path or query string for the navigation item |
+| `ui.topNavItems[].display` | string | Yes      | Display text for the navigation item               |
+| `ui.topNavHome`            | string | No       | Custom home route override                         |
+| `ui.topNavLink`            | object | No       | Link shown before Home in the top navigation bar   |
+| `ui.topNavLink.label`      | string | Yes      | Link text                                          |
+| `ui.topNavLink.href`       | string | Yes      | App route starting with `/`, or HTTP(S) URL        |
 
 **Example:**
 
 ```json
 {
   "ui": {
-    "secondaryNavLink": {
+    "topNavLink": {
       "label": "Link Somewhere",
       "href": "https://example.com"
     },

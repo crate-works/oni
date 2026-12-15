@@ -55,7 +55,7 @@
       "enabled": true,
       "manageTermsAndConditions": false
     },
-    "secondaryNavLink": {
+    "topNavLink": {
       "label": "Link Somewhere",
       "href": "https://example.com"
     },

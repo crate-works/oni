@@ -23,7 +23,7 @@ const {
   navHeight = '50px',
   topNavHome = '/',
   topNavItems = [],
-  secondaryNavLink,
+  topNavLink,
   subHelpLinks,
   showEllipsis = false,
 } = ui;
@@ -49,19 +49,26 @@ const showLanguageSwitcher = computed(() => {
     </p>
   </div>
   <el-menu id="top_menu" mode="horizontal" :ellipsis="showEllipsis" :default-active="route.name" :router="true">
-    <el-menu-item index="home" :route="topNavHome">
+    <el-menu-item v-if="topNavLink?.href.startsWith('/')" key="top-nav-link" :index="topNavLink.href">
+      {{ topNavLink.label }}
+    </el-menu-item>
+    <el-menu-item v-else-if="topNavLink" key="top-nav-link-external" index="top-nav-link" class="top-nav-link">
+      <a :href="topNavLink.href" @click.stop>{{ topNavLink.label }}</a>
+    </el-menu-item>
+
+    <el-menu-item key="home" index="home" :route="topNavHome">
       <span>{{ t('nav.home') }}</span>
     </el-menu-item>
 
-    <div class="flex-auto" />
+    <div key="spacer" class="flex-auto" />
 
     <el-menu-item v-for="topNavItem of topNavItems" :key="topNavItem.route" :index="topNavItem.route">
       {{ topNavItem.display }}
     </el-menu-item>
 
-    <NavUser v-if="isLoginEnabled" />
+    <div v-if="isLoginEnabled" key="user" class="flex items-center"><NavUser /></div>
 
-    <el-sub-menu index="help-sub">
+    <el-sub-menu key="help" index="help-sub">
       <template #title>{{ t('nav.help') }}</template>
 
       <el-menu-item index="about" route="/about">{{ t('nav.about') }}</el-menu-item>
@@ -71,17 +78,8 @@ const showLanguageSwitcher = computed(() => {
       </li>
     </el-sub-menu>
 
-    <LanguageSwitcher v-if="showLanguageSwitcher" />
+    <LanguageSwitcher v-if="showLanguageSwitcher" key="language" />
   </el-menu>
-  <div class="min-h-8 bg-gray-200 px-5 py-1 text-gray-800">
-    <template v-if="secondaryNavLink">
-      <RouterLink v-if="secondaryNavLink.href.startsWith('/')" :to="secondaryNavLink.href"
-        class="hover:text-gray-600">
-        {{ secondaryNavLink.label }}
-      </RouterLink>
-      <a v-else :href="secondaryNavLink.href" class="hover:text-gray-600">{{ secondaryNavLink.label }}</a>
-    </template>
-  </div>
 </template>
 
 <style>
@@ -98,5 +96,16 @@ const showLanguageSwitcher = computed(() => {
 
 .el-menu-item a {
   display: block;
+}
+
+/* The anchor fills the item so every click is a real navigation, not a router push. */
+#top_menu > .top-nav-link {
+  padding: 0;
+}
+
+#top_menu > .top-nav-link a {
+  padding: 0.25rem var(--el-menu-base-level-padding, 20px);
+  color: inherit;
+  text-decoration: none;
 }
 </style>

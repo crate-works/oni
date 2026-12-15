@@ -188,7 +188,7 @@ const uiSchema = z.strictObject({
   }),
   topNavItems: z.array(topNavItemSchema).optional(),
   topNavHome: z.string().optional(),
-  secondaryNavLink: z
+  topNavLink: z
     .strictObject({
       label: z.string().trim().min(1),
       href: z.union([z.string().regex(/^\/(?!\/)\S*$/), z.url({ protocol: /^https?$/ })]),

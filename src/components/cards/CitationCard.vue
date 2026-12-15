@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { first } from '@/lib/tools';
+import { first, htmlToText } from '@/lib/tools';
 import type { RoCrate } from '@/services/api';
 
 const { t } = useI18n();
@@ -21,45 +21,28 @@ const {
 
 const dialogVisible = ref(false);
 
-const suggestedCitation = () => {
-  if (!metadata.creditText?.length) {
-    return '';
-  }
+const suggestedCitations = () => (metadata.creditText ?? []).map(htmlToText);
 
-  const result = metadata.creditText.join('<br><br>');
-
-  return result;
-};
+const names = (people: RoCrate['author']) =>
+  people
+    ?.map((person) => first(person.name))
+    .filter(Boolean)
+    .join(', ');
 
 const bibliography = () => {
-  let author = '';
+  const contributor = metadata.author?.length
+    ? { label: t('citation.author'), value: names(metadata.author) }
+    : { label: t('citation.creator'), value: names(metadata.creator) };
 
-  if (metadata.author?.length) {
-    author = `<b>${t('citation.author')}</b> ${metadata.author
-      .map((a) => first(a.name))
-      .filter(Boolean)
-      .join(', ')}`;
-  } else if (metadata.creator?.length) {
-    author = `<b>${t('citation.creator')}</b> ${metadata.creator
-      .map((a) => first(a.name))
-      .filter(Boolean)
-      .join(', ')}`;
-  } else {
-    author = `<b>${t('citation.author')}</b> undefined`;
-  }
-
-  const title = `<b>${t('citation.titleField')}</b> ${first(metadata.name)}`;
-  const publishedDate = `<b>${t('citation.date')}</b> ${first(metadata.datePublished)}`;
-  const publisher = `<b>${t('citation.publisher')}</b> ${ui.title}`;
-  const url = `<b>${t('citation.locator')}</b> ${decodeURIComponent(window.location.href)}`;
-  const identifier = `<b>${t('citation.identifier')}</b> ${first(metadata.doi) || metadata['@id']}`;
-  const accessDate = `<b>${t('citation.accessDate')}</b> ${new Date().toISOString().split('T')[0]}`;
-
-  const variables = [author, title, publishedDate, publisher, url, identifier, accessDate];
-
-  const result = variables.filter((value) => !String(value).includes('undefined')).join(', ');
-
-  return result;
+  return [
+    contributor,
+    { label: t('citation.titleField'), value: first(metadata.name) },
+    { label: t('citation.date'), value: first(metadata.datePublished) },
+    { label: t('citation.publisher'), value: ui.title },
+    { label: t('citation.locator'), value: decodeURIComponent(window.location.href) },
+    { label: t('citation.identifier'), value: first(metadata.doi) || metadata['@id'] },
+    { label: t('citation.accessDate'), value: new Date().toISOString().split('T')[0] },
+  ].filter(({ value }) => value);
 };
 </script>
 
@@ -74,7 +57,7 @@ const bibliography = () => {
     <hr class="divider divider-gray pt-2" />
 
     <div v-if="metadata.creditText?.length">
-      <p>{{ suggestedCitation() }}</p>
+      <p v-for="citation of suggestedCitations()" :key="citation">{{ citation }}</p>
     </div>
 
     <el-link plain @click="dialogVisible = true" type="primary">
@@ -86,7 +69,7 @@ const bibliography = () => {
         <h3 class="font-medium">
           {{ t('citation.suggestedCitation') }}
         </h3>
-        <div v-html="suggestedCitation()" />
+        <p v-for="citation of suggestedCitations()" :key="citation">{{ citation }}</p>
         <hr class="divider divider-gray " />
       </div>
 
@@ -94,7 +77,9 @@ const bibliography = () => {
         {{ t('citation.bibliographicElements') }}
       </h3>
 
-      <div v-html="bibliography()"></div>
+      <div>
+        <span v-for="({ label, value }, index) of bibliography()" :key="label">{{ index ? ', ' : '' }}<b>{{ label }}</b> {{ value }}</span>
+      </div>
 
       <hr class="divider divider-gray" />
 

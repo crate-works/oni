@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router';
 import TruncatedList from '@/components/TruncatedList.vue';
 import AccessVerdict from '@/components/widgets/AccessVerdict.vue';
 import CommunicationModeIcon from '@/components/widgets/CommunicationModeIcon.vue';
+import HighlightedText from '@/components/widgets/HighlightedText.vue';
 import MediaTypeIcons from '@/components/widgets/MediaTypeIcons.vue';
 import { ui } from '@/configuration';
 import { getEntityTypeLabel, getEntityUrl } from '@/lib/tools';
@@ -121,8 +122,8 @@ const hiddenSegmentCount = computed(() => segments.value.length - VISIBLE_SEGMEN
                     <span class="max-w-[20ch] truncate" :title="segment.tier">{{ segment.tier }}</span>
                   </template>
                 </span>
-                <span v-if="segment.highlight" class="line-clamp-1 min-w-0"
-                  :class="segment.url ? 'group-hover:underline' : ''" v-html="'...' + segment.highlight + '...'" />
+                <HighlightedText v-if="segment.highlight" :fragment="segment.highlight" class="line-clamp-1 min-w-0"
+                  :class="segment.url ? 'group-hover:underline' : ''" />
               </component>
             </li>
             <li v-if="!segmentsExpanded && hiddenSegmentCount > 0" class="p-1">
@@ -135,7 +136,8 @@ const hiddenSegmentCount = computed(() => segments.value.length - VISIBLE_SEGMEN
 
         <el-row align="middle" v-else-if="entity.searchExtra?.highlight">
           <ul>
-            <li v-for="hl of Object.values(entity.searchExtra.highlight || {}).flat()" v-html="'...' + hl + '...'" class="p-2">
+            <li v-for="hl of Object.values(entity.searchExtra.highlight || {}).flat()" class="p-2">
+              <HighlightedText :fragment="hl" />
             </li>
           </ul>
         </el-row>

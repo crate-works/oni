@@ -68,6 +68,9 @@ The configuration file has two main sections:
 
 ### Management
 
+The Management card on collection and object pages shows signed-in users a link for editing the
+entity. Leave out `ui.management.editUrl` to hide the card.
+
 | Field                   | Type   | Required | Description                                                                                        |
 | ----------------------- | ------ | -------- | -------------------------------------------------------------------------------------------------- |
 | `ui.management.editUrl` | string | No       | URL template for editing content. Use `{id}` placeholder which will be replaced with the entity ID |

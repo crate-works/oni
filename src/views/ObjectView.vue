@@ -154,11 +154,7 @@ fetchdata();
     </el-col>
 
     <el-col :xs="24" :sm="24" :md="24" :lg="8" :xl="8">
-      <el-row v-if="ui.management" :gutter="20" class="pb-5">
-        <el-col>
-          <ManagementCard :entity="entity" />
-        </el-col>
-      </el-row>
+      <ManagementCard :entity="entity" />
 
       <AccessCard :entity="entity" :metadata="metadata" />
 

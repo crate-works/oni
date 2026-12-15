@@ -7,7 +7,7 @@ const { communicationMode } = defineProps<{ communicationMode: string }>();
 const icons = new Map<string, { name: string; manku?: boolean }>([
   ['SpokenLanguage', { name: 'SpokenLanguage', manku: true }],
   ['WrittenLanguage', { name: 'WrittenLanguage', manku: true }],
-  ['SignedLanguage', { name: 'fa-hands-asl-interpreting' }],
+  ['SignedLanguage', { name: 'fa-hands' }],
   ['Gesture', { name: 'fa-hand' }],
   ['Song', { name: 'fa-music' }],
   ['WhistledLanguage', { name: 'fa-face-kiss' }],

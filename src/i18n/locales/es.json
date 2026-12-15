@@ -115,6 +115,7 @@
     "files": "Archivos:",
     "metadataLicensedAs": "Metadatos con licencia como:",
     "otherObjectsInCollection": "Otros objetos en esta colección",
+    "otherObjectsFailed": "No se pudieron cargar los otros objetos.",
     "retrieveMetadata": "Recuperar metadatos (JSON)"
   },
   "metadata": {

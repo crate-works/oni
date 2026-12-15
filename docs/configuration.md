@@ -690,6 +690,18 @@ The `{url}` placeholder is automatically replaced with the URL-encoded current p
 }
 ```
 
+This text appears in the Citation dialog below a built-in explanation of the bibliographic elements. To
+replace that explanation, override `citation.formatExplanation` in the deployment's
+`/i18n/<locale>.json` (see [Runtime Locale Extension](../public/i18n/README.md)):
+
+```json
+{
+  "citation": {
+    "formatExplanation": "The identifier is the DOI where the item has one, otherwise its catalogue URL."
+  }
+}
+```
+
 ### Map Configuration
 
 Configure the geographical map display for spatial data.

@@ -172,7 +172,7 @@
     "bibliographicElements": "Éléments pour une référence bibliographique",
     "creator": "Créateur :",
     "date": "Date :",
-    "formatExplanation": "Les informations sur les Éléments pour une référence bibliographique ci-dessus fournissent les éléments spécifiques décrits par Schema.org, Datacite et Research Data Australia/ARDC. Datacite inclut également des éléments optionnels tels que l'éditeur et le format. L'identifiant fourni par PARADISEC est le DOI, l'URL de l'élément du catalogue PARADISEC ou l'URI. Vous devrez peut-être utiliser des informations différentes selon le format de citation que vous utilisez.",
+    "formatExplanation": "Les informations de la section « Éléments pour une référence bibliographique » ci-dessus ne suivent aucun format ni style particulier, mais visent à fournir les éléments de citation essentiels pour une référence bibliographique minimale.",
     "furtherInformation": "Plus d'informations",
     "identifier": "Identifiant :",
     "locator": "Localisateur :",

@@ -172,7 +172,7 @@
     "bibliographicElements": "Elementos para una referencia bibliográfica",
     "creator": "Creador:",
     "date": "Fecha:",
-    "formatExplanation": "La información de Elementos para una referencia bibliográfica anterior proporciona los elementos específicos descritos por Schema.org, Datacite y Research Data Australia/ARDC. Datacite también incluye elementos opcionales como Editor y Formato. El Identificador proporcionado por PARADISEC es el DOI, la URL del elemento del catálogo PARADISEC o el URI. Es posible que deba usar información diferente según el formato de cita que esté usando.",
+    "formatExplanation": "La información anterior de «Elementos para una referencia bibliográfica» no sigue ningún formato ni estilo específico, sino que pretende proporcionar los elementos de cita esenciales para una referencia bibliográfica mínima.",
     "furtherInformation": "Más información",
     "identifier": "Identificador:",
     "locator": "Localizador:",

@@ -19,7 +19,6 @@ import SearchMap from '@/views/SearchMapView.vue';
 import Search from '@/views/SearchView.vue';
 import Shell from '@/views/ShellView.vue';
 import Terms from '@/views/TermsView.vue';
-import User from '@/views/UserView.vue';
 
 const routes: RouterOptions['routes'] = [
   {
@@ -108,14 +107,6 @@ const routes: RouterOptions['routes'] = [
             },
           ]
         : []),
-      {
-        path: '/user',
-        name: 'user',
-        component: User,
-        meta: {
-          requiresAuth: true,
-        },
-      },
       { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound },
     ],
   },

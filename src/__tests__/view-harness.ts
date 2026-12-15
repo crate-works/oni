@@ -251,7 +251,7 @@ const mountWith = async (
   if (loggedIn) {
     const auth = useAuthStore();
     auth.isLoggedIn = true;
-    auth.user = { email: 'user@example.test', name: 'Test User', accessToken: 'token' };
+    auth.user = { id: 'user-1', email: 'user@example.test', name: 'Test User', accessToken: 'token' };
   }
 
   const router = createRouter({

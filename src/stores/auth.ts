@@ -6,14 +6,12 @@ import { syncTokenCookie } from '@/services/tokenCookie';
 
 export const useAuthStore = defineStore('auth', () => {
   const isLoggedIn = ref(false);
-  const loginTermsUrl = ref<string>();
   const user = ref<OniUser>();
 
   watch(user, syncTokenCookie, { flush: 'sync', immediate: true });
 
   const reset = () => {
     isLoggedIn.value = false;
-    loginTermsUrl.value = undefined;
     user.value = undefined;
   };
 
@@ -24,5 +22,5 @@ export const useAuthStore = defineStore('auth', () => {
     await logout();
   };
 
-  return { isLoggedIn, loginTermsUrl, user, reset, logout: dologout };
+  return { isLoggedIn, user, reset, logout: dologout };
 });

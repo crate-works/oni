@@ -136,8 +136,7 @@
     "login": "Anmelden",
     "loginTooltip": "Melden Sie sich im Portal an, um Zugriff auf Sammlungen zu beantragen oder Ihren aktuellen Zugriff anzuzeigen.",
     "logout": "Abmelden",
-    "signUpOrLogin": "Registrieren oder Anmelden",
-    "userInformation": "Benutzerinformationen"
+    "signUpOrLogin": "Registrieren oder Anmelden"
   },
   "access": {
     "accessGranted": "Zugriff gewährt",

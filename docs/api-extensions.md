@@ -69,7 +69,6 @@ carried in the `agreement` field.
 
 **Gated by:** `ui.login.enabled` **and** `ui.login.manageTermsAndConditions`
 **Called from:** [`src/views/ShellView.vue`](../src/views/ShellView.vue)
-and [`src/components/UserDetails.vue`](../src/components/UserDetails.vue)
 via `ApiService.getTerms()`
 ([`src/services/api.ts:281`](../src/services/api.ts)).
 

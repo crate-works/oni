@@ -9,7 +9,7 @@ import { useCapabilitiesStore } from '@/stores/capabilities';
 type Listing = {
   collectionId: string;
   // What the API lists can depend on who is signed in.
-  email: string | undefined;
+  userId: string | undefined;
   sort: string;
   objects: Promise<EntityType[]>;
 };
@@ -40,9 +40,9 @@ export const useCollectionObjectsStore = defineStore('collectionObjects', () => 
 
   const load = async (api: ApiService, collectionId: string, currentId: string) => {
     const sort = await capabilitiesStore.resolveMemberSort(ui.object.memberSort);
-    const email = authStore.user?.email;
+    const userId = authStore.user?.id;
 
-    if (latest?.collectionId === collectionId && latest.email === email && latest.sort === sort) {
+    if (latest?.collectionId === collectionId && latest.userId === userId && latest.sort === sort) {
       const objects = await latest.objects;
       // An object added since the list was fetched isn't in it.
       if (objects.some(({ id }) => id === currentId)) {
@@ -50,7 +50,7 @@ export const useCollectionObjectsStore = defineStore('collectionObjects', () => 
       }
     }
 
-    const listing = { collectionId, email, sort, objects: fetchAll(api, collectionId, sort) };
+    const listing = { collectionId, userId, sort, objects: fetchAll(api, collectionId, sort) };
     latest = listing;
 
     try {

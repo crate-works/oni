@@ -97,6 +97,25 @@ export const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => h
 // The result can still contain markup characters, so render it as text, never as HTML.
 export const htmlToText = (html: string) => new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '';
 
+type HighlightPart = { text: string; tag?: 'mark' | 'em' };
+
+// Search servers mark matches with <mark> or <em> but don't escape the text around them, so any
+// other markup in a fragment is content.
+export const highlightParts = (fragment: string) => {
+  const parts: HighlightPart[] = [];
+  let tag: HighlightPart['tag'];
+  for (const token of fragment.split(/(<\/?(?:mark|em)(?:\s[^>]*)?>)/i)) {
+    const marker = token.match(/^<(\/?)(mark|em)(?:\s[^>]*)?>$/i);
+    if (marker) {
+      tag = marker[1] ? undefined : (marker[2]?.toLowerCase() as HighlightPart['tag']);
+    } else if (token) {
+      parts.push({ text: token, tag });
+    }
+  }
+
+  return parts;
+};
+
 // NOTE: This assumes the array is never empty from a type perspective
 export const first = <T>(arr: T | T[]) => {
   if (!Array.isArray(arr)) {

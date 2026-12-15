@@ -140,11 +140,7 @@ onMounted(fetchData);
 
       <AccessCard :entity="entity" :metadata="metadata" />
 
-      <el-row :gutter="20" class="pb-5">
-        <el-col>
-          <MemberOfCard routePath="collection" :entity="entity" />
-        </el-col>
-      </el-row>
+      <MemberOfCard routePath="collection" :entity="entity" />
 
       <el-row :gutter="20" class="pb-5">
         <el-col>

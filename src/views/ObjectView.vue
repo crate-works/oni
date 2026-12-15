@@ -195,11 +195,7 @@ fetchdata();
         </el-col>
       </el-row>
 
-      <el-row :gutter="20" class="pb-5">
-        <el-col v-if="entity">
-          <MemberOfCard routePath="collection" :entity="entity" />
-        </el-col>
-      </el-row>
+      <MemberOfCard routePath="collection" :entity="entity" />
 
       <el-row v-if="entity.memberOf">
         <el-col>

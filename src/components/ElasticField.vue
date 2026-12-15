@@ -6,7 +6,7 @@ import MetaField from '@/components/MetaField.vue';
 import LeafletMap from '@/components/widgets/LeafletMap.vue';
 
 import { ui } from '@/configuration';
-import { first, formatDuration, formatFileSize, isAbsoluteUrl, joinAll, shortenText } from '@/lib/tools';
+import { first, formatDuration, formatFileSize, getTermName, isAbsoluteUrl, joinAll, shortenText } from '@/lib/tools';
 
 const { t } = useI18n();
 
@@ -63,7 +63,7 @@ const derived = computed(() => {
     name = field.join(' | ');
   } else {
     url = asHttpUrl(field['@id']);
-    name = joinAll(field.name) || field['@id'];
+    name = joinAll(field.name) || getTermName(field['@id']);
     description = joinAll(field.description, '\n\n');
 
     if (title === 'contentLocation') {

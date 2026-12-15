@@ -136,8 +136,7 @@
     "login": "Se connecter",
     "loginTooltip": "Connectez-vous au portail pour demander l'accès aux collections ou afficher votre accès actuel.",
     "logout": "Se déconnecter",
-    "signUpOrLogin": "S'inscrire ou Se connecter",
-    "userInformation": "Informations utilisateur"
+    "signUpOrLogin": "S'inscrire ou Se connecter"
   },
   "access": {
     "accessGranted": "Accès accordé",

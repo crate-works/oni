@@ -10,7 +10,8 @@ declare module 'oidc-client-ts' {
 }
 
 export type OniUser = {
-  email: string;
+  id: string;
+  email?: string;
   firstName?: string;
   lastName?: string;
   name?: string;
@@ -74,7 +75,9 @@ const getUserManager = async () => {
 };
 
 const transformUser = (user: User): OniUser => ({
-  email: user.profile.email || 'No email supplied',
+  // Without the openid scope there is no profile; '' still differs from signed out.
+  id: user.profile.sub ?? '',
+  email: user.profile.email,
   firstName: user.profile.given_name,
   lastName: user.profile.family_name,
   name: user.profile.name,

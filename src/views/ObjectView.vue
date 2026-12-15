@@ -199,7 +199,7 @@ fetchdata();
 
       <el-row v-if="entity.memberOf">
         <el-col>
-          <CollectionObjectsCard :key="`${entity.memberOf.id} ${authStore.user?.email}`" :collectionId="entity.memberOf.id" :currentId="entity.id" />
+          <CollectionObjectsCard :key="`${entity.memberOf.id} ${authStore.user?.id}`" :collectionId="entity.memberOf.id" :currentId="entity.id" />
         </el-col>
       </el-row>
 

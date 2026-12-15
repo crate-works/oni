@@ -136,8 +136,7 @@
     "login": "Iniciar sesión",
     "loginTooltip": "Inicie sesión en el portal para solicitar acceso a colecciones o ver su acceso actual.",
     "logout": "Cerrar sesión",
-    "signUpOrLogin": "Registrarse o Iniciar sesión",
-    "userInformation": "Información del usuario"
+    "signUpOrLogin": "Registrarse o Iniciar sesión"
   },
   "access": {
     "accessGranted": "Acceso concedido",

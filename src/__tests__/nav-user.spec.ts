@@ -12,6 +12,7 @@ vi.mock('@/configuration', async () => {
 });
 
 import AppNav from '@/components/AppNav.vue';
+import { useAuthStore } from '@/stores/auth';
 import { mountView } from './view-harness';
 
 const page = (name: string) => ({ render: () => h('div', name) });
@@ -19,7 +20,6 @@ const page = (name: string) => ({ render: () => h('div', name) });
 const routes = [
   { path: '/', name: 'home', component: page('home') },
   { path: '/object', name: 'object', component: page('object') },
-  { path: '/user', name: 'user', component: page('user'), meta: { requiresAuth: true } },
   { path: '/:pathMatch(.*)*', name: 'NotFound', component: page('notfound') },
 ];
 
@@ -44,6 +44,18 @@ const clickText = async (text: string) => {
 
 const openUserMenu = () => clickText('Test User');
 
+const menu = () => {
+  const found = document.querySelector<HTMLElement>('.el-dropdown-menu');
+  if (!found) {
+    throw new Error('No account menu');
+  }
+
+  return found;
+};
+const texts = (selector: string) => [...menu().querySelectorAll(selector)].map((el) => el.textContent?.trim());
+const menuLines = () => texts('p, [role="menuitem"]');
+const menuItems = () => texts('[role="menuitem"]');
+
 beforeEach(() => {
   document.body.innerHTML = '';
   auth.login.mockReset();
@@ -61,15 +73,46 @@ describe('nav Login', () => {
   });
 });
 
-describe('nav User Information', () => {
-  it('opens the user page without signing out', async () => {
+describe('nav account dropdown', () => {
+  it('shows the name and email above Logout', async () => {
+    await mountNav('/object?id=abc', { loggedIn: true });
+
+    await openUserMenu();
+
+    expect(menuLines()).toEqual(['Test User', 'user@example.test', 'Logout']);
+    expect(menuItems()).toEqual(['Logout']);
+  });
+
+  it('does nothing when the name or email is clicked', async () => {
     const { router } = await mountNav('/object?id=abc', { loggedIn: true });
 
     await openUserMenu();
-    await clickText('User Information');
+    for (const line of menu().querySelectorAll('p')) {
+      line.click();
+    }
+    await flushPromises();
 
     expect(auth.logout).not.toHaveBeenCalled();
-    expect(router.currentRoute.value.fullPath).toBe('/user');
+    expect(router.currentRoute.value.fullPath).toBe('/object?id=abc');
+  });
+
+  it.each([
+    [
+      'only the email when there is no name',
+      { email: 'user@example.test' },
+      'user@example.test',
+      ['user@example.test'],
+    ],
+    ['only the name when no email was supplied', { name: 'Test User' }, 'Test User', ['Test User']],
+    ['only Logout when there is no name or email', {}, 'No email supplied', []],
+  ])('shows %s', async (_case, details, button, lines) => {
+    await mountNav('/object?id=abc', { loggedIn: true });
+    useAuthStore().user = { id: 'user-1', accessToken: 'token', ...details };
+    await flushPromises();
+
+    await clickText(button);
+
+    expect(menuLines()).toEqual([...lines, 'Logout']);
   });
 });
 
@@ -82,15 +125,5 @@ describe('nav Logout', () => {
 
     expect(auth.logout).toHaveBeenCalled();
     expect(router.currentRoute.value.fullPath).toBe('/object?id=abc');
-  });
-
-  it('leaves a page that needs sign-in for the home page', async () => {
-    const { router } = await mountNav('/user', { loggedIn: true });
-
-    await openUserMenu();
-    await clickText('Logout');
-
-    expect(auth.logout).toHaveBeenCalled();
-    expect(router.currentRoute.value.name).toBe('home');
   });
 });

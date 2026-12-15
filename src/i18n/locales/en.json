@@ -136,8 +136,7 @@
     "login": "Login",
     "loginTooltip": "Log in to the portal to apply for access to collections or view your current access.",
     "logout": "Logout",
-    "signUpOrLogin": "Sign Up or Log In",
-    "userInformation": "User Information"
+    "signUpOrLogin": "Sign Up or Log In"
   },
   "access": {
     "accessGranted": "Access granted",

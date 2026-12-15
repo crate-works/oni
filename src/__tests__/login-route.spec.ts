@@ -29,7 +29,7 @@ const loadRouter = async ({ loginEnabled = true } = {}) => {
   return router;
 };
 
-const signedIn = { email: 'user@example.test', accessToken: 'token' };
+const signedIn = { id: 'user-1', email: 'user@example.test', accessToken: 'token' };
 
 beforeEach(() => {
   setActivePinia(createPinia());
@@ -67,13 +67,17 @@ describe('/login', () => {
   });
 });
 
-describe('pages that need sign-in', () => {
-  it('return to the requested page after sign-in, not the page the user came from', async () => {
+describe('/user', () => {
+  it.each([
+    ['out', undefined],
+    ['in', signedIn],
+  ])('is not a page when signed %s', async (_state, user) => {
     const router = await loadRouter();
+    auth.getUser.mockResolvedValue(user);
 
-    await router.push('/user?tab=details');
+    await router.push('/user');
 
-    expect(auth.login).toHaveBeenCalledWith('/user?tab=details');
-    expect(router.currentRoute.value.path).toBe('/about');
+    expect(auth.login).not.toHaveBeenCalled();
+    expect(router.currentRoute.value.name).toBe('NotFound');
   });
 });

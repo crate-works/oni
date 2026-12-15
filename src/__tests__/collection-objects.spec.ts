@@ -206,6 +206,20 @@ describe('the other objects in the collection', () => {
       expect(entityRequests(fetchMock)).toBe(2);
       expect(highlighted(wrapper)).toBe('Object b');
     });
+
+    it('are requested again when someone without an email signs out', async () => {
+      const { fetchMock } = await mountObject('a', { records, entities: collections.one }, true);
+      useAuthStore().user = { id: 'user-2', accessToken: 'token' };
+      await flushPromises();
+      await scrollToBottom();
+      const whileSignedIn = entityRequests(fetchMock);
+
+      useAuthStore().reset();
+      await flushPromises();
+      await scrollToBottom();
+
+      expect(entityRequests(fetchMock)).toBe(whileSignedIn + 1);
+    });
   });
 
   it('are cleared on sign-out, and a late signed-in response does not bring them back', async () => {

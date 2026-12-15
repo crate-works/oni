@@ -14,6 +14,7 @@ const NOW = new Date('2026-11-26T00:00:00Z');
 const nowSeconds = NOW.getTime() / 1000;
 
 const user = (accessToken: string, expiresIn: number): OniUser => ({
+  id: 'user-1',
   email: 'researcher@example.test',
   accessToken,
   expiresAt: nowSeconds + expiresIn,
@@ -124,7 +125,7 @@ describe('token cookie', () => {
   it('keeps the cookie for the browser session when the token has no expiry', () => {
     const store = startStore();
 
-    store.user = { email: 'researcher@example.test', accessToken: 'token-a' };
+    store.user = { id: 'user-1', email: 'researcher@example.test', accessToken: 'token-a' };
 
     expect(writes).toEqual(['oni_access_token=token-a; Path=/api/file/; Secure; SameSite=Strict']);
   });

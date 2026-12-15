@@ -2,7 +2,7 @@ import { createHead } from '@unhead/vue/client';
 import { type DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import ElementPlus from 'element-plus';
 import { createPinia, setActivePinia } from 'pinia';
-import { afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 import type { Component } from 'vue';
 import { createMemoryHistory, createRouter, type RouteRecordRaw } from 'vue-router';
 
@@ -15,12 +15,13 @@ import { API_ENDPOINT } from './sample-configuration';
 
 type Responder<T> = object | ((request: T) => object | Promise<object>);
 
-type FakeApi = {
+export type FakeApi = {
   records?: Record<string, object>;
   crates?: Record<string, object | 403>;
   capabilities?: object;
   search?: Responder<Record<string, unknown>>;
   entities?: Responder<URLSearchParams>;
+  files?: Responder<URLSearchParams>;
   // A site's runtime locale overrides, served at /i18n/<locale>.json.
   locales?: Record<string, object>;
 };
@@ -50,6 +51,7 @@ export const fakeApi = ({
   capabilities = validPayload,
   search = { total: 0, searchTime: 0, entities: [], facets: {}, geohashGrid: {} },
   entities = { total: 0, entities: [] },
+  files = { total: 0, files: [] },
   locales = {},
 }: FakeApi = {}) =>
   vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -92,7 +94,7 @@ export const fakeApi = ({
     }
 
     if (path === '/files') {
-      return json({ total: 0, files: [] });
+      return json(await respond(files, url.searchParams));
     }
 
     if (path === '/search') {
@@ -162,6 +164,46 @@ export const pick = async (prefix: string, label: string) => {
   menuItems(prefix)
     .find((item) => item.textContent?.trim() === label)
     ?.click();
+  await flushPromises();
+};
+
+// jsdom has no layout, so nothing is near the viewport until a test scrolls to it.
+class FakeIntersectionObserver {
+  static active = new Set<FakeIntersectionObserver>();
+  #callback: IntersectionObserverCallback;
+  #targets = new Set<Element>();
+
+  constructor(callback: IntersectionObserverCallback) {
+    this.#callback = callback;
+    FakeIntersectionObserver.active.add(this);
+  }
+
+  observe(target: Element) {
+    this.#targets.add(target);
+  }
+
+  disconnect() {
+    this.#targets.clear();
+    FakeIntersectionObserver.active.delete(this);
+  }
+
+  scrollToAll() {
+    const entries = [...this.#targets].map((target) => ({ target, isIntersecting: true }));
+    if (entries.length) {
+      this.#callback(entries as IntersectionObserverEntry[], this as unknown as IntersectionObserver);
+    }
+  }
+}
+
+beforeEach(() => {
+  FakeIntersectionObserver.active.clear();
+  vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+});
+
+export const scrollToBottom = async () => {
+  for (const observer of [...FakeIntersectionObserver.active]) {
+    observer.scrollToAll();
+  }
   await flushPromises();
 };
 

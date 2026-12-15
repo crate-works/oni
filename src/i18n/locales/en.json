@@ -115,6 +115,7 @@
     "files": "Files:",
     "metadataLicensedAs": "Metadata licensed as:",
     "otherObjectsInCollection": "Other Objects in this Collection",
+    "otherObjectsFailed": "The other objects could not be loaded.",
     "retrieveMetadata": "Retrieve Metadata (JSON)"
   },
   "metadata": {

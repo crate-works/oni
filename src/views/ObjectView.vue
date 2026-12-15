@@ -6,23 +6,21 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import AccessCard from '@/components/cards/AccessCard.vue';
 import CitationCard from '@/components/cards/CitationCard.vue';
+import CollectionObjectsCard from '@/components/cards/CollectionObjectsCard.vue';
 import DownloaderCard from '@/components/cards/DownloaderCard.vue';
 import ManagementCard from '@/components/cards/ManagementCard.vue';
 import MemberOfCard from '@/components/cards/MemberOfCard.vue';
 import RetrieveDataMetadata from '@/components/cards/RetrieveDataMetadata.vue';
 import TakedownCard from '@/components/cards/TakedownCard.vue';
-import MemberTable from '@/components/MemberTable.vue';
 import MetaField from '@/components/MetaField.vue';
 import MediaTypeIcons from '@/components/widgets/MediaTypeIcons.vue';
 import MemberOfLink from '@/components/widgets/MemberOfLink.vue';
 import { useEntityView } from '@/composables/useEntityView';
-import { usePagination } from '@/composables/usePagination';
 import { ui } from '@/configuration';
+import { fetchAllPages } from '@/lib/fetch-all-pages';
 import { formatFileSize, joinAll } from '@/lib/tools';
-import type { ApiService, EntityType, FileType, GetEntitiesParams, GetFilesParams, RoCrate } from '@/services/api';
-import { useCapabilitiesStore } from '@/stores/capabilities';
-
-const FETCH_LIMIT = 1000;
+import type { ApiService, EntityType, FileType, RoCrate } from '@/services/api';
+import { useAuthStore } from '@/stores/auth';
 
 const { t } = useI18n();
 const { object: config } = ui;
@@ -32,7 +30,7 @@ if (!api) {
   throw new Error('API instance not provided');
 }
 
-const capabilitiesStore = useCapabilitiesStore();
+const authStore = useAuthStore();
 const route = useRoute();
 const head = injectHead();
 const gtm = useGtm();
@@ -44,79 +42,13 @@ const mediaTypes = computed(() => files.value.map((f) => f.mediaType));
 const isLoading = ref(false);
 const metadata = ref<RoCrate | undefined>();
 const entity = ref<EntityType | undefined>();
-const allMembers = ref<EntityType[]>([]);
-
-const totalMembers = computed(() => allMembers.value.length);
-
-const currentMemberIndex = computed(() => allMembers.value.findIndex((e) => e.id === route.query.id));
-
-const previousObject = computed(() => {
-  const idx = currentMemberIndex.value;
-
-  return idx > 0 ? allMembers.value[idx - 1] : undefined;
-});
-
-const nextObject = computed(() => {
-  const idx = currentMemberIndex.value;
-
-  return idx >= 0 && idx < allMembers.value.length - 1 ? allMembers.value[idx + 1] : undefined;
-});
-
-const { currentPage, pageSize, pageItems: membersFiltered } = usePagination(allMembers);
-
-const fetchAllPages = async <T>(
-  fetcher: (params: Record<string, string>) => Promise<Record<string, unknown>>,
-  baseParams: Record<string, string>,
-  itemsKey: string,
-): Promise<T[]> => {
-  let collected: T[] = [];
-  let offset = 0;
-  let total = 0;
-
-  do {
-    const params = { ...baseParams, offset: String(offset), limit: String(FETCH_LIMIT) };
-    const result = await fetcher(params);
-
-    if (!(itemsKey in result)) {
-      break;
-    }
-
-    collected = collected.concat(result[itemsKey] as T[]);
-    total = result.total as number;
-    offset += FETCH_LIMIT;
-  } while (offset < total);
-
-  return collected;
-};
 
 const fetchFiles = async (id: string) => {
-  files.value = await fetchAllPages<FileType>(
-    (params) => api.getFiles(params as GetFilesParams),
-    { memberOf: id },
-    'files',
-  );
-};
+  files.value = await fetchAllPages(async (request) => {
+    const page = await api.getFiles({ memberOf: id, ...request });
 
-const fetchMembers = async () => {
-  if (!entity.value?.memberOf) {
-    return;
-  }
-
-  allMembers.value = await fetchAllPages<EntityType>(
-    (params) => api.getEntities(params as GetEntitiesParams),
-    {
-      memberOf: entity.value.memberOf.id,
-      entityType: 'http://pcdm.org/models#Object',
-      sort: await capabilitiesStore.resolveMemberSort(config.memberSort),
-      order: 'asc',
-    },
-    'entities',
-  );
-
-  const currentIndex = allMembers.value.findIndex((e) => e.id === route.query.id);
-  if (currentIndex >= 0) {
-    currentPage.value = Math.floor(currentIndex / pageSize.value) + 1;
-  }
+    return 'error' in page ? { total: 0, items: [] } : { total: page.total, items: page.files };
+  });
 };
 
 const fetchdata = async () => {
@@ -148,7 +80,7 @@ const fetchdata = async () => {
     entity.value = result.entity;
     populate(result.entity, result.metadata);
 
-    await Promise.all([fetchFiles(id), fetchMembers()]);
+    await fetchFiles(id);
   } catch (e) {
     // 'Not authorised' from the API's 401-retry path triggers a login redirect;
     // swallow it so the (about-to-unload) view doesn't surface an uncaught rejection.
@@ -273,26 +205,9 @@ fetchdata();
         </el-col>
       </el-row>
 
-      <el-row v-if="totalMembers > 0">
+      <el-row v-if="entity.memberOf">
         <el-col>
-          <el-card :body-style="{ padding: '0px' }" class="mx-10 p-5">
-            <h2 class="heading-section font-medium">{{ t('object.otherObjectsInCollection') }} ({{ totalMembers }})</h2>
-            <hr class="divider divider-gray pt-2" />
-            <div v-if="allMembers.length > 1" class="flex justify-between items-center mt-4">
-              <router-link v-if="previousObject" :to="`/object?id=${encodeURIComponent(previousObject.id)}`">
-                <el-button size="small">{{ t('common.previous') }}</el-button>
-              </router-link>
-              <span v-else />
-              <router-link v-if="nextObject" :to="`/object?id=${encodeURIComponent(nextObject.id)}`">
-                <el-button size="small">{{ t('common.next') }}</el-button>
-              </router-link>
-              <span v-else />
-            </div>
-            <MemberTable class="mt-4" :items="membersFiltered" :currentId="route.query.id?.toString()" />
-            <el-pagination v-if="totalMembers > pageSize" class="mt-4" background
-              layout="sizes, prev, pager, next" :total="totalMembers" :page-sizes="ui.pagination.pageSizes"
-              v-model:page-size="pageSize" v-model:current-page="currentPage" />
-          </el-card>
+          <CollectionObjectsCard :key="`${entity.memberOf.id} ${authStore.user?.email}`" :collectionId="entity.memberOf.id" :currentId="entity.id" />
         </el-col>
       </el-row>
 

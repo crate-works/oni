@@ -56,7 +56,6 @@
     "browse": "Tout parcourir"
   },
   "search": {
-    "searchForMaterials": "Rechercher des ressources",
     "typeFilter": "Filtrer par type",
     "typeFieldsRestricted": "Sélectionnez des types d'un seul champ de filtre à la fois.",
     "showAll": "Tout afficher",
@@ -66,7 +65,7 @@
     "results": "Résultats de recherche",
     "noResults": "Aucun résultat trouvé",
     "resultsCount": "{count} résultats",
-    "filters": "Filtres",
+    "filters": "Affiner les résultats",
     "sort": "Trier",
     "sortBy": "Trier par",
     "relevance": "Pertinence",
@@ -205,6 +204,7 @@
     "addNewLine": "Ajouter une nouvelle ligne",
     "allFields": "Tous les champs",
     "hideQuery": "Masquer la requête",
+    "hideSearchHelp": "Masquer l’aide à la recherche",
     "operatorAnd": "ET",
     "operatorNot": "NON",
     "operatorOr": "OU",

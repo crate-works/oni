@@ -11,6 +11,7 @@ vi.mock('@/configuration', async () => {
 });
 
 import SearchAdvanced from '@/components/SearchAdvanced.vue';
+import SearchAdvancedHelp from '@/components/SearchAdvancedHelp.vue';
 import SearchBar from '@/components/SearchBar.vue';
 import SearchLayout from '@/components/SearchLayout.vue';
 import { ui } from '@/configuration';
@@ -42,7 +43,26 @@ const line = (field: string, searchInput: string, operation = 'AND') => ({
 const mount = (view: typeof SearchView, url: string, capabilities: object = validPayload) =>
   mountView(view, url, { capabilities: true, attachTo: document.body, api: { capabilities } });
 
+const advancedTextInput = 'input:not([role="combobox"]):not([type="checkbox"])';
+
 describe('advanced search', () => {
+  it('updates the search help label when help is shown and hidden', async () => {
+    const { wrapper } = await mount(SearchView, searchUrl({ a: [line('all_fields', '')] }));
+    const advanced = wrapper.findComponent(SearchAdvanced);
+    const button = findButton(advanced, 'Search Help');
+
+    expect(button?.attributes('aria-expanded')).toBe('false');
+    expect(advanced.findComponent(SearchAdvancedHelp).exists()).toBe(false);
+    await button?.trigger('click');
+    expect(button?.text()).toContain('Hide Search Help');
+    expect(button?.attributes('aria-expanded')).toBe('true');
+    expect(advanced.findComponent(SearchAdvancedHelp).exists()).toBe(true);
+    await button?.trigger('click');
+    expect(button?.text()).toContain('Search Help');
+    expect(button?.text()).not.toContain('Hide');
+    expect(advanced.findComponent(SearchAdvancedHelp).exists()).toBe(false);
+  });
+
   it('lists the advanced fields the API declares, with their labels', async () => {
     const { wrapper } = await mount(SearchView, '/search');
 
@@ -74,7 +94,7 @@ describe('advanced search', () => {
       searchUrl({ a: [line('name', 'West Alor')], f: { inLanguage: ['English'] } }),
     );
     const advanced = wrapper.findComponent(SearchAdvanced);
-    const reset = findButton(advanced, 'RESET SEARCH');
+    const reset = findButton(wrapper, 'RESET SEARCH');
 
     expect(reset?.isVisible()).toBe(true);
     await reset?.trigger('click');
@@ -82,9 +102,9 @@ describe('advanced search', () => {
 
     expect(router.currentRoute.value.query).toEqual({});
     expect(lastRequestBody(fetchMock, '/search')).toMatchObject({ query: '', filters: {} });
-    expect(advanced.get<HTMLInputElement>('input:not([role="combobox"])').element.value).toBe('');
+    expect(advanced.get<HTMLInputElement>(advancedTextInput).element.value).toBe('');
 
-    await advanced.get('input:not([role="combobox"])').setValue('fish');
+    await advanced.get(advancedTextInput).setValue('fish');
     await advanced
       .findAll('button')
       .find((button) => button.text().trim() === 'Search')
@@ -94,7 +114,22 @@ describe('advanced search', () => {
 
     await reset?.trigger('click');
     await flushPromises();
-    expect(advanced.get<HTMLInputElement>('input:not([role="combobox"])').element.value).toBe('');
+    expect(advanced.get<HTMLInputElement>(advancedTextInput).element.value).toBe('');
+  });
+
+  it('clears a line added after opening advanced search when resetting', async () => {
+    const { wrapper } = await mount(SearchView, searchUrl({ a: [line('all_fields', '')] }));
+    const advanced = wrapper.findComponent(SearchAdvanced);
+    const inputs = () => advanced.findAll<HTMLInputElement>(advancedTextInput);
+
+    await findButton(advanced, 'Add New Line')?.trigger('click');
+    await flushPromises();
+    expect(inputs()).toHaveLength(2);
+    await inputs()[1]?.setValue('draft');
+    await findButton(wrapper, 'RESET SEARCH')?.trigger('click');
+    await flushPromises();
+
+    expect(inputs().map((input) => input.element.value)).toEqual(['']);
   });
 
   it('sends advanced lines in the query grammar, leaving out empty ones', async () => {
@@ -290,9 +325,53 @@ describe('configured type filters', () => {
 
 describe('map search', () => {
   it.each([
-    ['basic', '/map?q=fish', SearchBar],
-    ['advanced', searchUrl({ a: [line('name', 'fish')] }).replace('search', 'map'), SearchAdvanced],
-  ])('resets the %s search and map from the search controls', async (_, url, component) => {
+    ['basic', searchUrl({ a: [line('name', 'fish')], f: { inLanguage: ['English'] } }), 'Switch to basic'],
+    ['advanced', `${searchUrl({ f: { inLanguage: ['English'] } })}&q=fish`, 'Advanced'],
+  ])('keeps the selected %s search mode when switching views', async (mode, url, switchLabel) => {
+    const { wrapper, router, fetchMock } = await mountView(RouterView, url, {
+      capabilities: true,
+      attachTo: document.body,
+      api: {},
+      routes: [
+        { path: '/search', name: 'search', component: SearchView },
+        { path: '/map', name: 'map', component: SearchMapView },
+      ],
+    });
+
+    try {
+      const editor = wrapper.findComponent(mode === 'basic' ? SearchAdvanced : SearchBar);
+      const switchButton = findButton(editor, switchLabel);
+      expect(switchButton).toBeDefined();
+      await switchButton?.trigger('click');
+      if (mode === 'basic') {
+        await wrapper.get<HTMLInputElement>('#searchInput').setValue('reef');
+      }
+      await clickButton(wrapper, 'Map View');
+      await vi.dynamicImportSettled();
+      await flushPromises();
+      expect(router.currentRoute.value.path).toBe('/map');
+      expect(router.currentRoute.value.query.f).toBe(encodeURIComponent(JSON.stringify({ inLanguage: ['English'] })));
+      expect(wrapper.findComponent(SearchAdvanced).isVisible()).toBe(mode === 'advanced');
+      expect(wrapper.findComponent(SearchBar).isVisible()).toBe(mode === 'basic');
+      expect(lastRequestBody(fetchMock, '/search')?.searchType).toBe(mode);
+      if (mode === 'basic') {
+        expect(lastRequestBody(fetchMock, '/search')?.query).toBe('reef');
+        expect(wrapper.get<HTMLInputElement>('#searchInput').element.value).toBe('reef');
+      }
+
+      await clickButton(wrapper, 'List View');
+      expect(router.currentRoute.value.path).toBe('/search');
+      expect(wrapper.findComponent(SearchAdvanced).isVisible()).toBe(mode === 'advanced');
+      expect(wrapper.findComponent(SearchBar).isVisible()).toBe(mode === 'basic');
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each([
+    ['basic', '/map?q=fish'],
+    ['advanced', searchUrl({ a: [line('name', 'fish')] }).replace('search', 'map')],
+  ])('resets the %s search and map from the search controls', async (_, url) => {
     const flyToBounds = vi.spyOn(L.Map.prototype, 'flyToBounds').mockReturnThis();
     try {
       const { wrapper, router, fetchMock } = await mountView(SearchMapView, url, {
@@ -300,8 +379,7 @@ describe('map search', () => {
         attachTo: document.body,
         api: {},
       });
-      const controls = wrapper.findComponent(component);
-      const reset = findButton(controls, 'RESET SEARCH');
+      const reset = findButton(wrapper, 'RESET SEARCH');
 
       expect(reset?.isVisible()).toBe(true);
       await reset?.trigger('click');

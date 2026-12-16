@@ -220,12 +220,12 @@ const getInnerHTMLTooltip = (entity: EntityType) => {
   return innerHTML;
 };
 
-const searchEvent = () => {
+const searchEvent = (searchIfUnchanged = false) => {
   const zoomLevel = map.getZoom();
 
   setSearchParams({ zoomLevel, boundingBox: searchBounds(map.getBounds()) });
 
-  updateRoutes();
+  updateRoutes(searchIfUnchanged);
 };
 
 const MOVE_SETTLE_MS = 300;
@@ -342,7 +342,7 @@ onMounted(async () => {
   // Sync the search to the actual fitted view so the geohash precision matches
   // the displayed zoom on first load. Previously this happened as a side effect
   // of flyToBounds' animated zoomend firing after initControls.
-  searchEvent();
+  searchEvent(true);
 });
 
 onBeforeUnmount(() => {

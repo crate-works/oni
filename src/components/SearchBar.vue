@@ -5,7 +5,7 @@ import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const { t } = useI18n();
 const capabilitiesStore = useCapabilitiesStore();
-const emit = defineEmits(['updateSearchInput', 'doSearch', 'setSearchParams', 'resetSearch']);
+const emit = defineEmits(['updateSearchInput', 'doSearch', 'setSearchParams']);
 
 const { searchInput } = defineProps<{
   searchInput: string;
@@ -52,8 +52,8 @@ watch(
         </label>
       </el-row>
 
-      <el-row justify="space-between" :gutter="0" align="middle" class="pt-2 pr-2">
-        <el-button link @click="emit('resetSearch')">{{ t('search.resetSearch') }}</el-button>
+      <el-row justify="space-between" :gutter="0" align="middle" class="pt-2 pr-2 flex-nowrap">
+        <div class="min-w-0 flex-1 px-2"><slot /></div>
         <el-button v-if="capabilitiesStore.hasAdvancedSearch" link
           @click="emit('setSearchParams', { advancedSearchEnabled: true })" class="cursor-pointer">
           {{ t('search.advanced') }}

@@ -10,7 +10,15 @@ vi.mock('@/configuration', async () => {
 
 import SearchMapView from '@/views/SearchMapView.vue';
 import SearchView from '@/views/SearchView.vue';
-import { clusterCounts, type FetchMock, facetLabels, mountView, requestBodies, type Wrapper } from './view-harness';
+import {
+  clickButton,
+  clusterCounts,
+  type FetchMock,
+  facetLabels,
+  mountView,
+  requestBodies,
+  type Wrapper,
+} from './view-harness';
 
 type Body = Record<string, unknown>;
 
@@ -64,6 +72,48 @@ afterEach(() => {
 });
 
 describe('map loading indicator', () => {
+  it('starts a new map search when returning from the list with unchanged map bounds', async () => {
+    const { held, search } = heldSearches();
+    const { wrapper, router } = await mountView(RouterView, '/search?q=fish', {
+      api: { search },
+      capabilities: true,
+      attachTo: document.body,
+      routes: [
+        { path: '/search', name: 'search', component: SearchView },
+        { path: '/map', name: 'map', component: SearchMapView },
+      ],
+    });
+
+    held[0]?.release(response('list'));
+    await flushPromises();
+    await clickButton(wrapper, 'Map View');
+    await vi.dynamicImportSettled();
+    await flushPromises();
+    expect(held).toHaveLength(2);
+    held[1]?.release(response('first-map'));
+    await flushPromises();
+    expect(mapLoading(wrapper).exists()).toBe(false);
+    const mapQuery = { ...router.currentRoute.value.query };
+
+    await clickButton(wrapper, 'List View');
+    expect(held).toHaveLength(3);
+    held[2]?.release(response('list-again'));
+    await flushPromises();
+    await clickButton(wrapper, 'Map View');
+    await vi.dynamicImportSettled();
+    await flushPromises();
+
+    expect(router.currentRoute.value.query).toEqual(mapQuery);
+    expect(mapLoading(wrapper).exists()).toBe(true);
+    expect(held).toHaveLength(4);
+    expect(held[3]?.body).toMatchObject({ query: 'fish', searchType: 'basic' });
+    expect(isMapSearch(held[3]?.body ?? {})).toBe(true);
+    held[3]?.release(response('second-map'));
+    await flushPromises();
+    expect(mapLoading(wrapper).exists()).toBe(false);
+    expect(totalShown(wrapper)).toBe('7');
+  });
+
   it('shows while the map search runs and goes once it returns', async () => {
     const { held, search } = heldSearches();
     const { wrapper } = await mountView(SearchMapView, '/map', { api: { search }, attachTo: document.body });

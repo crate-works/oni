@@ -14,7 +14,6 @@ import { useCapabilitiesStore } from '@/stores/capabilities';
 
 const { t } = useI18n();
 const capabilitiesStore = useCapabilitiesStore();
-const emit = defineEmits(['resetSearch']);
 
 const { setSearchParams, advancedSearchLines } = defineProps<{
   advancedSearchLines: AdvancedSearchLine[];
@@ -37,7 +36,7 @@ const toggleShowQueryString = () => {
 };
 
 const addNewLine = () => {
-  localAdvancedSearchLines.value.push(blankAdvancedSearchLine);
+  localAdvancedSearchLines.value.push({ ...blankAdvancedSearchLine });
 };
 
 const removeLine = (index: number) => {
@@ -75,8 +74,8 @@ watch(
     <el-col class="h-auto">
       <el-row class="p-2" :gutter="10" :justify="'space-between'">
         <p>{{ t('searchAdvanced.title') }}</p>
-        <el-button @click="showHelp = !showHelp" class="cursor-pointer">
-          {{ t('searchAdvanced.searchHelp') }}&nbsp;<font-awesome-icon icon="fa fa-circle-question" />
+        <el-button link @click="showHelp = !showHelp" :aria-expanded="showHelp" class="cursor-pointer">
+          {{ showHelp ? t('searchAdvanced.hideSearchHelp') : t('searchAdvanced.searchHelp') }}&nbsp;<font-awesome-icon icon="fa fa-circle-question" />
         </el-button>
       </el-row>
       <el-row class="p-2 px-8" :gutter="10" v-if="showHelp">
@@ -112,7 +111,7 @@ watch(
       <el-row v-if="showQueryString" class="p-2" :gutter="10" :justify="'start'">
         <el-input v-model="advancedSearchQuery" :rows="2" type="textarea" :autosize="true" disabled />
       </el-row>
-      <el-row class="p-2" :gutter="10" :justify="'space-between'">
+      <el-row class="p-2 gap-y-2" :gutter="10" :justify="'space-between'" :align="'middle'">
         <el-button-group>
           <el-button @click="addNewLine" class="cursor-pointer">
             <font-awesome-icon icon="fa fa-plus" />&nbsp;{{ t('searchAdvanced.addNewLine') }}
@@ -121,23 +120,21 @@ watch(
             <font-awesome-icon icon="fa fa-rotate-left" />&nbsp;{{ t('common.clear') }}
           </el-button>
         </el-button-group>
+        <el-button @click="doAdvancedSearch" type="primary" class="cursor-pointer">
+          {{ t('common.search') }} &nbsp;<font-awesome-icon icon="fa fa-search" />
+        </el-button>
         <el-tooltip class="box-item" effect="light" trigger="hover"
           :content="t('searchAdvanced.queryStringTooltip')"
-          placement="bottom-end">
-          <el-button @click="toggleShowQueryString()">
+          placement="top-end">
+          <el-button link @click="toggleShowQueryString()" class="cursor-pointer">
             {{ showQueryString ? t('searchAdvanced.hideQuery') : t('searchAdvanced.showQuery') }}&nbsp;
             <font-awesome-icon icon="fa-solid fa-circle-info" />
           </el-button>
         </el-tooltip>
       </el-row>
-      <el-row class="p-2" :gutter="10" :justify="'center'">
-        <el-button @click="doAdvancedSearch" type="primary" size="large" class="cursor-pointer">
-          <span class="text-xl">{{ t('common.search') }} &nbsp;<font-awesome-icon icon="fa fa-search" /></span>
-        </el-button>
-      </el-row>
-      <el-row class="p-2" :justify="'space-between'" :gutter="10" :align="'middle'">
-        <el-button link @click="emit('resetSearch')">{{ t('search.resetSearch') }}</el-button>
-        <el-button @click="setSearchParams({ advancedSearchEnabled: false })" class="cursor-pointer">
+      <el-row class="p-2 flex-nowrap" :justify="'space-between'" :gutter="10" :align="'middle'">
+        <div class="min-w-0 flex-1 pr-2"><slot /></div>
+        <el-button link @click="setSearchParams({ advancedSearchEnabled: false })" class="cursor-pointer">
           {{ t('searchAdvanced.switchToBasic') }}
         </el-button>
       </el-row>

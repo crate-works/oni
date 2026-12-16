@@ -56,7 +56,6 @@
     "browse": "Alles durchstöbern"
   },
   "search": {
-    "searchForMaterials": "Nach Materialien suchen",
     "typeFilter": "Nach Typ filtern",
     "typeFieldsRestricted": "Wählen Sie jeweils Typen aus nur einem Filterfeld.",
     "showAll": "Alle anzeigen",
@@ -66,7 +65,7 @@
     "results": "Suchergebnisse",
     "noResults": "Keine Ergebnisse gefunden",
     "resultsCount": "{count} Ergebnisse",
-    "filters": "Filter",
+    "filters": "Ergebnisse eingrenzen",
     "sort": "Sortieren",
     "sortBy": "Sortieren nach",
     "relevance": "Relevanz",
@@ -205,6 +204,7 @@
     "addNewLine": "Neue Zeile hinzufügen",
     "allFields": "Alle Felder",
     "hideQuery": "Abfrage ausblenden",
+    "hideSearchHelp": "Suchhilfe ausblenden",
     "operatorAnd": "UND",
     "operatorNot": "NICHT",
     "operatorOr": "ODER",

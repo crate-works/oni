@@ -56,7 +56,6 @@
     "browse": "Browse all"
   },
   "search": {
-    "searchForMaterials": "Search for materials",
     "typeFilter": "Filter by type",
     "typeFieldsRestricted": "Select types from one filter field at a time.",
     "showAll": "Show all",
@@ -66,7 +65,7 @@
     "results": "Search Results",
     "noResults": "No results found",
     "resultsCount": "{count} results",
-    "filters": "Filters",
+    "filters": "Refine Results",
     "sort": "Sort",
     "sortBy": "Sort by",
     "relevance": "Relevance",
@@ -205,6 +204,7 @@
     "addNewLine": "Add New Line",
     "allFields": "All Fields",
     "hideQuery": "Hide Query",
+    "hideSearchHelp": "Hide Search Help",
     "operatorAnd": "AND",
     "operatorNot": "NOT",
     "operatorOr": "OR",

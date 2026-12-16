@@ -8,6 +8,7 @@ import DateFacet from '@/components/DateFacet.vue';
 import SearchAdvanced from '@/components/SearchAdvanced.vue';
 import SearchBar from '@/components/SearchBar.vue';
 import SearchFacet from '@/components/SearchFacet.vue';
+import TypeFilters from '@/components/TypeFilters.vue';
 import type { AdvancedSearchLine, FacetType, SetSearchParamsOptions } from '@/composables/search';
 import { booleanText, facetValueText, ordering } from '@/composables/search';
 import { ui } from '@/configuration';
@@ -88,6 +89,18 @@ const pagedTotal = computed(() => pageableTotal(totals ?? 0, pageSize, capabilit
 const toggleView = () => {
   const { page: _page, size: _size, ...query } = route.query;
 
+  if (advancedSearchEnabled && !query.a) {
+    delete query.q;
+    query.a = encodeURIComponent(JSON.stringify(advancedSearchLines));
+  } else if (!advancedSearchEnabled && query.a) {
+    delete query.a;
+    if (searchInput) {
+      query.q = searchInput;
+    } else {
+      delete query.q;
+    }
+  }
+
   return router.push({ path: isMap ? '/search' : '/map', query });
 };
 
@@ -121,6 +134,7 @@ const typeFiltersUnavailable = computed(
 const typeFieldsRestricted = computed(() =>
   typeFilters.some((option) => typeFilterSupported(option.field) && typeFilterBlocked(option)),
 );
+const isTypeDisabled = (option: TypeFilter) => !typeFilterSupported(option.field) || typeFilterBlocked(option);
 const selectAllTypes = (event: Event) => {
   if (showAllTypes.value) {
     if (event.target instanceof HTMLInputElement) {
@@ -149,52 +163,24 @@ const toggleType = (option: TypeFilter) => {
   <h1 class="sr-only">{{ t(isMap ? 'common.map' : 'common.search') }}</h1>
   <el-row :gutter="0" :offset="0" style="" class="pb-4 pt-0">
     <el-col :span="24" :offset="0" class="relative mb-6 bg-gray-100 px-3 py-4" data-scroll-to-top>
-      <div class="mx-auto w-2/3">
-        <h2 class="pb-2 border-0 border-b-2 border-solid border-red-700 text-2xl uppercase">
-          {{ t('search.searchForMaterials') }}
-        </h2>
-        <div v-if="Object.keys(filters || {}).length > 0" v-show="!filtersChanged" class="py-2">
-          <span class="my-1 mr-1">{{ t('search.filteringBy') }}</span>
-          <el-button-group class="my-1 mr-2" v-for="(filter, filterKey) of filters" :key="filterKey">
-            <el-button plain>{{ clean(filterKey) }}</el-button>
-            <el-button v-if="filter && filter.length > 0" v-for="f of filter" :key="f" color="#626aef" plain
-              @click="clearFilter(f, filterKey)" class="text-2xl">
-              {{ filterValueLabel(filterKey, f) }}
-              <el-icon class="el-icon--right">
-                <CloseBold />
-              </el-icon>
-            </el-button>
-          </el-button-group>
-        </div>
-      </div>
       <div v-show="!advancedSearchEnabled" class="mx-auto my-4 w-2/3">
         <SearchBar ref="searchBar" :searchInput="searchInput" class="grow justify-items-center items-center m-4"
           @set-search-params="setSearchParams" @update-search-input="onInputChange" @do-search="updateRoutes"
-          @reset-search="resetSearch" searchPath="search" />
+          searchPath="search">
+          <TypeFilters v-if="typeFilters.length" :options="typeFilters" :showAll="showAllTypes"
+            :restricted="typeFieldsRestricted" :unavailable="typeFiltersUnavailable" :isSelected="isTypeSelected"
+            :isPartial="isTypePartial" :isDisabled="isTypeDisabled" @select-all="selectAllTypes"
+            @toggle="toggleType" />
+        </SearchBar>
       </div>
       <div v-show="advancedSearchEnabled" class="mx-auto my-4 w-2/3">
         <SearchAdvanced :advancedSearch="advancedSearchEnabled" :advancedSearchLines="advancedSearchLines"
-          :setSearchParams="setSearchParams" @reset-search="resetSearch" />
-      </div>
-      <div v-if="typeFilters.length" class="mx-auto my-4 w-2/3">
-        <div role="group" :aria-label="t('search.typeFilter')" class="flex flex-wrap justify-center gap-x-4 gap-y-2">
-          <label class="inline-flex items-center gap-1 cursor-pointer">
-            <input type="checkbox" value="all-types" :checked="showAllTypes" @change="selectAllTypes" />
-            {{ t('search.showAll') }}
-          </label>
-          <label v-for="(option, index) in typeFilters" :key="index" class="inline-flex items-center gap-1">
-            <input type="checkbox" :value="option.label" :checked="isTypeSelected(option)"
-              :indeterminate="isTypePartial(option)"
-              :disabled="!typeFilterSupported(option.field) || typeFilterBlocked(option)" @change="toggleType(option)" />
-            {{ option.label }}
-          </label>
-        </div>
-        <p v-if="typeFieldsRestricted" class="text-center text-sm text-gray-600">
-          {{ t('search.typeFieldsRestricted') }}
-        </p>
-        <p v-if="typeFiltersUnavailable" role="alert" class="text-center text-sm text-red-700">
-          {{ t('search.typeFiltersUnavailable') }}
-        </p>
+          :setSearchParams="setSearchParams">
+          <TypeFilters v-if="typeFilters.length" :options="typeFilters" :showAll="showAllTypes"
+            :restricted="typeFieldsRestricted" :unavailable="typeFiltersUnavailable" :isSelected="isTypeSelected"
+            :isPartial="isTypePartial" :isDisabled="isTypeDisabled" @select-all="selectAllTypes"
+            @toggle="toggleType" />
+        </SearchAdvanced>
       </div>
       <svg class="pointer-events-none absolute left-0 top-full h-6 w-full fill-current text-gray-100"
         viewBox="0 376 1440 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -204,7 +190,11 @@ const toggleType = (option: TypeFilter) => {
 
     <el-col :xs="24" :sm="9" :md="9" :lg="7" :xl="7" :offset="0"
       class="order-1 sm:order-2 h-full max-h-screen overflow-y-auto flex flex-col p-2" data-scroll-to-top>
-      <div v-if="!isMap" class="w-full bg-white rounded-sm mt-4 mb-4 p-3">
+      <div class="mt-4 flex items-center justify-between px-2">
+        <h2 class="heading-section text-gray-600 font-semibold">{{ t('search.filters') }}</h2>
+        <el-button link @click="resetSearch">{{ t('search.resetSearch') }}</el-button>
+      </div>
+      <div v-if="!isMap" class="w-full bg-white rounded-sm mt-2 mb-1 p-2">
         <el-select :model-value="selectedSort" @change="sortResults" class="my-1 w-full">
           <template #prefix>{{ t('search.sortBy') }}:</template>
           <el-option v-for="item in sortOptions" :key="item.value" :label="item.label" :value="item.value" />
@@ -215,16 +205,8 @@ const toggleType = (option: TypeFilter) => {
         </el-select>
       </div>
 
-      <div class="flex-1 w-full min-w-full bg-white mt-4 mb-4 border-b-2">
-        <div class="py-3 px-2">
-          <div class="">
-            <h2 class="heading-section text-gray-600 font-semibold py-1 px-2">
-              {{ t('search.filters') }}
-            </h2>
-          </div>
-        </div>
-
-        <div class="py-2 px-2">
+      <div class="flex-1 w-full min-w-full bg-white mt-1 mb-1">
+        <div class="py-1 px-2">
           <el-button-group class="mr-1 mb-2" v-show="filtersChanged">
             <el-button type="warning" @click="updateRoutes()">
               {{ t('search.applyFilters') }}
@@ -253,7 +235,7 @@ const toggleType = (option: TypeFilter) => {
         </div>
       </div>
 
-      <div class="pt-2 transition-opacity" :class="{ 'opacity-50': isLoading && hasResults }" :aria-busy="isLoading"
+      <div class="transition-opacity" :class="{ 'opacity-50': isLoading && hasResults }" :aria-busy="isLoading"
         data-facets>
         <div v-if="isLoading && !hasResults" data-facets-placeholder>
           <el-skeleton v-for="n in 3" :key="n" :rows="2" animated

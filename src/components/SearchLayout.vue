@@ -189,7 +189,7 @@ const toggleType = (option: TypeFilter) => {
     </el-col>
 
     <el-col :xs="24" :sm="9" :md="9" :lg="7" :xl="7" :offset="0"
-      class="order-1 sm:order-2 h-full max-h-screen overflow-y-auto flex flex-col p-2" data-scroll-to-top>
+      class="order-1 sm:order-2 flex flex-col p-2">
       <div class="mt-4 flex items-center justify-between px-2">
         <h2 class="heading-section text-gray-600 font-semibold">{{ t('search.filters') }}</h2>
         <el-button link @click="resetSearch">{{ t('search.resetSearch') }}</el-button>
@@ -206,18 +206,18 @@ const toggleType = (option: TypeFilter) => {
       </div>
 
       <div class="flex-1 w-full min-w-full bg-white mt-1 mb-1">
-        <div class="py-1 px-2">
-          <el-button-group class="mr-1 mb-2" v-show="filtersChanged">
+        <div class="flex flex-wrap items-center gap-2 py-1 px-2">
+          <el-button-group v-show="filtersChanged">
             <el-button type="warning" @click="updateRoutes()">
               {{ t('search.applyFilters') }}
             </el-button>
           </el-button-group>
 
-          <span class="my-1 mr-1" v-show="!filtersChanged" v-if="Object.keys(filters || {}).length > 0">
+          <span v-show="!filtersChanged" v-if="Object.keys(filters || {}).length > 0">
             {{ t('search.filteringBy') }}
           </span>
 
-          <el-button-group v-show="!filtersChanged" class="my-1 mr-2" v-for="(filter, filterKey) of filters"
+          <el-button-group v-show="!filtersChanged" v-for="(filter, filterKey) of filters"
             :key="filterKey">
             <el-button plain>{{ clean(filterKey) }}</el-button>
             <el-button v-if="filter && filter.length > 0" v-for="f of filter" :key="f" color="#626aef" plain
@@ -229,7 +229,7 @@ const toggleType = (option: TypeFilter) => {
             </el-button>
           </el-button-group>
 
-          <el-button-group v-show="Object.keys(filters || {}).length > 0" class="mr-1">
+          <el-button-group v-show="Object.keys(filters || {}).length > 0">
             <el-button @click="clearFilters()">{{ t('search.clearFilters') }}</el-button>
           </el-button-group>
         </div>
@@ -353,8 +353,8 @@ const toggleType = (option: TypeFilter) => {
     </el-col>
   </el-row>
 
-  <el-row v-show="filtersChanged" class="bg-white rounded-sm m-4 p-4 px-8 shadow-md border" role="alert"
-    style="bottom: 16px; z-index: 2044; position: fixed">
+  <el-row v-show="filtersChanged" class="bg-white rounded-sm p-4 px-8 shadow-md border" role="alert"
+    style="bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 2044; position: fixed">
     <el-row class="p-2">
       <div class="w-full">
         <el-button-group class="self-center">

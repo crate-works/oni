@@ -57,14 +57,17 @@ The configuration file has two main sections:
 
 ### Branding and Identity
 
-| Field             | Type    | Required | Description                                                                                                       |
-| ----------------- | ------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
-| `ui.title`        | string  | Yes      | Full title of the portal displayed in headers and page titles                                                     |
-| `ui.shortTitle`   | string  | No       | Abbreviated title for compact displays                                                                            |
-| `ui.logoFilename` | string  | No       | Filename of the logo image in the public assets directory                                                         |
-| `ui.logoLink`     | string  | No       | External URL for the logo. If set, Home becomes a separate menu item; otherwise the logo links to `ui.topNavHome` |
-| `ui.showEllipsis` | boolean | No       | Whether to show ellipsis for truncated text                                                                       |
-| `ui.navHeight`    | string  | No       | CSS height value for the navigation bar (e.g., "80px")                                                            |
+| Field               | Type    | Required | Description                                                      |
+| ------------------- | ------- | -------- | ---------------------------------------------------------------- |
+| `ui.title`          | string  | Yes      | Full title of the portal displayed in headers and page titles    |
+| `ui.shortTitle`     | string  | No       | Abbreviated title for compact displays                           |
+| `ui.logoFilename`   | string  | No       | Filename of the logo image in the public assets directory        |
+| `ui.logoLink`       | string  | No       | External URL for the logo; otherwise it links to `ui.topNavHome` |
+| `ui.logoTitle`      | string  | No       | Title displayed below the centered logo                          |
+| `ui.logoTitleClass` | string  | No       | CSS classes applied to the logo title                            |
+| `ui.logoTitleSize`  | string  | No       | CSS font size (e.g., `1.5rem`); overrides a class font size      |
+| `ui.showEllipsis`   | boolean | No       | Whether to show ellipsis for truncated text                      |
+| `ui.navHeight`      | string  | No       | CSS height for the logo row (e.g., `80px`)                       |
 
 ### Management
 
@@ -84,11 +87,16 @@ entity. Leave out `ui.management.editUrl` to hide the card.
     "shortTitle": "Oni",
     "logoFilename": "logo.jpg",
     "logoLink": "https://example.org",
+    "logoTitle": "Oni",
+    "logoTitleClass": "font-semibold",
+    "logoTitleSize": "1.5rem",
     "navHeight": "80px",
     "showEllipsis": true
   }
 }
 ```
+
+Configured classes must exist in the compiled or supplied CSS; arbitrary runtime Tailwind classes are not generated.
 
 ### Splash Screen
 
@@ -164,12 +172,19 @@ The map preview fits [`ui.mapConfig.boundingBox`](#map-configuration) and shows 
 | `ui.topNavItems[].route`   | string | Yes      | Route path or query string for the navigation item |
 | `ui.topNavItems[].display` | string | Yes      | Display text for the navigation item               |
 | `ui.topNavHome`            | string | No       | Custom home route override                         |
+| `ui.topNavLink`            | object | No       | Link shown before Home in the top navigation bar   |
+| `ui.topNavLink.label`      | string | Yes      | Link text                                          |
+| `ui.topNavLink.href`       | string | Yes      | App route starting with `/`, or HTTP(S) URL        |
 
 **Example:**
 
 ```json
 {
   "ui": {
+    "topNavLink": {
+      "label": "Link Somewhere",
+      "href": "https://example.com"
+    },
     "topNavItems": [
       {
         "route": "search",

@@ -1,5 +1,5 @@
 import { flushPromises } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'vue';
 
 const auth = vi.hoisted(() => ({ login: vi.fn(), logout: vi.fn() }));
@@ -12,6 +12,7 @@ vi.mock('@/configuration', async () => {
 });
 
 import AppNav from '@/components/AppNav.vue';
+import { ui } from '@/configuration';
 import { useAuthStore } from '@/stores/auth';
 import { mountView } from './view-harness';
 
@@ -60,6 +61,80 @@ beforeEach(() => {
   document.body.innerHTML = '';
   auth.login.mockReset();
   auth.logout.mockReset();
+});
+
+describe('navigation branding', () => {
+  const { logoLink, logoTitle, logoTitleClass, logoTitleSize, topNavHome } = ui;
+
+  afterEach(() => {
+    Object.assign(ui, { logoLink, logoTitle, logoTitleClass, logoTitleSize, topNavHome });
+  });
+
+  it('displays the logo above the menu and navigates to the configured home', async () => {
+    Object.assign(ui, { logoLink: undefined, logoTitle: undefined, topNavHome: '/object?id=abc' });
+    const { wrapper, router } = await mountNav('/');
+    const logo = wrapper.get('img');
+
+    expect(logo.element.closest('#top_menu')).toBeNull();
+    expect(logo.element.closest('a')?.getAttribute('href')).toBe('/object?id=abc');
+    expect(logo.element.closest('a')?.nextElementSibling).toBeNull();
+    await wrapper.get('a:has(img)').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe('/object?id=abc');
+  });
+
+  it('shows the configured title below a logo with an external link', async () => {
+    Object.assign(ui, { logoLink: 'https://example.org', logoTitle: 'Oni', topNavHome: '/' });
+    const { wrapper } = await mountNav('/');
+    const link = wrapper.get('a:has(img)');
+
+    expect(link.attributes('href')).toBe('https://example.org');
+    expect(link.element.nextElementSibling?.textContent).toBe('Oni');
+    expect(wrapper.get('#top_menu').text()).toContain('Home');
+  });
+
+  it('applies the configured title class and font size', async () => {
+    Object.assign(ui, { logoTitle: 'Oni', logoTitleClass: 'custom-title', logoTitleSize: '24px' });
+    const { wrapper } = await mountNav('/');
+    const title = wrapper.get<HTMLParagraphElement>('a:has(img) + p');
+
+    expect(title.classes()).toContain('custom-title');
+    expect(title.element.style.fontSize).toBe('24px');
+  });
+});
+
+describe('top navigation link', () => {
+  const originalLink = ui.topNavLink;
+
+  afterEach(() => {
+    ui.topNavLink = originalLink;
+  });
+
+  it('is shown before Home and navigates to an app route', async () => {
+    ui.topNavLink = { label: 'Objects', href: '/object?id=abc' };
+    const { wrapper, router } = await mountNav('/');
+    const items = wrapper.findAll('#top_menu > li');
+
+    expect(items[0]?.text()).toBe('Objects');
+    expect(items[1]?.text()).toBe('Home');
+    await items[0]?.trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe('/object?id=abc');
+  });
+
+  it('links to an external URL', async () => {
+    ui.topNavLink = { label: 'Help', href: 'https://example.org/help' };
+    const { wrapper } = await mountNav('/');
+
+    expect(wrapper.get('#top_menu > li:first-child a').attributes('href')).toBe('https://example.org/help');
+  });
+
+  it('is absent when not configured', async () => {
+    ui.topNavLink = undefined;
+    const { wrapper } = await mountNav('/');
+
+    expect(wrapper.get('#top_menu > li:first-child').text()).toBe('Home');
+  });
 });
 
 describe('nav Login', () => {

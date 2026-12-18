@@ -60,7 +60,7 @@
   <el-row>
     <p class="py-2 font-bold">Query String Syntax</p>
     <table class="table-auto w-full">
-      <thead class="bg-gray-50 text-xs text-gray-700 uppercase">
+      <thead class="oni-search-help-highlight text-xs uppercase">
         <tr>
           <th>Symbol</th>
           <th>Function</th>
@@ -87,7 +87,7 @@
             'house and home', 'house is my home', 'home, the house', etc.
           </td>
         </tr>
-        <tr class="bg-gray-50">
+        <tr class="oni-search-help-highlight">
           <td><code>?</code></td>
           <td>Wildcard to replace a single character. Wildcards cannot be included in a phrasal search. e.g. <code
               class="literal backdrop-blur-sm">qu?ck</code> will find instances of 'quick' and 'quack'.
@@ -123,7 +123,7 @@
       Currently, regular expressions can only be used for complete word searches and not for partial words or phrases.
       This search function does not
       support full Perl-compatible regex syntax. For more information see:
-      <a class="underline" title="RegExp Syntax"
+      <a class="oni-search-help-link underline" title="RegExp Syntax"
         href="https://www.elastic.co/guide/en/elasticsearch/reference/current/regexp-syntax.html">
         RegExp Syntax</a>.
     </p>
@@ -193,3 +193,14 @@
   <!--          <li class="px-3 py-1">Clicking on "Use Query String" will show you the actual search string used for your search. You can update your search string however it will not convert back to the search box</li>-->
   <!--</ul>-->
 </template>
+
+<style scoped>
+.oni-search-help-highlight {
+  background-color: var(--oni-search-help-highlight-background, var(--color-gray-50, #f9fafb));
+  color: var(--oni-search-help-highlight-text, var(--color-gray-700, #374151));
+}
+
+.oni-search-help-link {
+  color: var(--oni-search-help-link, inherit);
+}
+</style>

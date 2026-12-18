@@ -102,7 +102,7 @@ onMounted(fetchData);
 
 <template>
   <div v-if="isLoading && !entity" v-loading="true" class="min-h-[400px] w-full" />
-  <div v-if="entity" class="px-10 pt-10 pb-7 bg-white z-10">
+  <div v-if="entity" class="oni-record-surface px-10 pt-4 pb-2 bg-white z-10">
     <el-row :align="'middle'" class="mb-2">
       <h1 class="heading-page font-medium">
         <MemberOfLink :entity="entity" />
@@ -135,7 +135,7 @@ onMounted(fetchData);
       </el-row>
     </el-col>
 
-    <el-col :xs="24" :sm="24" :md="10" :lg="8" :xl="8">
+    <el-col :xs="24" :sm="24" :md="10" :lg="8" :xl="8" class="oni-sidebar">
       <ManagementCard :entity="entity" />
 
       <AccessCard :entity="entity" :metadata="metadata" />
@@ -149,7 +149,7 @@ onMounted(fetchData);
               {{ t('collection.content') }}
               <el-tooltip class="box-item" effect="light" trigger="hover" :content="t('collection.contentTooltip')"
                 placement="top">
-                <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
+                <font-awesome-icon icon="fa-solid fa-circle-info" class="oni-record-info-icon ml-2 cursor-pointer" size="xs" />
               </el-tooltip>
             </h2>
             <hr class="divider divider-gray pt-2" />
@@ -170,7 +170,7 @@ onMounted(fetchData);
             <h2 class="heading-section font-medium">{{ t('collection.retrieveMetadata') }}
               <el-tooltip class="box-item" effect="light" trigger="hover"
                 :content="t('metadata.retrieveMetadataTooltip')" placement="top">
-                <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
+                <font-awesome-icon icon="fa-solid fa-circle-info" class="oni-record-info-icon ml-2 cursor-pointer" size="xs" />
               </el-tooltip>
             </h2>
             <hr class="divider divider-gray pt-2" />

@@ -99,7 +99,7 @@ fetchdata();
 
 <template>
   <div v-if="isLoading && !entity" v-loading="true" class="min-h-[400px] w-full" />
-  <div v-if="entity" class="px-10 pt-10 pb-7 bg-white">
+  <div v-if="entity" class="oni-record-surface px-10 pt-4 pb-2 bg-white">
     <el-row :align="'middle'" class="mb-2">
       <h1 class="heading-page font-medium">
         <MemberOfLink :entity="entity" />
@@ -117,7 +117,7 @@ fetchdata();
         </el-col>
       </el-row>
 
-      <div v-if="files.length" class="mt-4 pt-3 border-0 border-t-2 border-solid border-red-700">
+      <div v-if="files.length" class="oni-record-divider mt-4 pt-3 border-0 border-t-2 border-solid border-red-700">
         <h2 class="heading-section tracking-tight">
           {{ t('object.files') }} {{ files.length }}
           <MediaTypeIcons :mediaTypes="mediaTypes" />
@@ -153,7 +153,7 @@ fetchdata();
       </el-row>
     </el-col>
 
-    <el-col :xs="24" :sm="24" :md="24" :lg="8" :xl="8">
+    <el-col :xs="24" :sm="24" :md="24" :lg="8" :xl="8" class="oni-sidebar">
       <ManagementCard :entity="entity" />
 
       <AccessCard :entity="entity" :metadata="metadata" />
@@ -170,7 +170,7 @@ fetchdata();
             <h2 class="heading-section font-medium">{{ t('object.retrieveMetadata') }}
               <el-tooltip class="box-item" effect="light" trigger="hover"
                 :content="t('metadata.retrieveMetadataTooltip')" placement="top">
-                <font-awesome-icon icon="fa-solid fa-circle-info" class="ml-2 cursor-pointer" size="xs" color="gray" />
+                <font-awesome-icon icon="fa-solid fa-circle-info" class="oni-record-info-icon ml-2 cursor-pointer" size="xs" />
               </el-tooltip>
             </h2>
             <hr class="divider divider-gray pt-2" />

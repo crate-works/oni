@@ -29,7 +29,7 @@ export const NumberedDivIcon = L.Icon.extend({
     iconSize: new L.Point(25, 40),
     iconAnchor: new L.Point(12, 16),
     popupAnchor: new L.Point(0, -13),
-    className: 'leaflet-div-icon',
+    className: 'leaflet-div-icon oni-map-count-marker',
   },
   createIcon: function () {
     const div = document.createElement('div');
@@ -58,5 +58,6 @@ export const LocationDivIcon = L.Icon.extend({
     iconAnchor: [0, 0], // point of the icon which will correspond to marker's location
     shadowAnchor: null, // the same for the shadow
     popupAnchor: [0, 0], // point from which the popup should open relative to the iconAnchor
+    className: 'oni-map-location-marker',
   },
 });

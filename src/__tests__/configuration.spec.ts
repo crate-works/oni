@@ -112,6 +112,38 @@ describe('ui.logoTitle', () => {
     expect(ui.logoTitle).toBe('Oni');
   });
 
+  describe('ui.themeStylesheet', () => {
+    const loadWithTheme = (themeStylesheet: unknown) => {
+      vi.resetModules();
+
+      return loadSampleConfiguration(
+        () => import('@/configuration'),
+        (sample) => {
+          Object.assign(sample.ui, { themeStylesheet });
+        },
+      );
+    };
+
+    it('is optional', async () => {
+      const { ui } = await loadWithTheme(undefined);
+
+      expect(ui.themeStylesheet).toBeUndefined();
+    });
+
+    it('accepts a relative CSS path', async () => {
+      const { ui } = await loadWithTheme('themes/site.css');
+
+      expect(ui.themeStylesheet).toBe('themes/site.css');
+    });
+
+    it.each(['', '/theme.css', '../theme.css', 'https://example.test/theme.css', 'theme.js', 'theme.css?x=1'])(
+      'rejects invalid stylesheet path %j',
+      async (path) => {
+        await expect(loadWithTheme(path)).rejects.toThrow();
+      },
+    );
+  });
+
   it('rejects a non-string title', async () => {
     await expect(loadWithTitle(42)).rejects.toThrow();
   });

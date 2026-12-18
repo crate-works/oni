@@ -11,6 +11,6 @@ const value = entity.memberOf?.name || id;
 
 <template>
   <span v-if="value">
-    <router-link class="wrap-break-word no-underline text-blue-600" :to="link">{{ value }}</router-link> >
+    <router-link class="oni-record-link wrap-break-word no-underline text-blue-600" :to="link">{{ value }}</router-link> >
   </span>
 </template>

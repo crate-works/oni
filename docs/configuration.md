@@ -57,17 +57,18 @@ The configuration file has two main sections:
 
 ### Branding and Identity
 
-| Field               | Type    | Required | Description                                                      |
-| ------------------- | ------- | -------- | ---------------------------------------------------------------- |
-| `ui.title`          | string  | Yes      | Full title of the portal displayed in headers and page titles    |
-| `ui.shortTitle`     | string  | No       | Abbreviated title for compact displays                           |
-| `ui.logoFilename`   | string  | No       | Filename of the logo image in the public assets directory        |
-| `ui.logoLink`       | string  | No       | External URL for the logo; otherwise it links to `ui.topNavHome` |
-| `ui.logoTitle`      | string  | No       | Title displayed below the centered logo                          |
-| `ui.logoTitleClass` | string  | No       | CSS classes applied to the logo title                            |
-| `ui.logoTitleSize`  | string  | No       | CSS font size (e.g., `1.5rem`); overrides a class font size      |
-| `ui.showEllipsis`   | boolean | No       | Whether to show ellipsis for truncated text                      |
-| `ui.navHeight`      | string  | No       | CSS height for the logo row (e.g., `80px`)                       |
+| Field                | Type    | Required | Description                                                      |
+| -------------------- | ------- | -------- | ---------------------------------------------------------------- |
+| `ui.title`           | string  | Yes      | Full title of the portal displayed in headers and page titles    |
+| `ui.shortTitle`      | string  | No       | Abbreviated title for compact displays                           |
+| `ui.logoFilename`    | string  | No       | Filename of the logo image in the public assets directory        |
+| `ui.logoLink`        | string  | No       | External URL for the logo; otherwise it links to `ui.topNavHome` |
+| `ui.logoTitle`       | string  | No       | Title displayed below the centered logo                          |
+| `ui.logoTitleClass`  | string  | No       | CSS classes applied to the logo title                            |
+| `ui.logoTitleSize`   | string  | No       | CSS font size (e.g., `1.5rem`); overrides a class font size      |
+| `ui.themeStylesheet` | string  | No       | App-relative path to a deployment CSS file, e.g. `theme.css`     |
+| `ui.showEllipsis`    | boolean | No       | Whether to show ellipsis for truncated text                      |
+| `ui.navHeight`       | string  | No       | CSS height for the logo row (e.g., `80px`)                       |
 
 ### Management
 
@@ -97,6 +98,7 @@ entity. Leave out `ui.management.editUrl` to hide the card.
 ```
 
 Configured classes must exist in the compiled or supplied CSS; arbitrary runtime Tailwind classes are not generated.
+See [CSS theming](theming.md) for stylesheet paths, deployment instructions, and supported variables.
 
 ### Splash Screen
 

@@ -25,7 +25,7 @@ const handleLocaleChange = (l: Locale) => {
 
 <template>
   <el-dropdown trigger="click" @command="handleLocaleChange">
-    <span class="flex items-center cursor-pointer hover:text-blue-500 px-4">
+    <span class="oni-language-switcher flex items-center cursor-pointer px-4">
       <font-awesome-icon icon="language" class="mr-2" />
       <span>{{ t(`languages.${currentLocale}`) }}</span>
       <font-awesome-icon icon="chevron-down" class="ml-2 text-xs" />
@@ -48,5 +48,9 @@ const handleLocaleChange = (l: Locale) => {
   align-self: stretch;
   display: flex;
   align-items: stretch;
+}
+
+.oni-language-switcher:hover {
+  color: var(--oni-nav-language-hover, var(--color-blue-500, #3b82f6));
 }
 </style>

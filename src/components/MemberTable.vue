@@ -33,7 +33,7 @@ const rowClassName = ({ row }: { row: EntityType }) => (row.id === currentId ? '
       :min-width="column.minWidth">
       <template #default="{ row }">
         <span v-if="row.id === currentId">{{ column.text(row) }}</span>
-        <router-link v-else :to="getEntityUrl(row)" class="text-blue-600 hover:text-blue-800">
+        <router-link v-else :to="getEntityUrl(row)" class="oni-record-link oni-record-link-hover text-blue-600 hover:text-blue-800">
           {{ column.text(row) }}
         </router-link>
       </template>

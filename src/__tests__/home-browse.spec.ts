@@ -15,8 +15,9 @@ vi.mock('@/configuration', async () => {
 import HomeView from '@/views/HomeView.vue';
 import { clickButton, mountView } from './view-harness';
 
-const mountHome = () =>
+const mountHome = (capabilities = false) =>
   mountView(HomeView, '/', {
+    capabilities,
     routes: [
       { path: '/', component: HomeView },
       { path: '/search', component: { template: '<div />' } },
@@ -29,6 +30,23 @@ const clickSearch = async (wrapper: VueWrapper) => {
 };
 
 describe('home page search box', () => {
+  it('uses the basic search control without type filters or advanced search', async () => {
+    const { wrapper } = await mountHome(true);
+
+    expect(wrapper.find('.oni-search-input').exists()).toBe(true);
+    expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('Advanced Search');
+  });
+
+  it('does not navigate or show a clear button while typing', async () => {
+    const { wrapper, router } = await mountHome();
+
+    await wrapper.find('input').setValue('tok pisin');
+
+    expect(wrapper.find('.oni-search-clear').exists()).toBe(false);
+    expect(router.currentRoute.value.fullPath).toBe('/');
+  });
+
   it('browses the whole repository from an empty search box', async () => {
     const { wrapper, router } = await mountHome();
 

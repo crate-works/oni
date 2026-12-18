@@ -17,7 +17,7 @@ const { message, go } = defineProps<{
       <el-col :xs="1" :sm="2" :md="2" :lg="2" :xl="2"></el-col>
       <el-col :xs="7" :sm="8" :md="8" :lg="8" :xl="8" class="flex items-center justify-center">
         <div class="flex items-center justify-center">
-          <img :src="alpacaSVG" alt="https://openclipart.org/artist/Arousaland" />
+          <img class="oni-error-illustration" :src="alpacaSVG" alt="https://openclipart.org/artist/Arousaland" />
         </div>
       </el-col>
       <el-col :xs="15" :sm="8" :md="8" :lg="8" :xl="8" class="flex items-center justify-center">

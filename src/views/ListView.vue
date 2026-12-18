@@ -99,8 +99,8 @@ fetchEntities();
   <h1 class="sr-only">{{ t('common.list') }}</h1>
   <el-row :gutter="0" :offset="0" style="" class="pb-4 pt-0 p-2 px-3">
     <div class="pr-0 w-full">
-      <div class="top-20 z-10 bg-white pb-3">
-        <el-row :align="'middle'" class="mt-4 pb-2 border-0 border-b-2 border-solid border-red-700">
+      <div class="oni-list-header top-20 z-10 bg-white pb-3">
+        <el-row :align="'middle'" class="oni-record-divider mt-4 pb-2 border-0 border-b-2 border-solid border-red-700">
           <el-col>
             <h2 id="total_results" class="mr-2 heading-section" v-show="total">Total:
               <span>{{ total }} entries</span></h2>

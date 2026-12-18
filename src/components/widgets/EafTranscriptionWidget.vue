@@ -194,7 +194,7 @@ const tableRowClassName = ({ rowIndex }: { row: MergedRow; rowIndex: number }) =
     <el-skeleton :rows="5" animated />
   </div>
   <div v-else-if="tiers.length > 0" class="w-full">
-    <div v-if="props.showHeader && eafDoc" class="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-gray-600">
+    <div v-if="props.showHeader && eafDoc" class="oni-eaf-label mb-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-gray-600">
       <div v-if="eafDoc.author"><span class="font-semibold">Author:</span> {{ eafDoc.author }}</div>
       <div v-if="eafDoc.date"><span class="font-semibold">Date:</span> {{ new
         Date(eafDoc.date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) }}</div>

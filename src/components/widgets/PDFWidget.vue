@@ -126,7 +126,7 @@ const resetZoom = () => {
     </div>
 
     <div class="w-full min-w-0 overflow-x-auto" v-loading="status === 'loading'">
-      <p v-if="status === 'failed' || status === 'password'" class="py-8 text-center text-gray-500">
+      <p v-if="status === 'failed' || status === 'password'" class="oni-pdf-status py-8 text-center text-gray-500">
         {{ status === 'failed'
           ? "Couldn't display this PDF. Try downloading it instead."
           : "This PDF is password protected and can't be previewed." }}
@@ -140,5 +140,9 @@ const resetZoom = () => {
 <style>
 .vue-pdf-embed {
   margin: auto;
+}
+
+.oni-pdf-status {
+  color: var(--oni-media-status-text, var(--color-gray-500));
 }
 </style>

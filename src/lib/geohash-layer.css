@@ -3,6 +3,11 @@
   border: none;
 }
 
+.oni-map-count-marker img,
+.oni-map-location-marker {
+  filter: var(--oni-map-marker-filter, none);
+}
+
 .leaflet-marker-icon .number {
   position: relative;
   top: 0;
@@ -10,9 +15,29 @@
   width: 25px;
   text-align: center;
   font-weight: bold;
-  color: brown;
+  color: var(--oni-map-marker-count, brown);
   background-color: transparent;
   border: none;
   border-radius: 50%;
   padding: 1px;
+}
+
+.oni-map-cell-single {
+  stroke: var(--oni-map-cell-single, #ffea1f);
+  fill: var(--oni-map-cell-single, #ffea1f);
+}
+
+.oni-map-cell-small {
+  stroke: var(--oni-map-cell-small, #4470a2);
+  fill: var(--oni-map-cell-small, #4470a2);
+}
+
+.oni-map-cell-medium {
+  stroke: var(--oni-map-cell-medium, #14a848);
+  fill: var(--oni-map-cell-medium, #14a848);
+}
+
+.oni-map-cell-large {
+  stroke: var(--oni-map-cell-large, #ff0000);
+  fill: var(--oni-map-cell-large, #ff0000);
 }

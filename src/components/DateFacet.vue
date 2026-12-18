@@ -90,32 +90,46 @@ const sortedBuckets = computed(() => {
 <template>
   <div class="max-h-[400px] overflow-y-auto">
     <div v-for="decade in sortedBuckets" :key="decade.name" class="mb-3" :data-decade="decade.name">
-      <div class="flex items-center justify-between px-2 py-1 hover:bg-gray-50 rounded">
+      <div class="oni-facet-date-row flex items-center justify-between px-2 py-1 rounded">
         <div class="flex items-center flex-1">
           <el-checkbox :model-value="isDecadeFullySelected(decade)" :indeterminate="isDecadePartiallySelected(decade)"
             @change="toggleDecade(decade)" class="mr-2" />
           <button @click="toggleDecadeExpansion(decade.name)" class="flex items-center flex-1 text-left">
             <font-awesome-icon :icon="expandedDecades.has(decade.name) ? 'fa fa-chevron-down' : 'fa fa-chevron-right'"
-              class="text-xs mr-2 text-gray-500" />
-            <span class="text-gray-700 font-medium">{{ decade.name }}</span>
+              class="oni-facet-muted text-xs mr-2" />
+            <span class="oni-facet-date-label font-medium">{{ decade.name }}</span>
           </button>
         </div>
-        <span class="text-sm text-gray-500 ml-2" data-count>{{ decade.count }}</span>
+        <span class="oni-facet-muted text-sm ml-2" data-count>{{ decade.count }}</span>
       </div>
 
       <div v-if="expandedDecades.has(decade.name)" class="ml-6 mt-1">
         <div v-for="year in decade.children" :key="year.name" :data-year="year.name"
-          class="flex items-center justify-between px-2 py-1 hover:bg-gray-50 rounded">
+          class="oni-facet-date-row flex items-center justify-between px-2 py-1 rounded">
           <div class="flex items-center flex-1">
             <el-checkbox :model-value="selectedYears.has(year.name)" @change="toggleYear(year)" :label="year.name" />
           </div>
-          <span class="text-sm text-gray-500 ml-2" data-count>{{ year.count }}</span>
+          <span class="oni-facet-muted text-sm ml-2" data-count>{{ year.count }}</span>
         </div>
       </div>
     </div>
 
-    <div v-if="sortedBuckets.length === 0" class="text-gray-500 text-sm px-2 py-2">
+    <div v-if="sortedBuckets.length === 0" class="oni-facet-muted text-sm px-2 py-2">
       {{ t('search.noFacetsAvailable') }}
     </div>
   </div>
 </template>
+
+<style scoped>
+.oni-facet-date-row:hover {
+  background-color: var(--oni-facet-row-hover, var(--color-gray-50));
+}
+
+.oni-facet-date-label {
+  color: var(--oni-facet-text, var(--color-gray-700));
+}
+
+.oni-facet-muted {
+  color: var(--oni-facet-muted, var(--color-gray-500));
+}
+</style>

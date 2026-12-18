@@ -79,26 +79,47 @@ const updateFacet = () => {
       <li class="m-2 mt-4 cursor-pointer" v-for="facetValue in filteredValues">
         <div class="form-check form-check-inline cursor-pointer">
           <input
-            class="cursor-pointer form-check-input h-4 w-4 border border-gray-300 rounded-xs bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-hidden transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2"
+            class="oni-facet-checkbox cursor-pointer form-check-input h-4 w-4 border rounded-xs focus:outline-hidden transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2"
             :id="facetName + '_' + facetValue.name" :name="facetName + '_' + facetValue.name" type="checkbox"
             :value="facetValue.name" v-model="selectedFacetValues" v-on:change="updateFacet">
-          <label class="cursor-pointer form-check-label text-gray-800" :for="facetName + '_' + facetValue.name">
+          <label class="oni-facet-label cursor-pointer form-check-label" :for="facetName + '_' + facetValue.name">
             {{ facetValue.label }}
-            <span class="text-xs rounded-full w-32 h-32 text-white bg-purple-500 p-1">{{ facetValue.count }}</span>
+            <span class="oni-facet-count text-xs rounded-full w-32 h-32 p-1">{{ facetValue.count }}</span>
           </label>
         </div>
       </li>
     </div>
 
-    <p v-if="loadingAll" class="m-2 text-sm text-gray-500" :data-loading-all="facetName">
+    <p v-if="loadingAll" class="oni-facet-muted m-2 text-sm" :data-loading-all="facetName">
       {{ t('facets.loadingAll') }}
     </p>
     <el-button v-else-if="incomplete" link type="primary" class="m-2" :data-show-all="facetName"
       @click="emit('showAll', facetName)">
       {{ t('facets.showAll') }}
     </el-button>
-    <p v-else-if="cappedAt" class="m-2 text-sm text-gray-500" :data-capped="facetName">
+    <p v-else-if="cappedAt" class="oni-facet-muted m-2 text-sm" :data-capped="facetName">
       {{ t('facets.cappedAt', { max: cappedAt }) }}
     </p>
   </div>
 </template>
+
+<style scoped>
+.oni-facet-checkbox {
+  background-color: var(--oni-facet-checkbox-background, var(--color-white));
+  border-color: var(--oni-facet-checkbox-border, var(--color-gray-300));
+  accent-color: var(--oni-facet-checkbox-accent, auto);
+}
+
+.oni-facet-checkbox:checked {
+  background-color: var(--oni-facet-checkbox-accent, var(--color-blue-600));
+  border-color: var(--oni-facet-checkbox-accent, var(--color-blue-600));
+}
+
+.oni-facet-label {
+  color: var(--oni-facet-text, var(--color-gray-800));
+}
+
+.oni-facet-muted {
+  color: var(--oni-facet-muted, var(--color-gray-500));
+}
+</style>

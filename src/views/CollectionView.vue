@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useGtm } from '@gtm-support/vue-gtm';
 import { injectHead } from '@unhead/vue';
-import { computed, inject, onMounted, ref, watch } from 'vue';
+import { computed, inject, onMounted, onScopeDispose, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 
@@ -48,17 +48,30 @@ const entity = ref<EntityType | undefined>();
 
 const { name, meta, populate, handleMissingEntity } = useEntityView(config, head);
 
+let requestSequence = 0;
+onScopeDispose(() => {
+  requestSequence++;
+});
+
 const fetchData = async () => {
+  const request = ++requestSequence;
   if (!id.value) {
     handleMissingEntity();
 
     return;
   }
 
+  const requestedId = id.value;
   isLoading.value = true;
+  entity.value = undefined;
+  metadata.value = undefined;
+  errorDialogVisible.value = false;
 
   try {
-    const result = await api.getEntityWithMetadata(id.value);
+    const result = await api.getEntityWithMetadata(requestedId);
+    if (request !== requestSequence) {
+      return;
+    }
     if ('error' in result) {
       errorDialogText.value = result.error;
       errorDialogVisible.value = true;
@@ -70,7 +83,7 @@ const fetchData = async () => {
       event: '/collection',
       category: 'collection',
       label: 'loaded-collection',
-      value: id.value,
+      value: requestedId,
     });
 
     metadata.value = result.metadata;
@@ -78,21 +91,28 @@ const fetchData = async () => {
 
     populate(result.entity, result.metadata);
   } catch (e) {
+    if (request !== requestSequence) {
+      return;
+    }
     // 'Not authorised' from the API's 401-retry path triggers a login redirect;
     // don't surface it — the view is about to unload.
     if (!(e instanceof Error && e.message === 'Not authorised')) {
       console.error(e);
     }
   } finally {
-    isLoading.value = false;
+    if (request === requestSequence) {
+      isLoading.value = false;
+    }
   }
 
-  document.dispatchEvent(
-    new Event('ZoteroItemUpdated', {
-      bubbles: true,
-      cancelable: true,
-    }),
-  );
+  if (request === requestSequence) {
+    document.dispatchEvent(
+      new Event('ZoteroItemUpdated', {
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  }
 };
 
 watch(id, fetchData);

@@ -37,12 +37,12 @@ const showLanguageSwitcher = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col items-center bg-white pt-3">
+  <div class="oni-nav-logo flex flex-col items-center pt-3">
     <a v-if="logoLink" :href="logoLink" class="max-w-full" :style="{ height: navHeight }">
-      <img class="h-full max-w-full object-contain py-2" :src="logoSrc" :alt="shortTitle || 'Oni'" />
+      <img class="oni-logo-image h-full max-w-full object-contain py-2" :src="logoSrc" :alt="shortTitle || 'Oni'" />
     </a>
     <RouterLink v-else :to="topNavHome" class="max-w-full" :style="{ height: navHeight }">
-      <img class="h-full max-w-full object-contain py-2" :src="logoSrc" :alt="shortTitle || 'Oni'" />
+      <img class="oni-logo-image h-full max-w-full object-contain py-2" :src="logoSrc" :alt="shortTitle || 'Oni'" />
     </RouterLink>
     <p v-if="logoTitle" class="pb-2 text-center" :class="logoTitleClass" :style="{ fontSize: logoTitleSize }">
       {{ logoTitle }}
@@ -83,6 +83,14 @@ const showLanguageSwitcher = computed(() => {
 </template>
 
 <style>
+.oni-nav-logo {
+  background-color: var(--oni-nav-logo-background, var(--color-white, #fff));
+}
+
+.oni-logo-image {
+  filter: var(--oni-logo-filter, none);
+}
+
 #top_menu {
   height: auto;
 }

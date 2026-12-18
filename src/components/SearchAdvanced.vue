@@ -120,7 +120,7 @@ watch(
             <font-awesome-icon icon="fa fa-rotate-left" />&nbsp;{{ t('common.clear') }}
           </el-button>
         </el-button-group>
-        <el-button @click="doAdvancedSearch" type="primary" class="cursor-pointer">
+        <el-button @click="doAdvancedSearch" type="primary" class="oni-advanced-search-submit cursor-pointer">
           {{ t('common.search') }} &nbsp;<font-awesome-icon icon="fa fa-search" />
         </el-button>
         <el-tooltip class="box-item" effect="light" trigger="hover"
@@ -141,3 +141,17 @@ watch(
     </el-col>
   </el-row>
 </template>
+
+<style scoped>
+.oni-advanced-search-submit {
+  --el-button-text-color: var(--oni-search-icon, var(--el-color-white));
+  --el-button-bg-color: var(--oni-search-icon-background, var(--el-color-primary));
+  --el-button-border-color: var(--oni-search-icon-background, var(--el-color-primary));
+  --el-button-hover-text-color: var(--oni-search-icon-hover, var(--el-color-white));
+  --el-button-hover-bg-color: var(--oni-search-icon-background, var(--el-color-primary-light-3));
+  --el-button-hover-border-color: var(--oni-search-icon-background, var(--el-color-primary-light-3));
+  --el-button-active-text-color: var(--oni-search-icon-hover, var(--el-color-white));
+  --el-button-active-bg-color: var(--oni-search-icon-background, var(--el-color-primary-dark-2));
+  --el-button-active-border-color: var(--oni-search-icon-background, var(--el-color-primary-dark-2));
+}
+</style>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { inject, onMounted, ref, watch } from 'vue';
 
-import { RouterView } from 'vue-router';
+import { RouterView, useRoute } from 'vue-router';
 import AppFooter from '@/components/AppFooter.vue';
 import AppNav from '@/components/AppNav.vue';
 import MaintenacePage from '@/components/MaintenacePage.vue';
@@ -11,6 +11,7 @@ import type { Announcement, ApiService, GetTermsResponse } from '@/services/api'
 import { useAuthStore } from '@/stores/auth';
 
 const authStore = useAuthStore();
+const route = useRoute();
 
 const api = inject<ApiService>('api');
 if (!api) {
@@ -106,13 +107,15 @@ if (manageTermsAndConditions) {
 
     <el-row :gutter="0" :offset="0" style="" class="flex items-center justify-center">
       <el-col :xs="24" :sm="24" :md="24" :lg="22" :xl="17" :offset="0">
+        <div v-if="route.name !== 'home' && route.name !== 'search' && route.name !== 'map'"
+          class="oni-shell-spacer" aria-hidden="true" />
         <main class="">
           <RouterView />
         </main>
       </el-col>
     </el-row>
 
-    <footer>
+    <footer class="mt-auto">
       <AppFooter />
     </footer>
   </template>
@@ -147,6 +150,11 @@ if (manageTermsAndConditions) {
 </template>
 
 <style>
+.oni-shell-spacer {
+  height: 1.5rem;
+  background-color: var(--oni-color-highlight, var(--color-gray-100, #f3f4f6));
+}
+
 .el-dialog {
   width: unset;
   max-width: var(--el-dialog-width);

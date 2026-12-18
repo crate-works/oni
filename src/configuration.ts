@@ -202,6 +202,13 @@ const uiSchema = z.strictObject({
   logoTitle: z.string().optional(),
   logoTitleClass: z.string().optional(),
   logoTitleSize: z.string().optional(),
+  themeStylesheet: z
+    .string()
+    .regex(
+      /^(?:[a-zA-Z0-9_-][a-zA-Z0-9._-]*\/)*[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.css$/,
+      'themeStylesheet must be a relative CSS file path',
+    )
+    .optional(),
   showEllipsis: z.boolean().optional(),
   navHeight: z.string().optional(),
   help: helpSchema,

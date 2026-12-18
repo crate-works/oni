@@ -230,11 +230,11 @@ onMounted(async () => {
             </div>
 
             <div v-else-if="previewerType === PreviewerType.eaf" class="p-4">
-              <div v-if="linkedMedia.length" class="mb-3 rounded border border-gray-200 bg-gray-50 p-3 text-sm">
+              <div v-if="linkedMedia.length" class="oni-record-media-panel mb-3 rounded border border-gray-200 bg-gray-50 p-3 text-sm">
                 <div v-for="media of linkedMedia" :key="media.id" class="flex items-center gap-2 py-0.5">
-                  <font-awesome-icon icon="fa fa-play" class="text-gray-500" />
+                  <font-awesome-icon icon="fa fa-play" class="oni-record-subtle text-gray-500" />
                   <router-link :to="fileDeepLink(media.id, startParam, tierParam)"
-                    class="text-blue-600 hover:text-blue-800 underline">
+                    class="oni-record-link oni-record-link-hover text-blue-600 hover:text-blue-800 underline">
                     {{ matchStartMs !== undefined
                       ? t('file.playFrom', { name: media.name, time: formatTimecode(matchStartMs) })
                       : t('file.play', { name: media.name }) }}

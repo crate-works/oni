@@ -67,6 +67,12 @@ onBeforeUnmount(() => {
       <div ref="map" class="isolate h-[250px] md:h-[400px] w-full pointer-events-none" aria-hidden="true"></div>
       <p class="text-center text-lg pt-3">{{ caption }}</p>
     </router-link>
-    <p class="text-center text-xs text-gray-500 pb-3" v-html="OSM_ATTRIBUTION"></p>
+    <p class="oni-map-attribution text-center text-xs text-gray-500 pb-3" v-html="OSM_ATTRIBUTION"></p>
   </section>
 </template>
+
+<style scoped>
+.oni-map-attribution {
+  color: var(--oni-map-attribution, var(--color-gray-500));
+}
+</style>

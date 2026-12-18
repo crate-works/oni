@@ -35,10 +35,7 @@ const TIER_COLOURS = [
 ];
 
 const tiersWithColours = computed(() =>
-  props.tiers.map((tier, i) => ({
-    ...tier,
-    colour: TIER_COLOURS[i % TIER_COLOURS.length],
-  })),
+  props.tiers.map((tier, i) => ({ ...tier, colour: TIER_COLOURS[i % TIER_COLOURS.length] })),
 );
 
 const visibleWindowMs = computed(() => Math.min(VISIBLE_WINDOW_MS, props.duration || VISIBLE_WINDOW_MS));

@@ -53,6 +53,10 @@ COPY logo.jpg /usr/share/nginx/html/logo.jpg
 COPY i18n /usr/share/nginx/html/i18n
 ```
 
+For a deployment theme, set `"themeStylesheet": "theme.css"` in `ui` and copy
+or mount the trusted stylesheet at `/usr/share/nginx/html/theme.css`. See
+[CSS theming](theming.md) for a working example and the supported variables.
+
 ### Custom nginx Configuration
 
 Files in `/etc/nginx/oni.d/*.conf` are included in the server block, e.g. for

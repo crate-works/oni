@@ -79,7 +79,7 @@ onMounted(setMembers);
 
 <template>
   <template v-if="total">
-    <div class="mt-4 pt-3 border-0 border-t-2 border-solid border-red-700">
+    <div class="oni-record-divider mt-4 pt-3 border-0 border-t-2 border-solid border-red-700">
       <h2 class="heading-section tracking-tight">
         {{ title }}: {{ total }}
       </h2>

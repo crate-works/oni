@@ -22,9 +22,15 @@ const icon = computed(() => icons.get(mode.value));
     <span class="justify-center">
       <el-tooltip class="box-item" effect="light" :content="`CommunicationMode: ${mode}`"
         placement="bottom">
-        <manku-icon v-if="icon.manku" :name="icon.name" size="40" fill="grey" />
-        <font-awesome-icon v-else :icon="['fa-solid', icon.name]" size="2x" style="color: rgba(0,0,0,0.55);" />
+        <manku-icon v-if="icon.manku" :name="icon.name" size="40" color="var(--oni-media-icon, #737373)" />
+        <font-awesome-icon v-else :icon="['fa-solid', icon.name]" size="2x" class="oni-media-icon" />
       </el-tooltip>
     </span>
   </span>
 </template>
+
+<style scoped>
+.oni-media-icon {
+  color: var(--oni-media-icon, rgba(0, 0, 0, 0.55));
+}
+</style>

@@ -103,7 +103,7 @@ getFileMetadata();
           <el-col :xs="24" :sm="15" :md="24" :lg="24" :xl="24">
             <h1 class="relative space-x-3 font-bold p-3 heading-section select-none text-left">
               <router-link v-if="parentUrl" :to="parentUrl"
-                class="wrap-break-word no-underline text-blue-600 hover:text-blue-800 visited:text-purple-600">
+                class="oni-record-link oni-record-link-hover oni-record-link-visited wrap-break-word no-underline text-blue-600 hover:text-blue-800 visited:text-purple-600">
                 <font-awesome-icon icon="fa fa-arrow-left" />
                 {{ parentTitle }}
               </router-link>

@@ -72,17 +72,17 @@ const restrictions = computed(() => parts.value.filter(({ isAllowed }) => !isAll
 </script>
 
 <template>
-  <section class="@container mx-10 mb-5 rounded-lg border border-gray-200 bg-white shadow-sm">
+  <section class="oni-sidebar-card @container mx-10 mb-5 border border-gray-200 bg-white shadow-sm">
     <h2 class="px-5 pt-4 pb-3 heading-section font-medium">{{ t('common.access') }}</h2>
     <div class="@2xl:grid @2xl:grid-cols-2">
       <div v-for="{ part, title, hint, isAllowed, openLabel, licence } of parts" :key="part"
         class="flex gap-3 border-t border-gray-200 px-5 py-3">
         <font-awesome-icon :icon="isAllowed ? 'fa-solid fa-lock-open' : 'fa-solid fa-lock'" class="mt-1 w-4 shrink-0"
-          :class="isAllowed ? 'text-emerald-700' : 'text-amber-700'" />
+          :class="isAllowed ? 'oni-access-open text-emerald-700' : 'oni-access-restricted text-amber-700'" />
         <div class="min-w-0 grow">
           <div class="flex justify-between gap-2">
             <span class="font-semibold">{{ title }}</span>
-            <span class="text-sm font-medium" :class="isAllowed ? 'text-emerald-700' : 'text-amber-700'">
+            <span class="text-sm font-medium" :class="isAllowed ? 'oni-access-open text-emerald-700' : 'oni-access-restricted text-amber-700'">
               {{ isAllowed ? openLabel : t('access.restricted') }}
             </span>
           </div>
@@ -96,7 +96,7 @@ const restrictions = computed(() => parts.value.filter(({ isAllowed }) => !isAll
         </div>
       </div>
     </div>
-    <div v-if="restrictions.length" class="rounded-b-lg border-t border-gray-200 bg-gray-50 px-5 py-4">
+    <div v-if="restrictions.length" class="oni-sidebar-card-footer border-t border-gray-200 bg-gray-50 px-5 py-4">
       <AccessActions :restrictions="restrictions" stretch class="@2xl:w-fit" />
     </div>
   </section>

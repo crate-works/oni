@@ -33,12 +33,12 @@ const hiddenSegmentCount = computed(() => segments.value.length - VISIBLE_SEGMEN
     <el-row>
       <el-col :xs="24" :sm="15" :md="15" :lg="17" :xl="19" :span="20">
         <el-row v-if="entity.identifiers?.shortIdentifier" :align="'middle'">
-          <p class="text-sm text-gray-500">{{ entity.identifiers.shortIdentifier }}</p>
+          <p class="oni-record-subtle text-sm text-gray-500">{{ entity.identifiers.shortIdentifier }}</p>
         </el-row>
         <el-row :align="'middle'">
           <h3 class="heading-item font-medium">
             <router-link :to="getEntityUrl(entity)"
-              class="text-blue-600 hover:text-blue-800 visited:text-purple-600 wrap-break-word">
+              class="oni-record-link oni-record-link-hover oni-record-link-visited text-blue-600 hover:text-blue-800 visited:text-purple-600 wrap-break-word">
               {{ entity.name || entity.id }}
             </router-link>
           </h3>
@@ -46,7 +46,7 @@ const hiddenSegmentCount = computed(() => segments.value.length - VISIBLE_SEGMEN
 
         <div class="text-sm">
           <el-row :align="'middle'">
-            <p class="font-normal text-gray-700">
+            <p class="oni-record-secondary font-normal text-gray-700">
               {{ t('entity.type') }}
               <span class="m-2">{{ getEntityTypeLabel(entity.entityType, t) }}</span>
             </p>
@@ -54,7 +54,7 @@ const hiddenSegmentCount = computed(() => segments.value.length - VISIBLE_SEGMEN
 
           <template v-for="special of searchDetails">
             <el-row v-if="entity[special.field as keyof EntityType]">
-              <p class="font-normal text-gray-700">
+              <p class="oni-record-secondary font-normal text-gray-700">
                 {{ special.label }}:&nbsp;
               </p>
               <TruncatedList :items="entity[special.field as keyof EntityType] as string[]" />
@@ -62,10 +62,10 @@ const hiddenSegmentCount = computed(() => segments.value.length - VISIBLE_SEGMEN
           </template>
 
           <el-row align="middle" v-if="entity.memberOf">
-            <p class="font-normal text-gray-700">
+            <p class="oni-record-secondary font-normal text-gray-700">
               {{ t('entity.memberOf') }}&nbsp;
             </p>
-            <router-link class="m-2 text-gray-700 underline"
+            <router-link class="oni-record-secondary m-2 text-gray-700 underline"
               :to="'/collection?id=' + encodeURIComponent(entity.memberOf.id)">
               {{ entity.memberOf.name || entity.memberOf.id }}
             </router-link>
@@ -74,7 +74,7 @@ const hiddenSegmentCount = computed(() => segments.value.length - VISIBLE_SEGMEN
           <el-row align="middle"
             v-if="entity.rootCollection && entity.rootCollection?.id !== entity.memberOf?.id && entity.rootCollection?.id !== entity.id"
             class="pt-2">
-            <p class="font-normal text-gray-700">
+            <p class="oni-record-secondary font-normal text-gray-700">
               {{ t('entity.in') }}&nbsp;
             </p>
             <router-link :to="'/collection?id=' + encodeURIComponent(entity.rootCollection.id)">
@@ -83,10 +83,10 @@ const hiddenSegmentCount = computed(() => segments.value.length - VISIBLE_SEGMEN
           </el-row>
 
           <el-row align="middle">
-            <p class="font-normal text-gray-700">
+            <p class="oni-record-secondary font-normal text-gray-700">
               ID: &nbsp;
             </p>
-            <p class="font-normal text-gray-700">
+            <p class="oni-record-secondary font-normal text-gray-700">
               {{ entity.id }}
             </p>
           </el-row>
@@ -114,8 +114,8 @@ const hiddenSegmentCount = computed(() => segments.value.length - VISIBLE_SEGMEN
               <component :is="segment.url ? RouterLink : 'div'" v-bind="segment.url ? { to: segment.url } : {}"
                 class="flex items-center gap-2 min-w-0" :class="segment.url ? 'group' : ''">
                 <span v-if="segment.label"
-                  class="inline-flex items-center gap-1 shrink-0 rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-700"
-                  :class="segment.url ? 'group-hover:bg-gray-200' : ''">
+                  class="oni-record-badge inline-flex items-center gap-1 shrink-0 rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-700"
+                  :class="segment.url ? 'oni-record-badge-hover group-hover:bg-gray-200' : ''">
                   {{ segment.label }}
                   <template v-if="segment.tier">
                     <span>·</span>

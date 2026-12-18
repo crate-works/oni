@@ -19,11 +19,11 @@ const verdict = computed(() => {
     return {
       title: isContentGranted(entity, isLoggedIn.value) ? t('access.accessGranted') : t('access.openAccess'),
       detail: t('access.metadataAndContent'),
-      border: 'border-emerald-600',
+      border: 'oni-access-open-border border-emerald-600',
     };
   }
 
-  const border = 'border-amber-500';
+  const border = 'oni-access-restricted-border border-amber-500';
   if (metadata) {
     return { title: t('access.contentRestricted'), detail: t('access.metadataOpen'), border };
   }

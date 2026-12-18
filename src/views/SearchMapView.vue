@@ -102,11 +102,7 @@ const SearchControl = L.Control.extend({
     button.className = 'leaflet-control-button-search';
 
     L.DomEvent.disableClickPropagation(button);
-    L.DomEvent.on(button, 'click', () => {
-      resetSearch();
-
-      map.flyToBounds(configuredBounds());
-    });
+    L.DomEvent.on(button, 'click', resetMapSearch);
 
     return container;
   },
@@ -115,6 +111,11 @@ const SearchControl = L.Control.extend({
 const geoHashLayer = L.featureGroup();
 const tooltipLayers = L.layerGroup();
 let map: L.Map;
+
+const resetMapSearch = () => {
+  resetSearch();
+  map?.flyToBounds(configuredBounds());
+};
 
 const initMap = async () => {
   // leaflet-gesture-handling is UMD-only and accesses the global `L` directly.
@@ -219,12 +220,12 @@ const getInnerHTMLTooltip = (entity: EntityType) => {
   return innerHTML;
 };
 
-const searchEvent = () => {
+const searchEvent = (searchIfUnchanged = false) => {
   const zoomLevel = map.getZoom();
 
   setSearchParams({ zoomLevel, boundingBox: searchBounds(map.getBounds()) });
 
-  updateRoutes();
+  updateRoutes(searchIfUnchanged);
 };
 
 const MOVE_SETTLE_MS = 300;
@@ -341,7 +342,7 @@ onMounted(async () => {
   // Sync the search to the actual fitted view so the geohash precision matches
   // the displayed zoom on first load. Previously this happened as a side effect
   // of flyToBounds' animated zoomend firing after initControls.
-  searchEvent();
+  searchEvent(true);
 });
 
 onBeforeUnmount(() => {
@@ -357,7 +358,7 @@ watch(geohashGrid, (grid) => drawGeohashGrid(map, geoHashLayer, grid));
   <SearchLayout :searchInput="searchInput" :filters="filters" :facets="facets" :loadingFacets="loadingFacets" :entities="entities" :sortOptions="sortOptions"
     :clearFilter="clearFilter" :onInputChange="onInputChange" :filtersChanged="filtersChanged"
     :updateRoutes="updateRoutes" :clearFilters=clearFilters :updateFilter="updateFilter" :loadFullFacet="loadFullFacet" :totals="totals"
-    :resetSearch="resetSearch" :isMap="isMap" :isLoading="isLoading" :sortResults="sortResults"
+    :resetSearch="resetMapSearch" :isMap="isMap" :isLoading="isLoading" :sortResults="sortResults"
     :selectedOrder="selectedOrder" :selectedSort="selectedSort" :orderResults="orderResults" :pageSize="pageSize"
     :errorDialogText="errorDialogText" :currentPage="currentPage" :updatePages="updatePages"
     :updatePageSize="updatePageSize" :setSearchParams="setSearchParams" :advancedSearchEnabled="advancedSearchEnabled"

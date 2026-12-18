@@ -8,6 +8,7 @@ import DateFacet from '@/components/DateFacet.vue';
 import SearchAdvanced from '@/components/SearchAdvanced.vue';
 import SearchBar from '@/components/SearchBar.vue';
 import SearchFacet from '@/components/SearchFacet.vue';
+import TypeFilters from '@/components/TypeFilters.vue';
 import type { AdvancedSearchLine, FacetType, SetSearchParamsOptions } from '@/composables/search';
 import { booleanText, facetValueText, ordering } from '@/composables/search';
 import { ui } from '@/configuration';
@@ -88,6 +89,18 @@ const pagedTotal = computed(() => pageableTotal(totals ?? 0, pageSize, capabilit
 const toggleView = () => {
   const { page: _page, size: _size, ...query } = route.query;
 
+  if (advancedSearchEnabled && !query.a) {
+    delete query.q;
+    query.a = encodeURIComponent(JSON.stringify(advancedSearchLines));
+  } else if (!advancedSearchEnabled && query.a) {
+    delete query.a;
+    if (searchInput) {
+      query.q = searchInput;
+    } else {
+      delete query.q;
+    }
+  }
+
   return router.push({ path: isMap ? '/search' : '/map', query });
 };
 
@@ -104,41 +117,107 @@ const valueLabels = computed(
 
 const filterValueLabel = (filterKey: string, value: string) =>
   valueLabels.value.get(filterKey)?.get(value) ?? facetValueText(t, value);
+
+const typeFilters = ui.search?.typeFilters ?? [];
+const typeFilterFields = [...new Set(typeFilters.map(({ field }) => field))];
+type TypeFilter = (typeof typeFilters)[number];
+const isTypeSelected = ({ field, values }: TypeFilter) => values.every((value) => filters[field]?.includes(value));
+const isTypePartial = (option: TypeFilter) =>
+  option.values.some((value) => filters[option.field]?.includes(value)) && !isTypeSelected(option);
+const showAllTypes = computed(() => typeFilterFields.every((field) => !filters[field]?.length));
+const typeFilterSupported = (field: string) => capabilitiesStore.capabilities?.search.filters[field]?.type === 'string';
+const typeFilterBlocked = (option: TypeFilter) =>
+  !isTypeSelected(option) && typeFilterFields.some((field) => field !== option.field && filters[field]?.length);
+const typeFiltersUnavailable = computed(
+  () => capabilitiesStore.status !== 'pending' && typeFilters.some(({ field }) => !typeFilterSupported(field)),
+);
+const typeFieldsRestricted = computed(() =>
+  typeFilters.some((option) => typeFilterSupported(option.field) && typeFilterBlocked(option)),
+);
+const isTypeDisabled = (option: TypeFilter) => !typeFilterSupported(option.field) || typeFilterBlocked(option);
+const selectAllTypes = (event: Event) => {
+  if (showAllTypes.value) {
+    if (event.target instanceof HTMLInputElement) {
+      event.target.checked = true;
+    }
+    return;
+  }
+  for (const field of typeFilterFields) {
+    if (filters[field]?.length) {
+      updateFilter(field, []);
+    }
+  }
+  updateRoutes();
+};
+const toggleType = (option: TypeFilter) => {
+  const current = filters[option.field] ?? [];
+  const values = isTypeSelected(option)
+    ? current.filter((value) => !option.values.includes(value))
+    : [...new Set([...current, ...option.values])];
+  updateFilter(option.field, values);
+  updateRoutes();
+};
 </script>
 
 <template>
   <h1 class="sr-only">{{ t(isMap ? 'common.map' : 'common.search') }}</h1>
   <el-row :gutter="0" :offset="0" style="" class="pb-4 pt-0">
-    <el-col :xs="24" :sm="9" :md="9" :lg="7" :xl="7" :offset="0"
-      class="h-full max-h-screen overflow-y-auto flex flex-col p-2" data-scroll-to-top>
-      <div v-show="!advancedSearchEnabled"
-        class="flex-1 w-full min-w-full bg-white rounded-sm mt-4 mb-4 shadow-md border">
+    <el-col :span="24" :offset="0" class="relative mb-6 bg-gray-100 px-3 py-4" data-scroll-to-top>
+      <div v-show="!advancedSearchEnabled" class="mx-auto my-4 w-2/3">
         <SearchBar ref="searchBar" :searchInput="searchInput" class="grow justify-items-center items-center m-4"
           @set-search-params="setSearchParams" @update-search-input="onInputChange" @do-search="updateRoutes"
-          searchPath="search" />
+          searchPath="search">
+          <TypeFilters v-if="typeFilters.length" :options="typeFilters" :showAll="showAllTypes"
+            :restricted="typeFieldsRestricted" :unavailable="typeFiltersUnavailable" :isSelected="isTypeSelected"
+            :isPartial="isTypePartial" :isDisabled="isTypeDisabled" @select-all="selectAllTypes"
+            @toggle="toggleType" />
+        </SearchBar>
+      </div>
+      <div v-show="advancedSearchEnabled" class="mx-auto my-4 w-2/3">
+        <SearchAdvanced :advancedSearch="advancedSearchEnabled" :advancedSearchLines="advancedSearchLines"
+          :setSearchParams="setSearchParams">
+          <TypeFilters v-if="typeFilters.length" :options="typeFilters" :showAll="showAllTypes"
+            :restricted="typeFieldsRestricted" :unavailable="typeFiltersUnavailable" :isSelected="isTypeSelected"
+            :isPartial="isTypePartial" :isDisabled="isTypeDisabled" @select-all="selectAllTypes"
+            @toggle="toggleType" />
+        </SearchAdvanced>
+      </div>
+      <svg class="pointer-events-none absolute left-0 top-full h-6 w-full fill-current text-gray-100"
+        viewBox="0 376 1440 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M6.21997 377.869C13 380.091 17.75 381.661 24.9301 380.19C37.9301 377.548 49.98 376.52 63.16 378.046C76.3401 379.571 90.2799 382.833 103.71 385.972C171.48 401.815 240.33 394.386 309.92 392.893C381.17 391.357 450.17 391.412 521.1 386.713C588.23 382.269 658.41 394.297 725.14 402.888C762.26 407.664 804.44 398.145 841.92 396.575C882.24 394.883 922.59 394.065 962.95 394.109C1017.93 394.176 1072.91 395.867 1127.8 399.306C1185.79 402.932 1243.96 408.515 1302.07 404.745C1358.52 401.075 1416.05 389.035 1471.68 377.924L1471.68 376.995L1472 376.995L1472 0L0 0L0 376.995C0.0100124 376.089 2.96997 376.807 6.21997 377.88L6.21997 377.869Z" />
+      </svg>
+    </el-col>
+
+    <el-col :xs="24" :sm="9" :md="9" :lg="7" :xl="7" :offset="0"
+      class="order-1 sm:order-2 flex flex-col p-2">
+      <div class="mt-4 flex items-center justify-between px-2">
+        <h2 class="heading-section text-gray-600 font-semibold">{{ t('search.filters') }}</h2>
+        <el-button link @click="resetSearch">{{ t('search.resetSearch') }}</el-button>
+      </div>
+      <div v-if="!isMap" class="w-full bg-white rounded-sm mt-2 mb-1 p-2">
+        <el-select :model-value="selectedSort" @change="sortResults" class="my-1 w-full">
+          <template #prefix>{{ t('search.sortBy') }}:</template>
+          <el-option v-for="item in sortOptions" :key="item.value" :label="item.label" :value="item.value" />
+        </el-select>
+        <el-select :model-value="selectedOrder" @change="orderResults" class="my-1 w-full">
+          <template #prefix>{{ t('search.orderBy') }}</template>
+          <el-option v-for="item in ordering" :key="item.value" :label="item.label" :value="item.value" />
+        </el-select>
       </div>
 
-      <div class="flex-1 w-full min-w-full bg-white mt-4 mb-4 border-b-2">
-        <div class="py-3 px-2">
-          <div class="">
-            <h2 class="heading-section text-gray-600 font-semibold py-1 px-2">
-              {{ t('search.filters') }}
-            </h2>
-          </div>
-        </div>
-
-        <div class="py-2 px-2">
-          <el-button-group class="mr-1 mb-2" v-show="filtersChanged">
+      <div class="flex-1 w-full min-w-full bg-white mt-1 mb-1">
+        <div class="flex flex-wrap items-center gap-2 py-1 px-2">
+          <el-button-group v-show="filtersChanged">
             <el-button type="warning" @click="updateRoutes()">
               {{ t('search.applyFilters') }}
             </el-button>
           </el-button-group>
 
-          <span class="my-1 mr-1" v-show="!filtersChanged" v-if="Object.keys(filters || {}).length > 0">
+          <span v-show="!filtersChanged" v-if="Object.keys(filters || {}).length > 0">
             {{ t('search.filteringBy') }}
           </span>
 
-          <el-button-group v-show="!filtersChanged" class="my-1 mr-2" v-for="(filter, filterKey) of filters"
+          <el-button-group v-show="!filtersChanged" v-for="(filter, filterKey) of filters"
             :key="filterKey">
             <el-button plain>{{ clean(filterKey) }}</el-button>
             <el-button v-if="filter && filter.length > 0" v-for="f of filter" :key="f" color="#626aef" plain
@@ -150,13 +229,13 @@ const filterValueLabel = (filterKey: string, value: string) =>
             </el-button>
           </el-button-group>
 
-          <el-button-group v-show="Object.keys(filters || {}).length > 0" class="mr-1">
+          <el-button-group v-show="Object.keys(filters || {}).length > 0">
             <el-button @click="clearFilters()">{{ t('search.clearFilters') }}</el-button>
           </el-button-group>
         </div>
       </div>
 
-      <div class="pt-2 transition-opacity" :class="{ 'opacity-50': isLoading && hasResults }" :aria-busy="isLoading"
+      <div class="transition-opacity" :class="{ 'opacity-50': isLoading && hasResults }" :aria-busy="isLoading"
         data-facets>
         <div v-if="isLoading && !hasResults" data-facets-placeholder>
           <el-skeleton v-for="n in 3" :key="n" :rows="2" animated
@@ -202,7 +281,8 @@ const filterValueLabel = (filterKey: string, value: string) =>
       </div>
     </el-col>
 
-    <el-col :xs="24" :sm="15" :md="15" :lg="17" :xl="17" :offset="0" class="p-2 px-3" data-scroll-to-top>
+    <el-col :xs="24" :sm="15" :md="15" :lg="17" :xl="17" :offset="0"
+      class="order-2 sm:order-1 p-2 px-3" data-scroll-to-top>
 
       <div v-if="errorDialogText" width="100%" center class="mt-4 mb-4">
         <el-alert :title="t('common.message')" type="warning" :closable="false">
@@ -211,11 +291,6 @@ const filterValueLabel = (filterKey: string, value: string) =>
       </div>
 
       <div class="pr-0">
-        <div v-show="advancedSearchEnabled" data-scroll-to-top
-          class="flex-1 w-full min-w-full bg-white rounded-sm mt-4 mb-4 shadow-md border">
-          <SearchAdvanced :advancedSearch="advancedSearchEnabled" :advancedSearchLines="advancedSearchLines"
-            :setSearchParams="setSearchParams" />
-        </div>
         <div class="top-20 z-10 bg-white pb-3">
           <el-row :align="'middle'" class="mt-4 pb-2 border-0 border-b-2 border-solid border-red-700">
             <el-col :xs="24" :sm="24" :md="18" :lg="18" :xl="16">
@@ -248,22 +323,6 @@ const filterValueLabel = (filterKey: string, value: string) =>
           </el-row>
         </div>
 
-        <el-row :span="24" class="pt-2 flex gap-4 pb-2" v-if="!isMap">
-          <el-button-group class="my-1">
-            <el-button type="default" v-on:click="resetSearch">{{ t('search.resetSearch') }}</el-button>
-          </el-button-group>
-          <template v-if="!isMap">
-            <el-select :model-value="selectedSort" @change="sortResults" class="my-1 w-sm!">
-              <template #prefix>{{ t('search.sortBy') }}:</template>
-              <el-option v-for="item in sortOptions" :key="item.value" :label="item.label" :value="item.value" />
-            </el-select>
-            <el-select :model-value="selectedOrder" @change="orderResults" class="my-1 w-sm!">
-              <template #prefix>{{ t('search.orderBy') }}</template>
-              <el-option v-for="item in ordering" :key="item.value" :label="item.label" :value="item.value" />
-            </el-select>
-          </template>
-        </el-row>
-
         <div class="py-0 w-full pb-2" v-if="!isMap">
           <el-pagination class="items-center w-full" background layout="sizes, prev, pager, next" :total="pagedTotal"
             :page-sizes="ui.pagination.pageSizes" :page-size="pageSize" :currentPage="currentPage"
@@ -294,8 +353,8 @@ const filterValueLabel = (filterKey: string, value: string) =>
     </el-col>
   </el-row>
 
-  <el-row v-show="filtersChanged" class="bg-white rounded-sm m-4 p-4 px-8 shadow-md border" role="alert"
-    style="bottom: 16px; z-index: 2044; position: fixed">
+  <el-row v-show="filtersChanged" class="bg-white rounded-sm p-4 px-8 shadow-md border" role="alert"
+    style="bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 2044; position: fixed">
     <el-row class="p-2">
       <div class="w-full">
         <el-button-group class="self-center">

@@ -1,7 +1,7 @@
 import { useGtm } from '@gtm-support/vue-gtm';
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { type LocationQueryRaw, useRoute, useRouter } from 'vue-router';
+import { isNavigationFailure, type LocationQueryRaw, NavigationFailureType, useRoute, useRouter } from 'vue-router';
 import { RELEVANCE, type SortOrder, toRequestFilters, windowedLimit, yearFromFilterValue } from '@/capabilities';
 import { useIsCurrentView } from '@/composables/current-view';
 import { useRoutePagination } from '@/composables/route-pagination';
@@ -190,7 +190,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
   };
 
   // The map has no pagination, so its URL carries none.
-  const syncStateToUrlAndNavigate = async (page = 1) => {
+  const syncStateToUrlAndNavigate = async (page = 1, searchIfUnchanged = false) => {
     const query: LocationQueryRaw = { ...sortQuery(), ...(isMap ? {} : pageQuery(page)) };
 
     if (Object.keys(filters.value).length > 0) {
@@ -208,7 +208,10 @@ export const useSearch = (searchType: 'list' | 'map') => {
       query.bb = encodeURIComponent(JSON.stringify(boundingBox.value));
     }
 
-    await router.push({ path: isMap ? 'map' : 'search', query, replace: true });
+    const failure = await router.push({ path: isMap ? 'map' : 'search', query, replace: true });
+    if ((filtersChanged.value || searchIfUnchanged) && isNavigationFailure(failure, NavigationFailureType.duplicated)) {
+      await search();
+    }
   };
 
   const setSearchParams = (options: SetSearchParamsOptions) => {
@@ -230,7 +233,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
       if (advancedSearchRequested.value) {
         searchInput.value = '';
       } else {
-        advancedSearchLines.value = [blankAdvancedSearchLine];
+        advancedSearchLines.value = [{ ...blankAdvancedSearchLine }];
       }
     }
   };
@@ -492,7 +495,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
     searchInput.value = '';
     filters.value = {};
 
-    advancedSearchLines.value = [blankAdvancedSearchLine];
+    advancedSearchLines.value = [{ ...blankAdvancedSearchLine }];
 
     filterButton.value = [];
     isBrowse.value = false;
@@ -610,7 +613,7 @@ export const useSearch = (searchType: 'list' | 'map') => {
     currentPage,
 
     onInputChange,
-    updateRoutes: () => syncStateToUrlAndNavigate(),
+    updateRoutes: (searchIfUnchanged = false) => syncStateToUrlAndNavigate(1, searchIfUnchanged),
     updateFilter,
     loadFullFacet,
     filtersChanged,

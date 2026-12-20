@@ -46,6 +46,7 @@ const tooltipClasses = [
   'p-2',
 
   'text-sm',
+  'oni-truncate-tooltip',
   'text-white',
   'bg-gray-900',
   'rounded-lg',
@@ -58,6 +59,7 @@ const tooltipClasses = [
 
 const arrowClasses = [
   'top-full',
+  'oni-truncate-arrow',
   'border-t-[6px]',
   'border-t-gray-900',
   'left-4',
@@ -83,3 +85,14 @@ const arrowClasses = [
     </div>
   </div>
 </template>
+
+<style scoped>
+.oni-truncate-tooltip {
+  color: var(--oni-tooltip-text, var(--color-white));
+  background-color: var(--oni-tooltip-background, var(--color-gray-900));
+}
+
+.oni-truncate-arrow {
+  border-top-color: var(--oni-tooltip-background, var(--color-gray-900));
+}
+</style>

@@ -1,7 +1,8 @@
 import type { KnipConfig } from 'knip';
 
 const config: KnipConfig = {
-  entry: ['scripts/*.mts', 'src/assets/main.css', '**/__tests__/*'],
+  // Themes are selected at runtime rather than imported by the app.
+  entry: ['scripts/*.mts', 'src/assets/main.css', 'public/theme*.css', '**/__tests__/*'],
   ignoreDependencies: [
     '@tsconfig/node-lts',
     '@total-typescript/ts-reset',

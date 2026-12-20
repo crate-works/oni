@@ -9,16 +9,16 @@ type GeohashData = { count: number; key: string; latlng: L.LatLng };
 
 const countColour = (count: number) => {
   if (count <= 1) {
-    return '#ffea1f';
+    return { color: '#ffea1f', className: 'oni-map-cell-single' };
   }
   if (count <= 10) {
-    return '#4470a2';
+    return { color: '#4470a2', className: 'oni-map-cell-small' };
   }
   if (count <= 30) {
-    return '#14a848';
+    return { color: '#14a848', className: 'oni-map-cell-medium' };
   }
 
-  return '#ff0000';
+  return { color: '#ff0000', className: 'oni-map-cell-large' };
 };
 
 // Replaces the layer's contents with a count marker and cell outline per geohash bucket.
@@ -60,7 +60,7 @@ export const drawGeohashGrid = (
             [bounds.sw.lat, bounds.sw.lon],
             [bounds.ne.lat, bounds.ne.lon],
           ],
-          { interactive, color: countColour(count), weight: 1, opacity: 0.7 },
+          { interactive, ...countColour(count), weight: 1, opacity: 0.7 },
         );
       } else {
         shape = L.marker(latlon, { ...layerOptions, icon: new LocationDivIcon() });

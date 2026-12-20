@@ -7,6 +7,7 @@ import overrides from '../docker/overrides.json' with { type: 'json' };
 
 const contentTypes: Record<string, string> = {
   '.json': 'application/json',
+  '.css': 'text/css',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
@@ -102,9 +103,10 @@ export const oniDevConfig = (env: Env): Plugin => ({
       });
     }
 
-    // Queryless requests only, so Vite module requests like /vocab.json?import are left alone
+    // Leave Vite's virtual modules and query-bearing module requests to Vite.
     const isRemoteAsset = (url: string) =>
       !url.includes('?') &&
+      !url.startsWith('/@id/') &&
       path.extname(url) in contentTypes &&
       !existsSync(path.join(publicDir, url)) &&
       !existsSync(path.join(root, url));

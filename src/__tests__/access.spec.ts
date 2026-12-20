@@ -62,6 +62,13 @@ const applyLinks = (wrapper: Awaited<ReturnType<typeof mountCollection>>) =>
   wrapper.findAll('a[href^="https://example.test/apply/"]').map((link) => [link.text(), link.attributes('href')]);
 
 describe('Access card', () => {
+  it('applies separate theme hooks to open and restricted parts', async () => {
+    const wrapper = await mountCollection({ access: { metadata: true, content: false } });
+
+    expect(wrapper.findAll('span.oni-access-open').map((item) => item.text())).toEqual(['Open']);
+    expect(wrapper.findAll('span.oni-access-restricted').map((item) => item.text())).toEqual(['Restricted']);
+  });
+
   it('links each restricted part to its own application', async () => {
     const wrapper = await mountCollection({ access: bothRestricted });
 
@@ -145,5 +152,17 @@ describe('search result access', () => {
     });
 
     expect(wrapper.findAll('p').map((paragraph) => paragraph.text())).toContain(verdict);
+  });
+
+  it.each([
+    [{ metadata: true, content: true }, 'oni-access-open-border'],
+    [{ metadata: true, content: false }, 'oni-access-restricted-border'],
+  ])('applies the matching verdict border theme hook', async (access, borderClass) => {
+    const { wrapper } = await mountView(SearchView, '/search', {
+      capabilities: true,
+      api: { search: { total: 1, searchTime: 0, entities: [record({ access })], facets: {}, geohashGrid: {} } },
+    });
+
+    expect(wrapper.find(`.${borderClass}`).exists()).toBe(true);
   });
 });

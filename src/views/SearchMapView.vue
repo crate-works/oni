@@ -86,7 +86,7 @@ const SearchControl = L.Control.extend({
       '<?xml version="1.0" encoding="utf-8"?>\n' +
       '\n' +
       '<!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->\n' +
-      '<svg width="30px" height="30px" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">\n' +
+      '<svg class="oni-map-reset-icon" width="30px" height="30px" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">\n' +
       '\n' +
       '<g fill="none" fill-rule="evenodd" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" transform="matrix(0 1 1 0 2.5 2.5)">\n' +
       '\n' +
@@ -179,11 +179,11 @@ const getInnerHTMLTooltip = (entity: EntityType) => {
 
   let innerHTML = `
     <div>
-      ${shortIdentifier ? `<p class="text-sm text-gray-500">${escapeHtml(shortIdentifier)}</p>` : ''}
+      ${shortIdentifier ? `<p class="oni-record-subtle text-sm text-gray-500">${escapeHtml(shortIdentifier)}</p>` : ''}
       <h3 class="mb-2 mt-1 heading-item">
-        <a href="${clickableHref}" data-route="${href}">${name}</a>
+        <a class="oni-map-popup-link" href="${clickableHref}" data-route="${href}">${name}</a>
       </h3>
-      <p class="text-sm text-gray-700">${type}</p>
+      <p class="oni-record-secondary text-sm text-gray-700">${type}</p>
   `;
 
   if (entity.memberOf) {
@@ -192,11 +192,11 @@ const getInnerHTMLTooltip = (entity: EntityType) => {
 
     innerHTML += `
       <div>
-        <span class="font-normal text-gray-700">
+        <span class="oni-record-secondary font-normal text-gray-700">
            Member of:&nbsp;
            <span class="inline-flex flex-wrap">
              <a
-               class="text-sm m-1 text-gray-700 underline"
+               class="oni-map-popup-link text-sm m-1 underline"
                href="${memberOfHref}"
                data-route="${escapeHtml(memberOfRoute)}"
              >
@@ -210,7 +210,7 @@ const getInnerHTMLTooltip = (entity: EntityType) => {
 
   innerHTML += `
         <p class="justify-self-end">
-          <a href="${clickableHref}" data-route="${href}">See more</a>
+          <a class="oni-map-popup-link" href="${clickableHref}" data-route="${href}">See more</a>
         </p>
     </div>
 
@@ -367,7 +367,7 @@ watch(geohashGrid, (grid) => drawGeohashGrid(map, geoHashLayer, grid));
       <div id="map" class="flex-1 h-[calc(100vh-200px)]" v-once></div>
       <div aria-live="polite" class="pointer-events-none absolute top-3 left-1/2 z-1000 -translate-x-1/2">
         <span v-if="isLoading" data-map-loading
-          class="inline-flex items-center gap-2 rounded-full border bg-white px-3 py-1 text-sm shadow-md">
+          class="oni-map-loading inline-flex items-center gap-2 rounded-full border bg-white px-3 py-1 text-sm shadow-md">
           <el-icon class="is-loading">
             <Loading />
           </el-icon>
@@ -380,6 +380,23 @@ watch(geohashGrid, (grid) => drawGeohashGrid(map, geoHashLayer, grid));
 </template>
 
 <style>
+.leaflet-container a.oni-map-popup-link {
+  color: var(--oni-map-popup-link, var(--oni-record-link, #0078a8));
+}
+
+.leaflet-container a.oni-map-popup-link:hover {
+  color: var(--oni-map-popup-link-hover, var(--oni-record-link-hover, var(--oni-map-popup-link, var(--oni-record-link, #0078a8))));
+}
+
+.oni-map-reset-icon g {
+  stroke: var(--oni-map-control-icon, #000000);
+}
+
+.oni-map-loading {
+  background-color: var(--oni-map-loading-background, var(--color-white));
+  color: var(--oni-map-loading-text, inherit);
+}
+
 .oni-tooltip-marker {
   width: 200px;
   white-space: normal;

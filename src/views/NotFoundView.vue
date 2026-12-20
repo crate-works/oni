@@ -19,7 +19,7 @@ const textColSpan = showImage ? 12 : 20;
     <el-col :xs="1" :sm="2" :md="2" :lg="2" :xl="2"></el-col>
     <!-- Alpaca SVG by Arousaland: https://openclipart.org/artist/Arousaland -->
     <el-col v-if="showImage" :xs="7" :sm="8" :md="8" :lg="8" :xl="8" class="flex items-center justify-center">
-      <img :src="imageSrc" alt="Alpaca" />
+      <img class="oni-error-illustration" :src="imageSrc" alt="Alpaca" />
     </el-col>
     <el-col :xs="showImage ? 15 : 22" :sm="textColSpan" :md="textColSpan" :lg="textColSpan" :xl="textColSpan" class="flex items-center justify-center">
       <div class="text-center text-sm">

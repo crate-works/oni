@@ -261,7 +261,7 @@ fetchData();
 
 <template>
   <div v-if="isLoading && !entity" v-loading="true" class="min-h-[400px] w-full" />
-  <div v-if="entity" class="px-10 pt-10 pb-7 bg-white">
+  <div v-if="entity" class="oni-record-surface px-10 pt-4 pb-2 bg-white">
     <el-row :align="'middle'" class="mb-2">
       <h1 class="heading-page font-medium">{{ name }}</h1>
     </el-row>
@@ -276,7 +276,7 @@ fetchData();
             <el-row>
               <el-col :span="24" class="flex justify-center">
                 <div
-                  class="w-full max-w-md h-64 rounded-lg border border-gray-300 bg-gray-100 text-gray-600 flex flex-col items-center justify-center"
+                  class="oni-record-photo-placeholder oni-record-photo-border w-full max-w-md h-64 rounded-lg border border-gray-300 bg-gray-100 text-gray-600 flex flex-col items-center justify-center"
                 >
                   <p class="mt-3 text-sm">Loading photos...</p>
                 </div>
@@ -298,10 +298,10 @@ fetchData();
                     v-for="photo of thumbnailPhotos"
                     :key="photo.id"
                     type="button"
-                    class="w-full rounded-lg border border-gray-300 overflow-hidden cursor-pointer bg-white"
+                    class="oni-record-surface oni-record-photo-border w-full rounded-lg border border-gray-300 overflow-hidden cursor-pointer bg-white"
                     @click="selectedPhotoId = photo.id"
                   >
-                    <div v-if="photoUrls[photo.id]" class="h-24 w-full bg-gray-50 flex items-center justify-center p-2">
+                    <div v-if="photoUrls[photo.id]" class="oni-record-photo-thumbnail h-24 w-full bg-gray-50 flex items-center justify-center p-2">
                       <img
                         :src="photoUrls[photo.id]"
                         :alt="photo.filename"
@@ -310,7 +310,7 @@ fetchData();
                     </div>
                     <div
                       v-else
-                      class="h-24 w-full bg-gray-100 text-gray-500 flex items-center justify-center text-xs px-2"
+                      class="oni-record-photo-placeholder oni-record-photo-filename h-24 w-full bg-gray-100 text-gray-500 flex items-center justify-center text-xs px-2"
                     >
                       {{ photo.filename }}
                     </div>
@@ -322,7 +322,7 @@ fetchData();
           <el-row v-else>
             <el-col :span="24" class="flex justify-center">
               <div
-                class="w-full max-w-md h-64 rounded-lg border border-gray-300 bg-gray-100 text-gray-600 flex flex-col items-center justify-center"
+                class="oni-record-photo-placeholder oni-record-photo-border w-full max-w-md h-64 rounded-lg border border-gray-300 bg-gray-100 text-gray-600 flex flex-col items-center justify-center"
               >
                 <font-awesome-icon icon="fa-regular fa-user" size="3x" />
                 <p class="mt-3 text-sm">No photo available</p>

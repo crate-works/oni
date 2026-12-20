@@ -1,0 +1,199 @@
+:root {
+  --oni-font-body: var(--default-font-family);
+  --oni-font-heading: var(--oni-font-body);
+
+  /* Optional per-element overrides; these example values are not defaults.
+  --oni-h1-font-family: var(--oni-font-heading);
+  --oni-h1-font-size: 2rem;
+  --oni-h1-font-weight: 700;
+  --oni-h2-font-family: var(--oni-font-heading);
+  --oni-h2-font-size: 1.5rem;
+  --oni-h2-font-weight: 600;
+  --oni-h3-font-family: var(--oni-font-heading);
+  --oni-h3-font-size: 1.25rem;
+  --oni-h3-font-weight: 600;
+  --oni-h4-font-family: var(--oni-font-heading);
+  --oni-h4-font-size: 1.125rem;
+  --oni-h4-font-weight: 600;
+  --oni-h5-font-family: var(--oni-font-heading);
+  --oni-h5-font-size: 1rem;
+  --oni-h5-font-weight: 600;
+  --oni-h6-font-family: var(--oni-font-heading);
+  --oni-h6-font-size: 1rem;
+  --oni-h6-font-weight: 600;
+  --oni-p-font-family: var(--oni-font-body);
+  --oni-p-font-size: 1rem;
+  --oni-p-font-weight: 400;
+  */
+
+  --oni-color-primary: #315b47;
+  --oni-color-secondary: #79a38d;
+  --oni-color-tertiary: #383838;
+  --oni-color-highlight: #eae4d6;
+  --oni-color-text: #393939;
+  --oni-color-text-on-primary: #ffffff;
+  --oni-color-text-on-tertiary: #ffffff;
+  --oni-color-light-alt: #cbe0d4;
+
+  --el-color-primary: var(--oni-color-primary);
+  --el-color-primary-light-3: color-mix(in srgb, var(--el-color-primary), white 30%);
+  --el-color-primary-light-5: color-mix(in srgb, var(--el-color-primary), white 50%);
+  --el-color-primary-light-7: color-mix(in srgb, var(--el-color-primary), white 70%);
+  --el-color-primary-light-8: color-mix(in srgb, var(--el-color-primary), white 80%);
+  --el-color-primary-light-9: color-mix(in srgb, var(--el-color-primary), white 90%);
+  --el-color-primary-dark-2: color-mix(in srgb, var(--el-color-primary), black 20%);
+
+  --oni-nav-logo-background: #ffffff;
+  --oni-nav-user-email: color-mix(in srgb, var(--oni-color-text), white 15%);
+  --oni-search-area-background: var(--oni-color-secondary);
+  --oni-search-area-text: #26332c;
+  --oni-search-background: #ffffff;
+  --oni-search-text: var(--oni-color-text);
+  --oni-search-icon: var(--oni-color-text-on-tertiary);
+  --oni-search-icon-hover: var(--oni-color-light-alt);
+  --oni-search-icon-background: var(--oni-color-tertiary);
+  --oni-search-divider: var(--oni-color-light-alt);
+  --oni-search-help-highlight-background: var(--oni-color-highlight);
+  --oni-search-help-highlight-text: var(--oni-color-text);
+  --oni-search-help-link: var(--oni-search-area-text);
+  --oni-home-hero-background: var(--oni-color-secondary);
+  --oni-home-browse-background: var(--oni-search-icon-background);
+  --oni-home-browse-text: var(--oni-search-icon);
+  --oni-home-browse-hover-background: var(--oni-search-icon-background);
+  --oni-home-browse-hover-text: var(--oni-search-icon-hover);
+  --oni-type-filter-text: #26332c;
+  --oni-type-filter-checkbox-size: 1.5rem;
+  --oni-type-filter-checkbox-accent: #fffef8;
+  --oni-type-filter-checkbox-checkmark: var(--oni-color-tertiary);
+  --oni-sidebar-card-radius: 0.75rem;
+  --oni-facet-background: #ffffff;
+  --oni-facet-border: var(--el-color-primary-light-8);
+  --oni-facet-heading: var(--oni-color-primary);
+  --oni-facet-text: var(--oni-color-text);
+  --oni-facet-muted: color-mix(in srgb, var(--oni-color-text), white 15%);
+  --oni-facet-count-background: var(--oni-color-primary);
+  --oni-facet-count-text: var(--oni-color-text-on-primary);
+  --oni-facet-checkbox-background: #ffffff;
+  --oni-facet-checkbox-border: var(--oni-color-primary);
+  --oni-facet-checkbox-accent: var(--oni-color-primary);
+  --oni-facet-row-hover: var(--el-color-primary-light-9);
+  --oni-filter-chip-color: var(--oni-color-primary);
+  --oni-filter-chip-hover-text: var(--oni-color-text-on-primary);
+  --oni-results-divider: var(--oni-color-primary);
+  --oni-results-background: #ffffff;
+  --oni-record-surface: #ffffff;
+  --oni-record-link: var(--oni-color-primary);
+  --oni-record-link-hover: var(--oni-color-tertiary);
+  --oni-record-link-visited: var(--oni-color-primary);
+  --oni-record-secondary-text: var(--oni-color-text);
+  --oni-record-subtle-text: color-mix(in srgb, var(--oni-color-text), white 15%);
+  --oni-record-info-icon: var(--oni-record-subtle-text);
+  --oni-record-photo-border: var(--el-color-primary-light-8);
+  --oni-record-photo-background: var(--oni-color-highlight);
+  --oni-record-photo-text: var(--oni-color-text);
+  --oni-record-thumbnail-background: var(--oni-color-highlight);
+  --oni-record-badge-background: var(--oni-color-highlight);
+  --oni-record-badge-text: var(--oni-color-text);
+  --oni-record-badge-hover-background: var(--oni-color-light-alt);
+  --oni-record-media-background: var(--oni-color-highlight);
+  --oni-record-media-border: var(--el-color-primary-light-8);
+  --oni-access-open-text: oklch(50.8% 0.118 165.612);
+  --oni-access-restricted-text: oklch(55.5% 0.163 48.998);
+  --oni-access-open-border: oklch(59.6% 0.145 163.225);
+  --oni-access-restricted-border: oklch(76.9% 0.188 70.08);
+  --oni-error-text: oklch(27.8% 0.033 256.848);
+  --oni-error-border: oklch(80.8% 0.114 19.571);
+  --oni-error-background: oklch(97.1% 0.013 17.38);
+  --oni-logo-filter: none;
+  --oni-error-illustration-filter: none;
+  --oni-map-cell-single: #ffea1f;
+  --oni-map-cell-small: #4470a2;
+  --oni-map-cell-medium: #14a848;
+  --oni-map-cell-large: #ff0000;
+  --oni-map-marker-count: brown;
+  --oni-map-marker-filter: none;
+  --oni-map-control-icon: var(--oni-color-primary);
+  --oni-map-popup-link: var(--oni-record-link);
+  --oni-map-popup-link-hover: var(--oni-record-link-hover);
+  --oni-map-loading-background: #ffffff;
+  --oni-map-loading-text: var(--oni-color-text);
+  --oni-map-attribution: var(--oni-record-subtle-text);
+  --oni-media-icon: var(--oni-record-subtle-text);
+  --oni-media-text-background: var(--oni-color-highlight);
+  --oni-media-text-color: var(--oni-color-text);
+  --oni-media-status-text: var(--oni-record-subtle-text);
+  --oni-tooltip-background: var(--oni-color-tertiary);
+  --oni-tooltip-text: var(--oni-color-text-on-tertiary);
+  --oni-footer-background: var(--oni-color-highlight);
+  --oni-footer-text: var(--oni-color-text);
+  --oni-footer-link: var(--oni-color-text);
+  --oni-footer-link-hover: var(--oni-color-primary);
+}
+
+.oni-home-hero {
+  background-color: var(--oni-home-hero-background);
+}
+
+#top_menu {
+  --el-menu-active-color: var(--el-color-primary);
+  --el-menu-hover-bg-color: var(--el-color-primary-light-9);
+  --el-menu-hover-text-color: var(--el-color-primary);
+  --el-menu-text-color: var(--oni-color-text);
+  --oni-nav-language-hover: var(--el-menu-hover-text-color);
+}
+
+.oni-type-filter-checkbox {
+  appearance: none;
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #767676;
+  border-radius: 2px;
+}
+
+.oni-type-filter-checkbox:checked,
+.oni-type-filter-checkbox:indeterminate {
+  background: var(--oni-type-filter-checkbox-accent);
+  border-color: var(--oni-type-filter-checkbox-accent);
+}
+
+.oni-type-filter-checkbox:checked:not(:indeterminate)::before {
+  content: "";
+  position: absolute;
+  left: 35%;
+  top: 13%;
+  width: 30%;
+  height: 55%;
+  border: solid var(--oni-type-filter-checkbox-checkmark);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.oni-type-filter-checkbox:indeterminate::before {
+  content: "";
+  position: absolute;
+  left: 22%;
+  top: 45%;
+  width: 56%;
+  border-top: 2px solid var(--oni-type-filter-checkbox-checkmark);
+}
+
+.oni-type-filter-checkbox:disabled {
+  opacity: 0.5;
+}
+
+.oni-type-filter-checkbox:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .oni-type-filter-checkbox {
+    appearance: auto;
+    opacity: 1;
+  }
+
+  .oni-type-filter-checkbox:checked:not(:indeterminate)::before,
+  .oni-type-filter-checkbox:indeterminate::before {
+    content: none;
+  }
+}

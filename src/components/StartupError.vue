@@ -11,9 +11,9 @@ const detail = error instanceof Error ? error.message : String(error);
 </script>
 
 <template>
-  <main role="alert" class="mx-auto my-16 max-w-3xl px-6 text-gray-800">
+  <main role="alert" class="oni-startup-error mx-auto my-16 max-w-3xl px-6 text-gray-800">
     <h1 class="mb-4 text-2xl font-semibold">This site could not start</h1>
     <p class="mb-6">{{ summary }}</p>
-    <pre class="overflow-x-auto rounded border border-red-300 bg-red-50 p-4 text-sm whitespace-pre-wrap">{{ detail }}</pre>
+    <pre class="oni-startup-error-detail overflow-x-auto rounded border border-red-300 bg-red-50 p-4 text-sm whitespace-pre-wrap">{{ detail }}</pre>
   </main>
 </template>

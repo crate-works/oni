@@ -19,6 +19,7 @@ import App from '@/App.vue';
 import { siteHead } from '@/composables/head';
 import { ui } from '@/configuration';
 import { setupI18n } from '@/i18n';
+import { loadThemeStylesheet } from '@/lib/theme';
 import router from '@/router';
 import { ApiService } from '@/services/api';
 import { initAuth } from '@/services/auth';
@@ -28,6 +29,8 @@ import { useI18nStore } from '@/stores/i18n';
 library.add(fas, far, fab);
 
 const app = createApp(App);
+
+loadThemeStylesheet(ui.themeStylesheet);
 
 if (ui.sentry?.dsn) {
   Sentry.init({

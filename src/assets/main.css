@@ -18,6 +18,63 @@
   }
 }
 
+html:root {
+  font-family: var(--oni-font-body, var(--default-font-family));
+  --el-font-family: var(
+    --oni-font-body,
+    "Helvetica Neue",
+    Helvetica,
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Microsoft YaHei",
+    "微软雅黑",
+    Arial,
+    sans-serif
+  );
+}
+
+h1 {
+  font-family: var(--oni-h1-font-family, var(--oni-font-heading, inherit));
+  font-size: var(--oni-h1-font-size, revert-layer);
+  font-weight: var(--oni-h1-font-weight, revert-layer);
+}
+
+h2 {
+  font-family: var(--oni-h2-font-family, var(--oni-font-heading, inherit));
+  font-size: var(--oni-h2-font-size, revert-layer);
+  font-weight: var(--oni-h2-font-weight, revert-layer);
+}
+
+h3 {
+  font-family: var(--oni-h3-font-family, var(--oni-font-heading, inherit));
+  font-size: var(--oni-h3-font-size, revert-layer);
+  font-weight: var(--oni-h3-font-weight, revert-layer);
+}
+
+h4 {
+  font-family: var(--oni-h4-font-family, var(--oni-font-heading, inherit));
+  font-size: var(--oni-h4-font-size, revert-layer);
+  font-weight: var(--oni-h4-font-weight, revert-layer);
+}
+
+h5 {
+  font-family: var(--oni-h5-font-family, var(--oni-font-heading, inherit));
+  font-size: var(--oni-h5-font-size, revert-layer);
+  font-weight: var(--oni-h5-font-weight, revert-layer);
+}
+
+h6 {
+  font-family: var(--oni-h6-font-family, var(--oni-font-heading, inherit));
+  font-size: var(--oni-h6-font-size, revert-layer);
+  font-weight: var(--oni-h6-font-weight, revert-layer);
+}
+
+p {
+  font-family: var(--oni-p-font-family, inherit);
+  font-size: var(--oni-p-font-size, revert-layer);
+  font-weight: var(--oni-p-font-weight, revert-layer);
+}
+
 @utility heading-page {
   @apply text-2xl;
 }
@@ -32,4 +89,118 @@
 
 @utility heading-facet {
   @apply text-base font-semibold;
+}
+
+.oni-facet-count {
+  color: var(--oni-facet-count-text, var(--color-white));
+  background-color: var(--oni-facet-count-background, var(--color-purple-500));
+}
+
+.oni-sidebar .el-card,
+.oni-sidebar .oni-facet-surface,
+.oni-sidebar-card {
+  border-radius: var(--oni-sidebar-card-radius, 0.75rem);
+}
+
+.oni-sidebar-card-footer {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+}
+
+.oni-record-surface {
+  background-color: var(--oni-record-surface, var(--color-white));
+}
+
+.oni-list-header {
+  background-color: var(--oni-results-background, var(--color-white));
+}
+
+.oni-record-divider {
+  border-color: var(--oni-results-divider, var(--color-red-700));
+}
+
+.oni-record-link {
+  color: var(--oni-record-link, var(--color-blue-600));
+}
+
+.oni-record-link-visited:visited {
+  color: var(--oni-record-link-visited, var(--color-purple-600));
+}
+
+.oni-record-secondary {
+  color: var(--oni-record-secondary-text, var(--color-gray-700));
+}
+
+.oni-record-subtle {
+  color: var(--oni-record-subtle-text, var(--color-gray-500));
+}
+
+.oni-record-info-icon {
+  color: var(--oni-record-info-icon, gray);
+}
+
+.oni-record-photo-border {
+  border-color: var(--oni-record-photo-border, var(--color-gray-300));
+}
+
+.oni-record-photo-placeholder {
+  background-color: var(--oni-record-photo-background, var(--color-gray-100));
+  color: var(--oni-record-photo-text, var(--color-gray-600));
+}
+
+.oni-record-photo-filename {
+  color: var(--oni-record-photo-text, var(--color-gray-500));
+}
+
+.oni-record-photo-thumbnail {
+  background-color: var(--oni-record-thumbnail-background, var(--color-gray-50));
+}
+
+.oni-record-badge {
+  color: var(--oni-record-badge-text, var(--color-gray-700));
+  background-color: var(--oni-record-badge-background, var(--color-gray-100));
+}
+
+.oni-record-media-panel {
+  border-color: var(--oni-record-media-border, var(--color-gray-200));
+  background-color: var(--oni-record-media-background, var(--color-gray-50));
+}
+
+.oni-access-open {
+  color: var(--oni-access-open-text, var(--color-emerald-700));
+}
+
+.oni-access-restricted {
+  color: var(--oni-access-restricted-text, var(--color-amber-700));
+}
+
+.oni-access-open-border {
+  border-color: var(--oni-access-open-border, var(--color-emerald-600));
+}
+
+.oni-access-restricted-border {
+  border-color: var(--oni-access-restricted-border, var(--color-amber-500));
+}
+
+.oni-startup-error {
+  color: var(--oni-error-text, var(--color-gray-800));
+}
+
+.oni-startup-error-detail {
+  border-color: var(--oni-error-border, var(--color-red-300));
+  background-color: var(--oni-error-background, var(--color-red-50));
+}
+
+.oni-error-illustration {
+  filter: var(--oni-error-illustration-filter, none);
+}
+
+@media (hover: hover) {
+  .oni-record-link-hover:hover {
+    color: var(--oni-record-link-hover, var(--color-blue-800));
+  }
+
+  .group:hover .oni-record-badge-hover {
+    background-color: var(--oni-record-badge-hover-background, var(--color-gray-200));
+  }
 }

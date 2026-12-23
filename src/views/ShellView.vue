@@ -110,7 +110,7 @@ if (manageTermsAndConditions) {
         <div v-if="route.name !== 'home' && route.name !== 'search' && route.name !== 'map'"
           class="oni-shell-spacer" aria-hidden="true" />
         <main class="">
-          <RouterView />
+          <RouterView :key="String(route.query.id)" />
         </main>
       </el-col>
     </el-row>

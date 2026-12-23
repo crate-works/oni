@@ -103,9 +103,17 @@ export function useEntityView(config: CollectionConfig | ObjectConfig | FileConf
 
   // Entries pushed after an await aren't tied to the component, so dispose them ourselves.
   let headEntry: { dispose: () => void } | undefined;
-  onScopeDispose(() => headEntry?.dispose());
+  let hasLeft = false;
+  onScopeDispose(() => {
+    hasLeft = true;
+    headEntry?.dispose();
+  });
 
   const populate = (entity: EntityType, md?: RoCrate, nameFallback?: string) => {
+    if (hasLeft) {
+      return;
+    }
+
     if (md) {
       populateName(md, nameFallback);
       populateMeta(md);
@@ -121,6 +129,10 @@ export function useEntityView(config: CollectionConfig | ObjectConfig | FileConf
   };
 
   const handleMissingEntity = () => {
+    if (hasLeft) {
+      return;
+    }
+
     router.replace({
       name: 'NotFound',
       params: { pathMatch: route.path.substring(1).split('/') },

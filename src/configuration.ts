@@ -249,6 +249,7 @@ const uiSchema = z.strictObject({
   }),
   collection: collectionSchema,
   object: objectSchema,
+  person: objectSchema.optional(),
   file: fileSchema,
   // Omitted entirely means "show every facet the API declares in GET
   // /capabilities"; an empty array means "show no facets". Configure only to

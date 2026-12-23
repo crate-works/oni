@@ -445,7 +445,7 @@ The mapping file should be a valid RO-Crate (containing an `@graph` array), and 
 
 ### Metadata Display Configuration
 
-The metadata display for collections, objects, and files can be configured in two modes: `filter` or `explicit`.
+The metadata display for collections, objects, persons, and files can be configured in two modes: `filter` or `explicit`.
 
 #### Filter Mode
 
@@ -482,9 +482,27 @@ In explicit mode, you explicitly list all fields to show.
 }
 ```
 
+#### Person Metadata
+
+Person metadata uses the same `filter` and `explicit` modes. The `ui.person` configuration is optional; when omitted,
+Person pages use `ui.object` metadata settings for backward compatibility.
+
+```json
+{
+  "ui": {
+    "person": {
+      "meta": {
+        "mode": "explicit",
+        "show": ["name", "description", "email"]
+      }
+    }
+  }
+}
+```
+
 #### File Metadata
 
-File metadata supports both `filter` and `explicit` modes, the same as collection and object metadata.
+File metadata supports both `filter` and `explicit` modes, the same as collection, object, and person metadata.
 
 In `filter` mode, you can define `top` and `hide` fields. For backward compatibility, `mode` and `top` are optional for file metadata:
 

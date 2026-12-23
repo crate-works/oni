@@ -22,7 +22,7 @@ if (!api) {
 const route = useRoute();
 const head = injectHead();
 const gtm = useGtm();
-const { object: config } = ui;
+const config = ui.person ?? ui.object;
 const fileVisibility = resolveFileVisibilityConfig(ui.presentation?.fileVisibilityField);
 const preferredPhotoField = resolvePreferredPhotoField(ui.presentation?.preferredPhotoField);
 

@@ -94,6 +94,35 @@ describe('ui.search', () => {
   });
 });
 
+describe('ui.person', () => {
+  const loadWithPerson = (person: unknown) => {
+    vi.resetModules();
+
+    return loadSampleConfiguration(
+      () => import('@/configuration'),
+      (sample) => {
+        if (person === undefined) {
+          delete sample.ui.person;
+        } else {
+          Object.assign(sample.ui, { person });
+        }
+      },
+    );
+  };
+
+  it('is optional', async () => {
+    const { ui } = await loadWithPerson(undefined);
+
+    expect(ui.person).toBeUndefined();
+  });
+
+  it('accepts explicit metadata display settings', async () => {
+    const { ui } = await loadWithPerson({ meta: { mode: 'explicit', show: ['name', 'description'] } });
+
+    expect(ui.person?.meta).toEqual({ mode: 'explicit', show: ['name', 'description'] });
+  });
+});
+
 describe('ui.logoTitle', () => {
   const loadWithTitle = (logoTitle: unknown) => {
     vi.resetModules();
